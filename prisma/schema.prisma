@@ -1,0 +1,842 @@
+// ZetaAssist Admin Panel V1 — Coordinated Prisma Schema
+// Aligned with the live ZetaAssist customer PostgreSQL schema (public.*).
+// Existing customer tables are mapped verbatim without destructive alterations.
+// Admin-only tables use the additive `admin_*` prefix.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// ============================================================================
+// EXISTING CUSTOMER DATABASE ENUMS (public.*)
+// ============================================================================
+
+enum AddressLabel {
+  HOME
+  WORK
+  OTHER
+}
+
+enum BookingStatus {
+  PENDING_CONFIRMATION
+  CONFIRMED
+  IN_PROGRESS
+  COMPLETED
+  DECLINED
+  CANCELLED
+}
+
+enum CancellationRequestStatus {
+  PENDING
+  APPROVED
+  DECLINED
+}
+
+enum CustomRequestStatus {
+  PENDING_CONFIRMATION
+  CONFIRMED
+  IN_PROGRESS
+  COMPLETED
+  DECLINED
+  CANCELLED
+}
+
+enum DayOfWeek {
+  MONDAY
+  TUESDAY
+  WEDNESDAY
+  THURSDAY
+  FRIDAY
+  SATURDAY
+  SUNDAY
+}
+
+enum DeliverySlot {
+  SLOT_06_00 @map("06:00")
+  SLOT_07_00 @map("07:00")
+  SLOT_08_00 @map("08:00")
+  SLOT_09_00 @map("09:00")
+  SLOT_10_00 @map("10:00")
+  SLOT_11_00 @map("11:00")
+  SLOT_12_00 @map("12:00")
+  SLOT_13_00 @map("13:00")
+  SLOT_14_00 @map("14:00")
+  SLOT_15_00 @map("15:00")
+  SLOT_16_00 @map("16:00")
+  SLOT_17_00 @map("17:00")
+  SLOT_18_00 @map("18:00")
+  SLOT_19_00 @map("19:00")
+  SLOT_20_00 @map("20:00")
+}
+
+enum FaqCategory {
+  SERVICE_BOOKINGS
+  PRODUCT_PURCHASES
+  DELIVERY
+  RECURRING_ORDERS
+  ACCOUNT_PROFILE
+  GENERAL_QUESTIONS
+}
+
+enum FileVisibility {
+  PUBLIC
+  PRIVATE
+}
+
+enum NotificationRelatedType {
+  BOOKING
+  PURCHASE
+  RECURRING_ORDER
+  CUSTOM_REQUEST
+  OFFER
+  GENERAL
+}
+
+enum NotificationType {
+  BOOKING_SUBMITTED
+  BOOKING_CONFIRMED
+  BOOKING_DECLINED
+  BOOKING_IN_PROGRESS
+  BOOKING_COMPLETED
+  BOOKING_CANCELLATION_APPROVED
+  BOOKING_CANCELLATION_DECLINED
+  PURCHASE_SUBMITTED
+  PURCHASE_CONFIRMED
+  PURCHASE_DECLINED
+  PURCHASE_OUT_FOR_DELIVERY
+  PURCHASE_DELIVERED
+  PURCHASE_CANCELLED
+  RECURRING_SCHEDULE_CREATED
+  RECURRING_UPCOMING_DELIVERY
+  RECURRING_DELIVERY_STATUS_CHANGED
+  RECURRING_SCHEDULE_PAUSED
+  RECURRING_SCHEDULE_RESUMED
+  RECURRING_SCHEDULE_CANCELLED
+  CUSTOM_REQUEST_SUBMITTED
+  CUSTOM_REQUEST_CONFIRMED
+  CUSTOM_REQUEST_IN_PROGRESS
+  CUSTOM_REQUEST_COMPLETED
+  CUSTOM_REQUEST_DECLINED
+  CUSTOM_REQUEST_CANCELLED
+  CUSTOM_REQUEST_CANCELLATION_APPROVED
+  CUSTOM_REQUEST_CANCELLATION_DECLINED
+  PROMOTIONAL_OFFER
+  GENERAL_ANNOUNCEMENT
+}
+
+enum PurchaseStatus {
+  SUBMITTED
+  PENDING_CONFIRMATION
+  CONFIRMED
+  OUT_FOR_DELIVERY
+  DELIVERED
+  DECLINED
+  CANCELLED
+}
+
+enum QuantityModel {
+  FIXED
+  UNIT
+  WEIGHT_VOLUME
+}
+
+enum RecurrenceFrequency {
+  DAILY
+  WEEKLY
+  MONTHLY
+}
+
+enum RecurringOrderStatus {
+  ACTIVE
+  PAUSED
+  CANCELLED
+  COMPLETED
+}
+
+// ============================================================================
+// EXISTING CUSTOMER PLATFORM MODELS (mapped verbatim to public.*)
+// ============================================================================
+
+model Customer {
+  id              String    @id @default(uuid()) @db.Uuid
+  name            String
+  email           String
+  mobile          String?
+  googleSubjectId String    @map("google_subject_id")
+  createdAt       DateTime  @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt       DateTime  @updatedAt @map("updated_at") @db.Timestamptz
+  deletedAt       DateTime? @map("deleted_at") @db.Timestamptz
+
+  addresses       CustomerAddress[]
+  bookings        Booking[]
+  purchases       Purchase[]
+  recurringOrders RecurringOrder[]
+  customRequests  CustomRequest[]
+  notifications   Notification[]
+
+  @@map("customers")
+}
+
+model CustomerAddress {
+  id            String       @id @default(uuid()) @db.Uuid
+  customerId    String       @map("customer_id") @db.Uuid
+  label         AddressLabel
+  recipientName String       @map("recipient_name")
+  mobile        String
+  fullAddress   String       @map("full_address")
+  latitude      Decimal
+  longitude     Decimal
+  isDefault     Boolean      @default(false) @map("is_default")
+  createdAt     DateTime     @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt     DateTime     @updatedAt @map("updated_at") @db.Timestamptz
+
+  customer Customer @relation(fields: [customerId], references: [id])
+
+  @@map("customer_addresses")
+}
+
+model ProductCategory {
+  id           String   @id @default(uuid()) @db.Uuid
+  name         String
+  description  String?
+  imageAssetId String?  @map("image_asset_id") @db.Uuid
+  displayOrder Int      @default(0) @map("display_order")
+  isActive     Boolean  @default(true) @map("is_active")
+  createdAt    DateTime @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt    DateTime @updatedAt @map("updated_at") @db.Timestamptz
+
+  products Product[]
+
+  @@map("product_categories")
+}
+
+model Product {
+  id                String                @id @default(uuid()) @db.Uuid
+  categoryId        String                @map("category_id") @db.Uuid
+  name              String
+  description       String
+  price             Decimal
+  unit              String
+  quantityModel     QuantityModel         @map("quantity_model")
+  quantityIncrement Decimal               @map("quantity_increment")
+  minimumQuantity   Decimal               @map("minimum_quantity")
+  maximumQuantity   Decimal?              @map("maximum_quantity")
+  isPerishable      Boolean               @default(false) @map("is_perishable")
+  recurringEnabled  Boolean               @default(false) @map("recurring_enabled")
+  recurrenceOptions RecurrenceFrequency[] @map("recurrence_options")
+  isAvailable       Boolean               @default(true) @map("is_available")
+  isActive          Boolean               @default(true) @map("is_active")
+  createdAt         DateTime              @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt         DateTime              @updatedAt @map("updated_at") @db.Timestamptz
+
+  category ProductCategory @relation(fields: [categoryId], references: [id])
+
+  @@map("products")
+}
+
+model ServiceCategory {
+  id           String   @id @default(uuid()) @db.Uuid
+  name         String
+  description  String?
+  icon         String?
+  imageAssetId String?  @map("image_asset_id") @db.Uuid
+  displayOrder Int      @default(0) @map("display_order")
+  isActive     Boolean  @default(true) @map("is_active")
+  createdAt    DateTime @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt    DateTime @updatedAt @map("updated_at") @db.Timestamptz
+
+  services Service[]
+
+  @@map("service_categories")
+}
+
+model Service {
+  id                String   @id @default(uuid()) @db.Uuid
+  categoryId        String   @map("category_id") @db.Uuid
+  name              String
+  description       String
+  serviceCharge     Decimal  @map("service_charge")
+  estimatedDuration String?  @map("estimated_duration")
+  inclusions        String[]
+  requirements      String?
+  isFeatured        Boolean  @default(false) @map("is_featured")
+  isActive          Boolean  @default(true) @map("is_active")
+  createdAt         DateTime @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt         DateTime @updatedAt @map("updated_at") @db.Timestamptz
+
+  category ServiceCategory @relation(fields: [categoryId], references: [id])
+
+  @@map("services")
+}
+
+model Booking {
+  id                    String        @id @default(uuid()) @db.Uuid
+  reference             String
+  customerId            String        @map("customer_id") @db.Uuid
+  serviceId             String        @map("service_id") @db.Uuid
+  addressId             String?       @map("address_id") @db.Uuid
+  serviceNameSnapshot   String        @map("service_name_snapshot")
+  serviceChargeSnapshot Decimal       @map("service_charge_snapshot")
+  preferredDate         DateTime      @map("preferred_date") @db.Date
+  preferredTime         String?       @map("preferred_time")
+  addressSnapshot       Json          @map("address_snapshot")
+  latitude              Decimal
+  longitude             Decimal
+  status                BookingStatus
+  createdAt             DateTime      @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt             DateTime      @updatedAt @map("updated_at") @db.Timestamptz
+
+  customer Customer @relation(fields: [customerId], references: [id])
+
+  @@map("bookings")
+}
+
+model Purchase {
+  id                 String         @id @default(uuid()) @db.Uuid
+  reference          String
+  customerId         String         @map("customer_id") @db.Uuid
+  productId          String         @map("product_id") @db.Uuid
+  addressId          String?        @map("address_id") @db.Uuid
+  recurringOrderId   String?        @map("recurring_order_id") @db.Uuid
+  productNameSnapshot String        @map("product_name_snapshot")
+  unitSnapshot       String         @map("unit_snapshot")
+  quantity           Decimal
+  unitPriceSnapshot  Decimal        @map("unit_price_snapshot")
+  totalPriceSnapshot Decimal        @map("total_price_snapshot")
+  addressSnapshot    Json           @map("address_snapshot")
+  latitude           Decimal
+  longitude          Decimal
+  deliveryDate       DateTime       @map("delivery_date") @db.Date
+  deliverySlot       DeliverySlot?  @map("delivery_slot")
+  status             PurchaseStatus
+  createdAt          DateTime       @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt          DateTime       @updatedAt @map("updated_at") @db.Timestamptz
+
+  customer Customer @relation(fields: [customerId], references: [id])
+
+  @@map("purchases")
+}
+
+model RecurringOrder {
+  id              String               @id @default(uuid()) @db.Uuid
+  reference       String
+  customerId      String               @map("customer_id") @db.Uuid
+  productId       String               @map("product_id") @db.Uuid
+  addressId       String?              @map("address_id") @db.Uuid
+  unitSnapshot    String               @map("unit_snapshot")
+  quantity        Decimal
+  frequency       RecurrenceFrequency
+  startDate       DateTime             @map("start_date") @db.Date
+  endDate         DateTime             @map("end_date") @db.Date
+  deliveryDays    DayOfWeek[]          @map("delivery_days")
+  deliveryDates   Int[]                @map("delivery_dates")
+  deliverySlot    DeliverySlot?        @map("delivery_slot")
+  addressSnapshot Json                 @map("address_snapshot")
+  latitude        Decimal
+  longitude       Decimal
+  status          RecurringOrderStatus
+  createdAt       DateTime             @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt       DateTime             @updatedAt @map("updated_at") @db.Timestamptz
+
+  customer Customer @relation(fields: [customerId], references: [id])
+
+  @@map("recurring_orders")
+}
+
+model CustomRequest {
+  id              String              @id @default(uuid()) @db.Uuid
+  reference       String
+  customerId      String              @map("customer_id") @db.Uuid
+  addressId       String?             @map("address_id") @db.Uuid
+  description     String
+  preferredDate   DateTime            @map("preferred_date") @db.Date
+  preferredTime   String?             @map("preferred_time")
+  addressSnapshot Json                @map("address_snapshot")
+  latitude        Decimal
+  longitude       Decimal
+  status          CustomRequestStatus
+  createdAt       DateTime            @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt       DateTime            @updatedAt @map("updated_at") @db.Timestamptz
+
+  customer Customer @relation(fields: [customerId], references: [id])
+
+  @@map("custom_requests")
+}
+
+model PromotionalBanner {
+  id                String   @id @default(uuid()) @db.Uuid
+  title             String
+  description       String?
+  imageAssetId      String   @map("image_asset_id") @db.Uuid
+  ctaLabel          String?  @map("cta_label")
+  serviceId         String?  @map("service_id") @db.Uuid
+  productId         String?  @map("product_id") @db.Uuid
+  serviceCategoryId String?  @map("service_category_id") @db.Uuid
+  productCategoryId String?  @map("product_category_id") @db.Uuid
+  offerId           String?  @map("offer_id") @db.Uuid
+  displayOrder      Int      @default(0) @map("display_order")
+  isActive          Boolean  @default(true) @map("is_active")
+  createdAt         DateTime @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt         DateTime @updatedAt @map("updated_at") @db.Timestamptz
+
+  @@map("promotional_banners")
+}
+
+model Offer {
+  id           String   @id @default(uuid()) @db.Uuid
+  title        String
+  description  String
+  imageAssetId String?  @map("image_asset_id") @db.Uuid
+  startDate    DateTime @map("start_date") @db.Timestamptz
+  endDate      DateTime @map("end_date") @db.Timestamptz
+  terms        String?
+  eligibility  String?
+  isActive     Boolean  @default(true) @map("is_active")
+  isPublished  Boolean  @default(false) @map("is_published")
+  createdAt    DateTime @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt    DateTime @updatedAt @map("updated_at") @db.Timestamptz
+
+  @@map("offers")
+}
+
+model Notification {
+  id                String                   @id @default(uuid()) @db.Uuid
+  customerId        String                   @map("customer_id") @db.Uuid
+  title             String
+  message           String
+  type              NotificationType
+  relatedRecordType NotificationRelatedType? @map("related_record_type")
+  relatedRecordId   String?                  @map("related_record_id") @db.Uuid
+  isRead            Boolean                  @default(false) @map("is_read")
+  createdAt         DateTime                 @default(now()) @map("created_at") @db.Timestamptz
+
+  customer Customer @relation(fields: [customerId], references: [id])
+
+  @@map("notifications")
+}
+
+model Faq {
+  id           String      @id @default(uuid()) @db.Uuid
+  category     FaqCategory
+  question     String
+  answer       String
+  displayOrder Int         @default(0) @map("display_order")
+  isActive     Boolean     @default(true) @map("is_active")
+  createdAt    DateTime    @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt    DateTime    @updatedAt @map("updated_at") @db.Timestamptz
+
+  @@map("faqs")
+}
+
+model SupportConfiguration {
+  id             String   @id @default(uuid()) @db.Uuid
+  singletonKey   String   @unique @map("singleton_key")
+  phoneNumber    String   @map("phone_number")
+  whatsappNumber String   @map("whatsapp_number")
+  supportHours   String   @map("support_hours")
+  updatedAt      DateTime @updatedAt @map("updated_at") @db.Timestamptz
+
+  @@map("support_configurations")
+}
+
+model FileAsset {
+  id               String         @id @default(uuid()) @db.Uuid
+  storageKey       String         @map("storage_key")
+  originalFilename String         @map("original_filename")
+  mimeType         String         @map("mime_type")
+  sizeBytes        Int            @map("size_bytes")
+  width            Int?
+  height           Int?
+  visibility       FileVisibility
+  createdAt        DateTime       @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt        DateTime       @updatedAt @map("updated_at") @db.Timestamptz
+
+  @@map("file_assets")
+}
+
+// ============================================================================
+// ADDITIVE ADMIN-ONLY TABLES (admin_*) — NEVER ALTER EXISTING CUSTOMER TABLES
+// ============================================================================
+
+model AdminUser {
+  id           String    @id
+  name         String
+  email        String    @unique
+  passwordHash String    @map("password_hash")
+  role         String
+  status       String    @default("ACTIVE")
+  lastLoginAt  DateTime? @map("last_login_at") @db.Timestamptz
+  createdAt    DateTime  @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt    DateTime  @updatedAt @map("updated_at") @db.Timestamptz
+
+  @@map("admin_users")
+}
+
+model AdminSession {
+  id          String    @id
+  adminUserId String    @map("admin_user_id")
+  tokenHash   String    @unique @map("token_hash")
+  expiresAt   DateTime  @map("expires_at") @db.Timestamptz
+  revokedAt   DateTime? @map("revoked_at") @db.Timestamptz
+  createdAt   DateTime  @default(now()) @map("created_at") @db.Timestamptz
+
+  @@map("admin_sessions")
+}
+
+model AdminAuditLog {
+  id            String   @id
+  actorAdminId  String   @map("actor_admin_id")
+  actorName     String   @map("actor_name")
+  actorRole     String   @map("actor_role")
+  action        String
+  module        String
+  recordId      String   @map("record_id")
+  previousValue Json?    @map("previous_value")
+  updatedValue  Json?    @map("updated_value")
+  remarks       String?
+  createdAt     DateTime @default(now()) @map("created_at") @db.Timestamptz
+
+  @@map("admin_audit_logs")
+}
+
+model AdminStore {
+  id                  String    @id
+  name                String
+  code                String    @unique
+  branchIdentifier    String    @default("") @map("branch_identifier")
+  ownerContactName    String    @default("") @map("owner_contact_name")
+  phone               String    @default("")
+  email               String    @default("")
+  address             String    @default("")
+  latitude            Float     @default(0)
+  longitude           Float     @default(0)
+  storeType           String    @default("") @map("store_type")
+  registrationType    String?   @map("registration_type")
+  registrationNumber  String?   @map("registration_number")
+  description         String    @default("")
+  status              String    @default("DRAFT")
+  statusReason        String?   @map("status_reason")
+  statusUpdatedAt     DateTime? @map("status_updated_at") @db.Timestamptz
+  statusUpdatedBy     String?   @map("status_updated_by")
+  activatedAt         DateTime? @map("activated_at") @db.Timestamptz
+  activatedBy         String?   @map("activated_by")
+  onboardedByAdminId  String?   @map("onboarded_by_admin_id")
+  qrIdentifier        String?   @unique @map("qr_identifier")
+  isActive            Boolean   @default(false) @map("is_active")
+  productIds          Json      @default("[]") @map("product_ids")
+  serviceIds          Json      @default("[]") @map("service_ids")
+  createdAt           DateTime  @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt           DateTime  @updatedAt @map("updated_at") @db.Timestamptz
+
+  @@map("admin_stores")
+}
+
+model AdminEntityMeta {
+  entityType String   @map("entity_type")
+  entityId   String   @map("entity_id")
+  payload    Json
+  updatedAt  DateTime @updatedAt @map("updated_at") @db.Timestamptz
+
+  @@id([entityType, entityId])
+  @@map("admin_entity_meta")
+}
+
+model AdminStockAdjustment {
+  id          String   @id
+  productId   String   @map("product_id")
+  productName String   @map("product_name")
+  delta       Int
+  beforeQty   Int      @map("before_qty")
+  afterQty    Int      @map("after_qty")
+  reason      String
+  actorName   String   @map("actor_name")
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz
+
+  @@map("admin_stock_adjustments")
+}
+
+model AdminNotificationCampaign {
+  id             String   @id
+  title          String
+  message        String
+  audienceType   String   @map("audience_type")
+  recipientIds   Json     @map("recipient_ids")
+  recipientCount Int      @map("recipient_count")
+  sentByAdminId  String   @map("sent_by_admin_id")
+  sentByName     String   @map("sent_by_name")
+  createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz
+
+  @@map("admin_notification_campaigns")
+}
+
+model AdminMediaBlob {
+  fileAssetId String   @id @map("file_asset_id")
+  checksum    String   @unique
+  dataUrl     String   @map("data_url")
+  uploadedBy  String   @map("uploaded_by")
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz
+
+  @@map("admin_media_blobs")
+}
+
+model AdminSettings {
+  singletonKey String   @id @map("singleton_key")
+  payload      Json
+  updatedAt    DateTime @updatedAt @map("updated_at") @db.Timestamptz
+
+  @@map("admin_settings")
+}
+
+model AdminProductCatalogExt {
+  productId     String   @id @map("product_id") @db.Uuid
+  brand         String   @default("")
+  variant       String   @default("")
+  packSize      String   @default("") @map("pack_size")
+  mrpApplicable Boolean  @default(false) @map("mrp_applicable")
+  mrpPaise      BigInt?  @map("mrp_paise")
+  attributes    Json     @default("{}")
+  updatedAt     DateTime @updatedAt @map("updated_at") @db.Timestamptz
+
+  @@map("admin_product_catalog_ext")
+}
+
+model AdminServiceCatalogExt {
+  serviceId  String   @id @map("service_id") @db.Uuid
+  scope      String   @default("")
+  inclusions Json     @default("[]")
+  exclusions Json     @default("[]")
+  conditions String?
+  attributes Json     @default("{}")
+  updatedAt  DateTime @updatedAt @map("updated_at") @db.Timestamptz
+
+  @@map("admin_service_catalog_ext")
+}
+
+model AdminStoreProductOffering {
+  id                     String   @id
+  storeId                String   @map("store_id")
+  productId              String   @map("product_id") @db.Uuid
+  storeSellingPricePaise BigInt   @map("store_selling_price_paise")
+  availabilityStatus     String   @default("AVAILABLE") @map("availability_status")
+  storeAttributes        Json     @default("{}") @map("store_attributes")
+  createdAt              DateTime @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt              DateTime @updatedAt @map("updated_at") @db.Timestamptz
+
+  @@unique([storeId, productId])
+  @@map("admin_store_product_offerings")
+}
+
+model AdminStoreServiceOffering {
+  id                 String   @id
+  storeId            String   @map("store_id")
+  serviceId          String   @map("service_id") @db.Uuid
+  storePricePaise    BigInt   @map("store_price_paise")
+  availabilityStatus String   @default("AVAILABLE") @map("availability_status")
+  offeringNotes      String   @default("") @map("offering_notes")
+  serviceConfig      Json     @default("{}") @map("service_config")
+  createdAt          DateTime @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt          DateTime @updatedAt @map("updated_at") @db.Timestamptz
+
+  @@unique([storeId, serviceId])
+  @@map("admin_store_service_offerings")
+}
+
+model AdminOfferingAuditHistory {
+  id                   String   @id
+  offeringType         String   @map("offering_type")
+  offeringId           String   @map("offering_id")
+  storeId              String   @map("store_id")
+  storeCode            String   @default("") @map("store_code")
+  itemId               String   @map("item_id")
+  itemName             String   @default("") @map("item_name")
+  eventType            String   @map("event_type")
+  previousPricePaise   BigInt?  @map("previous_price_paise")
+  newPricePaise        BigInt?  @map("new_price_paise")
+  previousAvailability String?  @map("previous_availability")
+  newAvailability      String?  @map("new_availability")
+  reason               String?
+  actorAdminId         String   @map("actor_admin_id")
+  actorName            String   @map("actor_name")
+  createdAt            DateTime @default(now()) @map("created_at") @db.Timestamptz
+
+  @@map("admin_offering_audit_history")
+}
+
+model AdminStoreTermsVersion {
+  id                 String   @id
+  versionCode        String   @unique @map("version_code")
+  title              String
+  contentMarkdown    String   @map("content_markdown")
+  contentChecksum    String   @map("content_checksum")
+  effectiveDate      DateTime @map("effective_date") @db.Date
+  isActive           Boolean  @default(false) @map("is_active")
+  createdByAdminId   String   @map("created_by_admin_id")
+  createdByAdminName String   @map("created_by_admin_name")
+  createdAt          DateTime @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt          DateTime @updatedAt @map("updated_at") @db.Timestamptz
+
+  @@map("admin_store_terms_versions")
+}
+
+model AdminStoreTermsAcceptance {
+  id                       String   @id
+  storeId                  String   @map("store_id")
+  termsVersionId           String   @map("terms_version_id")
+  termsVersionCodeSnapshot String   @map("terms_version_code_snapshot")
+  termsChecksumSnapshot    String   @map("terms_checksum_snapshot")
+  authorizedPersonName     String   @map("authorized_person_name")
+  authorizedPersonRole     String?  @map("authorized_person_role")
+  acceptedManually         Boolean  @default(true) @map("accepted_manually")
+  acceptanceMethod         String   @default("MANUAL_ADMIN_ASSISTED") @map("acceptance_method")
+  acceptedAt               DateTime @default(now()) @map("accepted_at") @db.Timestamptz
+  recordedByAdminId        String   @map("recorded_by_admin_id")
+  recordedByAdminName      String   @map("recorded_by_admin_name")
+  remarks                  String?
+
+  @@map("admin_store_terms_acceptances")
+}
+
+model AdminPurchaseItemSource {
+  id                      String    @id
+  purchaseId              String    @map("purchase_id")
+  purchaseReference       String    @map("purchase_reference")
+  purchaseItemRef         String    @map("purchase_item_ref")
+  productId               String    @map("product_id")
+  productName             String    @map("product_name")
+  quantity                Int
+  unitLabel               String    @default("unit") @map("unit_label")
+  sourcingStatus          String    @default("UNASSIGNED") @map("sourcing_status")
+  originalStoreId         String?   @map("original_store_id")
+  originalStoreCode       String?   @map("original_store_code")
+  originalStoreName       String?   @map("original_store_name")
+  originalOfferingId      String?   @map("original_offering_id")
+  currentStoreId          String?   @map("current_store_id")
+  currentStoreCode        String?   @map("current_store_code")
+  currentStoreName        String?   @map("current_store_name")
+  currentOfferingId       String?   @map("current_offering_id")
+  acceptedUnitPricePaise  BigInt    @map("accepted_unit_price_paise")
+  acceptedLineTotalPaise  BigInt    @map("accepted_line_total_paise")
+  currentUnitPricePaise   BigInt    @map("current_unit_price_paise")
+  currentLineTotalPaise   BigInt    @map("current_line_total_paise")
+  pendingApprovalId       String?   @map("pending_approval_id")
+  lastPricingContextStatus String   @default("UNKNOWN_DEFERRED") @map("last_pricing_context_status")
+  isConnectedStoreContext Boolean   @default(false) @map("is_connected_store_context")
+  unavailabilityReason    String?   @map("unavailability_reason")
+  lastSwitchedAt          DateTime? @map("last_switched_at") @db.Timestamptz
+  lastSwitchedByAdminId   String?   @map("last_switched_by_admin_id")
+  lastSwitchedByAdminName String?   @map("last_switched_by_admin_name")
+  createdAt               DateTime  @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt               DateTime  @updatedAt @map("updated_at") @db.Timestamptz
+
+  @@unique([purchaseId, purchaseItemRef])
+  @@map("admin_purchase_item_sources")
+}
+
+model AdminOrderPriceApproval {
+  id                        String    @id
+  entityType                String    @map("entity_type")
+  purchaseId                String?   @map("purchase_id")
+  purchaseItemRef           String?   @map("purchase_item_ref")
+  bookingId                 String?   @map("booking_id")
+  orderReference            String    @map("order_reference")
+  productId                 String?   @map("product_id")
+  serviceId                 String?   @map("service_id")
+  itemName                  String    @map("item_name")
+  quantity                  Int       @default(1)
+  status                    String    @default("PENDING_APPROVAL")
+  previousStoreId           String?   @map("previous_store_id")
+  previousStoreCode         String?   @map("previous_store_code")
+  previousStoreName         String?   @map("previous_store_name")
+  previousOfferingId        String?   @map("previous_offering_id")
+  targetStoreId             String    @map("target_store_id")
+  targetStoreCode           String    @map("target_store_code")
+  targetStoreName           String    @map("target_store_name")
+  targetOfferingId          String    @map("target_offering_id")
+  acceptedUnitPricePaise    BigInt    @map("accepted_unit_price_paise")
+  proposedUnitPricePaise    BigInt    @map("proposed_unit_price_paise")
+  acceptedTotalPaise        BigInt    @map("accepted_total_paise")
+  proposedTotalPaise        BigInt    @map("proposed_total_paise")
+  deltaPaise                BigInt    @map("delta_paise")
+  orderTotalBeforePaise     BigInt    @map("order_total_before_paise")
+  orderTotalAfterPaise      BigInt    @map("order_total_after_paise")
+  isConnectedStore          Boolean   @default(false) @map("is_connected_store")
+  pricingContextStatus      String    @default("EXPLICIT_INPUT") @map("pricing_context_status")
+  reason                    String
+  customerApprovalMethod    String?   @map("customer_approval_method")
+  customerApprovalReference String?   @map("customer_approval_reference")
+  decisionNotes             String?   @map("decision_notes")
+  requestedByAdminId        String    @map("requested_by_admin_id")
+  requestedByAdminName      String    @map("requested_by_admin_name")
+  requestedAt               DateTime  @default(now()) @map("requested_at") @db.Timestamptz
+  decidedByAdminId          String?   @map("decided_by_admin_id")
+  decidedByAdminName        String?   @map("decided_by_admin_name")
+  decidedAt                 DateTime? @map("decided_at") @db.Timestamptz
+  createdAt                 DateTime  @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt                 DateTime  @updatedAt @map("updated_at") @db.Timestamptz
+
+  @@map("admin_order_price_approvals")
+}
+
+model AdminOrderSourcingHistory {
+  id                     String   @id
+  entityType             String   @map("entity_type")
+  purchaseId             String?  @map("purchase_id")
+  purchaseItemRef        String?  @map("purchase_item_ref")
+  bookingId              String?  @map("booking_id")
+  orderReference         String   @map("order_reference")
+  eventType              String   @map("event_type")
+  previousStoreId        String?  @map("previous_store_id")
+  previousStoreCode      String?  @map("previous_store_code")
+  newStoreId             String?  @map("new_store_id")
+  newStoreCode           String?  @map("new_store_code")
+  previousOfferingId     String?  @map("previous_offering_id")
+  newOfferingId          String?  @map("new_offering_id")
+  acceptedUnitPricePaise BigInt   @map("accepted_unit_price_paise")
+  acceptedLineTotalPaise BigInt   @map("accepted_line_total_paise")
+  currentUnitPricePaise  BigInt   @map("current_unit_price_paise")
+  currentLineTotalPaise  BigInt   @map("current_line_total_paise")
+  quantity               Int      @default(1)
+  orderTotalBeforePaise  BigInt   @map("order_total_before_paise")
+  orderTotalAfterPaise   BigInt   @map("order_total_after_paise")
+  isConnectedStore       Boolean  @default(false) @map("is_connected_store")
+  pricingContextStatus   String   @default("UNKNOWN_DEFERRED") @map("pricing_context_status")
+  approvalId             String?  @map("approval_id")
+  reason                 String?
+  actorAdminId           String   @map("actor_admin_id")
+  actorName              String   @map("actor_name")
+  createdAt              DateTime @default(now()) @map("created_at") @db.Timestamptz
+
+  @@map("admin_order_sourcing_history")
+}
+
+model AdminPurchasePaymentReconciliation {
+  purchaseId                 String    @id @map("purchase_id")
+  status                     String    @default("NOT_REQUIRED")
+  originalTotalPaise         BigInt    @map("original_total_paise")
+  revisedAcceptedTotalPaise  BigInt    @map("revised_accepted_total_paise")
+  collectedAmountPaise       BigInt    @map("collected_amount_paise")
+  overpaymentDeltaPaise      BigInt    @default(0) @map("overpayment_delta_paise")
+  settledOverpaymentPaise    BigInt    @default(0) @map("settled_overpayment_paise")
+  reconciledOverpaymentPaise BigInt    @default(0) @map("reconciled_overpayment_paise")
+  remainingUnreconciledPaise BigInt    @default(0) @map("remaining_unreconciled_paise")
+  effectiveNetCollectedPaise BigInt    @default(0) @map("effective_net_collected_paise")
+  additionalAmountDuePaise   BigInt    @default(0) @map("additional_amount_due_paise")
+  reconciledVia              String?   @map("reconciled_via")
+  reconciliationReference    String?   @map("reconciliation_reference")
+  reconciliationNotes        String?   @map("reconciliation_notes")
+  flaggedAt                  DateTime? @map("flagged_at") @db.Timestamptz
+  flaggedByAdminId           String?   @map("flagged_by_admin_id")
+  flaggedByAdminName         String?   @map("flagged_by_admin_name")
+  reconciledAt               DateTime? @map("reconciled_at") @db.Timestamptz
+  reconciledByAdminId        String?   @map("reconciled_by_admin_id")
+  reconciledByAdminName      String?   @map("reconciled_by_admin_name")
+  history                    Json      @default("[]")
+  updatedAt                  DateTime  @updatedAt @map("updated_at") @db.Timestamptz
+
+  @@map("admin_purchase_payment_reconciliation")
+}
+

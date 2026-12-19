@@ -1,0 +1,6 @@
+{
+  "name": "ZetaAssist Admin Panel",
+  "description": "Operational administration panel for managing ZetaAssist customers, bookings, purchases, recurring orders, stores, catalogues, inventory, content, reports, and audit logs.",
+  "requestFramePermissions": [],
+  "majorCapabilities": []
+}
