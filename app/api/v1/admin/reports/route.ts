@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { requireAdmin } from '@/lib/auth/session';
-import { getStore, paginateList } from '@/lib/db/store';
-import { ensureOrderSourcingInitialized } from '@/lib/services/order-sourcing';
+import { prisma, paginateList } from '@/lib/db/store';
+import { decimalToRupees, mapPrismaProductToRecord } from '@/lib/db/mappers';
 
 type ReportRow = Record<string, string | number | boolean | null>;
 
@@ -22,8 +22,6 @@ export async function GET(req: NextRequest) {
   const auth = await requireAdmin(req);
   if (!auth.ok) return auth.response;
 
-  const db = getStore();
-  ensureOrderSourcingInitialized(db, { emitHistory: false });
   const { searchParams } = new URL(req.url);
   const type = searchParams.get('type') || 'bookings';
   const from = searchParams.get('from') || '';
@@ -46,18 +44,27 @@ export async function GET(req: NextRequest) {
   switch (type) {
     case 'bookings': {
       columns = ['reference', 'customer', 'service', 'store', 'bookingDate', 'preferredTime', 'status', 'cancellationRequest'];
-      rows = db.bookings
-        .filter((b) => inDateRange(b.bookingDate))
+      const bookings = await prisma.booking.findMany({
+        include: {
+          customer: true,
+          service: true,
+          store: true,
+          cancellationRequests: { orderBy: { createdAt: 'desc' }, take: 1 },
+        },
+        orderBy: { createdAt: 'desc' },
+      });
+      rows = bookings
+        .filter((b) => inDateRange(b.preferredDate.toISOString()))
         .filter((b) => !status || status === 'ALL' || b.status === status)
         .map((b) => ({
           reference: b.reference,
-          customer: db.customers.find((c) => c.id === b.customerId)?.name || 'Unknown',
-          service: db.services.find((s) => s.id === b.serviceId)?.name || 'Unknown',
-          store: db.stores.find((s) => s.id === b.storeId)?.code || 'Unassigned',
-          bookingDate: b.bookingDate,
-          preferredTime: b.preferredTime,
+          customer: b.customer?.name || 'Unknown',
+          service: b.service?.name || b.serviceNameSnapshot || 'Unknown',
+          store: b.store?.code || b.storeNameSnapshot || 'Unassigned',
+          bookingDate: b.preferredDate.toISOString().slice(0, 10),
+          preferredTime: b.preferredTime || '—',
           status: b.status,
-          cancellationRequest: b.cancellationRequest,
+          cancellationRequest: b.cancellationRequests[0]?.status ?? 'NONE',
         }));
       break;
     }
@@ -75,21 +82,49 @@ export async function GET(req: NextRequest) {
         'preferredSlot',
         'createdDate',
       ];
-      rows = db.purchases
-        .filter((p) => inDateRange(p.createdAt))
-        .filter((p) => !status || status === 'ALL' || p.fulfilmentStatus === status)
-        .map((p) => ({
-          reference: p.reference,
-          customer: db.customers.find((c) => c.id === p.customerId)?.name || 'Unknown',
-          itemCount: p.items.reduce((sum, i) => sum + i.quantity, 0),
-          totalAmount: p.totalAmount,
-          revisedAcceptedTotalAmount: p.revisedAcceptedTotalAmount ?? p.totalAmount,
-          paymentStatus: p.paymentStatus,
-          reconciliationStatus: p.paymentReconciliation?.status ?? 'NOT_REQUIRED',
-          fulfilmentStatus: p.fulfilmentStatus,
-          preferredSlot: p.preferredSlot,
-          createdDate: p.createdAt.slice(0, 10),
-        }));
+      const [purchases, reconciliations, metas] = await Promise.all([
+        prisma.purchase.findMany({
+          include: { customer: true },
+          orderBy: { createdAt: 'desc' },
+        }),
+        prisma.adminPurchasePaymentReconciliation.findMany(),
+        prisma.adminEntityMeta.findMany({ where: { entityType: 'PURCHASE' } }),
+      ]);
+      const recMap = new Map(reconciliations.map((r) => [r.purchaseId, r]));
+      const metaMap = new Map(metas.map((m) => [m.entityId, (m.payload ?? {}) as Record<string, unknown>]));
+
+      rows = purchases
+        .filter((p) => inDateRange(p.createdAt.toISOString()))
+        .filter((p) => {
+          const meta = metaMap.get(p.id);
+          const fStatus = typeof meta?.fulfilmentStatus === 'string' ? meta.fulfilmentStatus : p.status;
+          return !status || status === 'ALL' || fStatus === status;
+        })
+        .map((p) => {
+          const meta = metaMap.get(p.id);
+          const rec = recMap.get(p.id);
+          const totalAmount = decimalToRupees(p.totalPriceSnapshot);
+          const revised =
+            typeof meta?.revisedAcceptedTotalAmount === 'number'
+              ? meta.revisedAcceptedTotalAmount
+              : rec?.revisedAcceptedTotal != null
+              ? Number(rec.revisedAcceptedTotal)
+              : totalAmount;
+          const paymentStatus = typeof meta?.paymentStatus === 'string' ? meta.paymentStatus : 'UNPAID';
+          const fulfilmentStatus = typeof meta?.fulfilmentStatus === 'string' ? meta.fulfilmentStatus : p.status;
+          return {
+            reference: p.reference,
+            customer: p.customer?.name || 'Unknown',
+            itemCount: Number(p.quantity),
+            totalAmount,
+            revisedAcceptedTotalAmount: revised,
+            paymentStatus,
+            reconciliationStatus: rec?.status ?? 'NOT_REQUIRED',
+            fulfilmentStatus,
+            preferredSlot: p.deliverySlot || '—',
+            createdDate: p.createdAt.toISOString().slice(0, 10),
+          };
+        });
       break;
     }
 
@@ -107,49 +142,108 @@ export async function GET(req: NextRequest) {
         'paymentDate',
         'updatedBy',
       ];
-      rows = db.purchases
-        .filter((p) => inDateRange(p.paymentDate || p.createdAt))
-        .filter((p) => !status || status === 'ALL' || p.paymentStatus === status)
-        .map((p) => ({
-          reference: p.reference,
-          customer: db.customers.find((c) => c.id === p.customerId)?.name || 'Unknown',
-          totalAmount: p.totalAmount,
-          revisedAcceptedTotalAmount: p.revisedAcceptedTotalAmount ?? p.totalAmount,
-          paymentStatus: p.paymentStatus,
-          reconciliationStatus: p.paymentReconciliation?.status ?? 'NOT_REQUIRED',
-          paymentMethod: p.paymentMethod || '—',
-          paymentAmount: p.paymentAmount ?? 0,
-          paymentReference: p.paymentReference || '—',
-          paymentDate: p.paymentDate || '—',
-          updatedBy: p.paymentUpdatedBy || '—',
-        }));
+      const [purchases, reconciliations, metas] = await Promise.all([
+        prisma.purchase.findMany({
+          include: { customer: true },
+          orderBy: { createdAt: 'desc' },
+        }),
+        prisma.adminPurchasePaymentReconciliation.findMany(),
+        prisma.adminEntityMeta.findMany({ where: { entityType: 'PURCHASE' } }),
+      ]);
+      const recMap = new Map(reconciliations.map((r) => [r.purchaseId, r]));
+      const metaMap = new Map(metas.map((m) => [m.entityId, (m.payload ?? {}) as Record<string, unknown>]));
+
+      rows = purchases
+        .filter((p) => {
+          const meta = metaMap.get(p.id);
+          const pDate = typeof meta?.paymentDate === 'string' ? meta.paymentDate : p.createdAt.toISOString();
+          return inDateRange(pDate);
+        })
+        .filter((p) => {
+          const meta = metaMap.get(p.id);
+          const pStatus = typeof meta?.paymentStatus === 'string' ? meta.paymentStatus : 'UNPAID';
+          return !status || status === 'ALL' || pStatus === status;
+        })
+        .map((p) => {
+          const meta = metaMap.get(p.id);
+          const rec = recMap.get(p.id);
+          const totalAmount = decimalToRupees(p.totalPriceSnapshot);
+          const revised =
+            typeof meta?.revisedAcceptedTotalAmount === 'number'
+              ? meta.revisedAcceptedTotalAmount
+              : rec?.revisedAcceptedTotal != null
+              ? Number(rec.revisedAcceptedTotal)
+              : totalAmount;
+          return {
+            reference: p.reference,
+            customer: p.customer?.name || 'Unknown',
+            totalAmount,
+            revisedAcceptedTotalAmount: revised,
+            paymentStatus: typeof meta?.paymentStatus === 'string' ? meta.paymentStatus : 'UNPAID',
+            reconciliationStatus: rec?.status ?? 'NOT_REQUIRED',
+            paymentMethod: typeof meta?.paymentMethod === 'string' ? meta.paymentMethod : '—',
+            paymentAmount: typeof meta?.paymentAmount === 'number' ? meta.paymentAmount : 0,
+            paymentReference: typeof meta?.paymentReference === 'string' ? meta.paymentReference : '—',
+            paymentDate: typeof meta?.paymentDate === 'string' ? meta.paymentDate : '—',
+            updatedBy: typeof meta?.paymentUpdatedBy === 'string' ? meta.paymentUpdatedBy : '—',
+          };
+        });
       break;
     }
 
     case 'recurring-orders': {
       columns = ['reference', 'customer', 'schedule', 'startDate', 'endDate', 'nextDeliveryDate', 'status', 'pendingRequest', 'deliveriesCompleted'];
-      rows = db.recurringOrders
-        .filter((r) => inDateRange(r.startDate))
+      const [recurringOrders, metas] = await Promise.all([
+        prisma.recurringOrder.findMany({
+          include: {
+            customer: true,
+            cancellationRequests: { orderBy: { createdAt: 'desc' }, take: 1 },
+            deliveries: true,
+          },
+          orderBy: { createdAt: 'desc' },
+        }),
+        prisma.adminEntityMeta.findMany({ where: { entityType: 'RECURRING_ORDER' } }),
+      ]);
+      const metaMap = new Map(metas.map((m) => [m.entityId, (m.payload ?? {}) as Record<string, unknown>]));
+
+      rows = recurringOrders
+        .filter((r) => inDateRange(r.startDate.toISOString()))
         .filter((r) => !status || status === 'ALL' || r.status === status)
-        .map((r) => ({
-          reference: r.reference,
-          customer: db.customers.find((c) => c.id === r.customerId)?.name || 'Unknown',
-          schedule: r.schedule,
-          startDate: r.startDate,
-          endDate: r.endDate || 'Open-ended',
-          nextDeliveryDate: r.nextDeliveryDate || '—',
-          status: r.status,
-          pendingRequest: r.pendingRequest,
-          deliveriesCompleted: r.deliveryHistory.length,
-        }));
+        .map((r) => {
+          const meta = metaMap.get(r.id);
+          return {
+            reference: r.reference,
+            customer: r.customer?.name || 'Unknown',
+            schedule: r.frequency,
+            startDate: r.startDate.toISOString().slice(0, 10),
+            endDate: r.endDate ? r.endDate.toISOString().slice(0, 10) : 'Open-ended',
+            nextDeliveryDate: typeof meta?.nextDeliveryDate === 'string' ? meta.nextDeliveryDate : '—',
+            status: r.status,
+            pendingRequest: r.cancellationRequests[0]?.status ?? 'NONE',
+            deliveriesCompleted: r.deliveries.filter((d) => d.status === 'DELIVERED').length,
+          };
+        });
       break;
     }
 
     case 'inventory': {
       columns = ['product', 'category', 'tracking', 'stockQuantity', 'lowStockThreshold', 'isAvailable', 'isActive', 'stockState'];
-      rows = db.products
-        .map((p) => {
-          const stockState = !p.trackInventory
+      const [products, productMetas] = await Promise.all([
+        prisma.product.findMany({
+          include: { category: true },
+          orderBy: { name: 'asc' },
+        }),
+        prisma.adminEntityMeta.findMany({ where: { entityType: 'PRODUCT' } }),
+      ]);
+      const pMetaMap = new Map(
+        productMetas.map((m) => [m.entityId, (m.payload ?? {}) as Record<string, unknown>])
+      );
+      rows = products
+        .map((raw) => {
+          const pMeta = pMetaMap.get(raw.id);
+          const p = mapPrismaProductToRecord(raw, null, pMeta);
+          const trackInventory = Boolean(pMeta?.trackInventory);
+          const stockState = !trackInventory
             ? 'UNTRACKED'
             : p.stockQuantity === 0
             ? 'OUT_OF_STOCK'
@@ -158,11 +252,11 @@ export async function GET(req: NextRequest) {
             : 'IN_STOCK';
           return {
             product: p.name,
-            category: db.productCategories.find((c) => c.id === p.categoryId)?.name || 'Uncategorized',
-            tracking: p.trackInventory ? 'Enabled' : 'Disabled',
-            stockQuantity: p.trackInventory ? p.stockQuantity : 'N/A',
-            lowStockThreshold: p.trackInventory ? p.lowStockThreshold : 'N/A',
-            isAvailable: p.isAvailable ? 'Yes' : 'No',
+            category: raw.category?.name || 'Uncategorized',
+            tracking: trackInventory ? 'Enabled' : 'Disabled',
+            stockQuantity: trackInventory ? p.stockQuantity : 'N/A',
+            lowStockThreshold: trackInventory ? p.lowStockThreshold : 'N/A',
+            isAvailable: raw.isAvailable ? 'Yes' : 'No',
             isActive: p.isActive ? 'Active' : 'Inactive',
             stockState,
           };
@@ -173,34 +267,70 @@ export async function GET(req: NextRequest) {
 
     case 'custom-requests': {
       columns = ['reference', 'customer', 'status', 'proposedPrice', 'submittedDate', 'description'];
-      rows = db.customRequests
-        .filter((cr) => inDateRange(cr.createdAt))
+      const [customRequests, metas] = await Promise.all([
+        prisma.customRequest.findMany({
+          include: { customer: true },
+          orderBy: { createdAt: 'desc' },
+        }),
+        prisma.adminEntityMeta.findMany({ where: { entityType: 'CUSTOM_REQUEST' } }),
+      ]);
+      const metaMap = new Map(metas.map((m) => [m.entityId, (m.payload ?? {}) as Record<string, unknown>]));
+
+      rows = customRequests
+        .filter((cr) => inDateRange(cr.createdAt.toISOString()))
         .filter((cr) => !status || status === 'ALL' || cr.status === status)
-        .map((cr) => ({
-          reference: cr.reference,
-          customer: db.customers.find((c) => c.id === cr.customerId)?.name || 'Unknown',
-          status: cr.status,
-          proposedPrice: cr.proposedPrice ?? 'Pending',
-          submittedDate: cr.createdAt.slice(0, 10),
-          description: cr.description,
-        }));
+        .map((cr) => {
+          const meta = metaMap.get(cr.id);
+          const quoted = typeof meta?.quotedAmount === 'number' ? meta.quotedAmount : null;
+          return {
+            reference: cr.reference,
+            customer: cr.customer?.name || 'Unknown',
+            status: cr.status,
+            proposedPrice: quoted ?? 'Pending',
+            submittedDate: cr.createdAt.toISOString().slice(0, 10),
+            description: cr.description,
+          };
+        });
       break;
     }
 
     case 'fulfilment': {
       columns = ['reference', 'customer', 'fulfilmentStatus', 'preferredSlot', 'deliveryAddress', 'deliveryNotes', 'failedReason'];
-      rows = db.purchases
-        .filter((p) => inDateRange(p.createdAt))
-        .filter((p) => !status || status === 'ALL' || p.fulfilmentStatus === status)
-        .map((p) => ({
-          reference: p.reference,
-          customer: db.customers.find((c) => c.id === p.customerId)?.name || 'Unknown',
-          fulfilmentStatus: p.fulfilmentStatus,
-          preferredSlot: p.preferredSlot,
-          deliveryAddress: p.deliveryAddress,
-          deliveryNotes: p.deliveryNotes || '—',
-          failedReason: p.failedReason || '—',
-        }));
+      const [purchases, metas] = await Promise.all([
+        prisma.purchase.findMany({
+          include: { customer: true },
+          orderBy: { createdAt: 'desc' },
+        }),
+        prisma.adminEntityMeta.findMany({ where: { entityType: 'PURCHASE' } }),
+      ]);
+      const metaMap = new Map(metas.map((m) => [m.entityId, (m.payload ?? {}) as Record<string, unknown>]));
+
+      rows = purchases
+        .filter((p) => inDateRange(p.createdAt.toISOString()))
+        .filter((p) => {
+          const meta = metaMap.get(p.id);
+          const fStatus = typeof meta?.fulfilmentStatus === 'string' ? meta.fulfilmentStatus : p.status;
+          return !status || status === 'ALL' || fStatus === status;
+        })
+        .map((p) => {
+          const meta = metaMap.get(p.id);
+          const addr = p.addressSnapshot as Record<string, unknown> | null;
+          const addressText =
+            typeof addr?.formattedAddress === 'string'
+              ? addr.formattedAddress
+              : typeof addr?.line1 === 'string'
+              ? addr.line1
+              : JSON.stringify(addr ?? {});
+          return {
+            reference: p.reference,
+            customer: p.customer?.name || 'Unknown',
+            fulfilmentStatus: typeof meta?.fulfilmentStatus === 'string' ? meta.fulfilmentStatus : p.status,
+            preferredSlot: p.deliverySlot || '—',
+            deliveryAddress: addressText,
+            deliveryNotes: typeof meta?.deliveryNotes === 'string' ? meta.deliveryNotes : '—',
+            failedReason: typeof meta?.failedReason === 'string' ? meta.failedReason : '—',
+          };
+        });
       break;
     }
 

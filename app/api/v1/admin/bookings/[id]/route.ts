@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { requireAdmin } from '@/lib/auth/session';
-import { getStore } from '@/lib/db/store';
-import { ensureOrderSourcingInitialized } from '@/lib/services/order-sourcing';
+import { prisma } from '@/lib/db/store';
+import { mapPrismaBookingToRecord, mapPrismaPriceApprovalToRecord } from '@/lib/db/mappers';
 import { applyBookingAction, BusinessRuleError } from '@/lib/services/operations';
 import { bookingActionSchema } from '@/lib/validations/schemas';
 
@@ -13,41 +13,45 @@ export async function GET(
   if (!auth.ok) return auth.response;
 
   const { id } = await context.params;
-  const store = getStore();
-  ensureOrderSourcingInitialized(store, { emitHistory: false });
-
-  const b = store.bookings.find((item) => item.id === id);
-  if (!b) {
+  const raw = await prisma.booking.findUnique({
+    where: { id },
+    include: {
+      customer: true,
+      service: true,
+      store: true,
+      cancellationRequests: { orderBy: { createdAt: 'desc' }, take: 1 },
+      storePriceApprovals: { orderBy: { createdAt: 'desc' } },
+    },
+  });
+  if (!raw) {
     return NextResponse.json({ error: 'Booking not found.' }, { status: 404 });
   }
 
-  const customer = store.customers.find((c) => c.id === b.customerId);
-  const service = store.services.find((s) => s.id === b.serviceId);
-  const st = b.storeId ? store.stores.find((s) => s.id === b.storeId) : null;
-  const priceApprovals = store.orderPriceApprovals.filter(
-    (a) => a.entityType === 'BOOKING' && a.bookingId === b.id
+  const metaRow = await prisma.adminEntityMeta.findUnique({
+    where: { entityType_entityId: { entityType: 'BOOKING', entityId: raw.id } },
+  });
+  const booking = mapPrismaBookingToRecord(
+    raw,
+    (metaRow?.payload ?? {}) as Record<string, unknown>
   );
-  const pendingApproval = b.pendingApprovalId
-    ? priceApprovals.find((a) => a.id === b.pendingApprovalId && a.status === 'PENDING_APPROVAL') ??
-      null
-    : null;
+  const priceApprovals = raw.storePriceApprovals.map(mapPrismaPriceApprovalToRecord);
+  const pendingApproval =
+    priceApprovals.find((a) => a.status === 'PENDING_APPROVAL') ?? null;
 
   return NextResponse.json({
     booking: {
-      ...b,
-      customerName: customer?.name || 'Unknown Customer',
-      customerMobile: customer?.mobile || '',
-      customerEmail: customer?.email || null,
-      serviceName: service?.name || 'Unknown Service',
-      servicePrice: service?.price ?? 0,
-      serviceDuration: service?.durationMinutes ?? 0,
-      confirmationMode: service?.confirmationMode || 'MANUAL_REVIEW',
-      storeName: st?.name || 'Unassigned',
-      storeCode: st?.code || null,
+      ...booking,
+      customerName: raw.customer?.name || 'Unknown Customer',
+      customerMobile: raw.customer?.mobile || '',
+      customerEmail: raw.customer?.email || null,
+      serviceName: raw.service?.name || raw.serviceNameSnapshot || 'Unknown Service',
+      servicePrice: raw.service ? Number(raw.service.serviceCharge) : 0,
+      storeName: raw.store?.name || raw.storeNameSnapshot || 'Unassigned',
+      storeCode: raw.store?.code || null,
       pendingApproval,
       priceApprovals,
     },
-    acceptedPricePaise: b.acceptedPricePaise ?? 0,
+    acceptedPricePaise: booking.acceptedPricePaise ?? 0,
     priceApprovals,
   });
 }
@@ -70,7 +74,7 @@ export async function PATCH(
   const parsed = bookingActionSchema.safeParse(body);
   if (!parsed.success) {
     return NextResponse.json(
-      { error: parsed.error.issues[0]?.message || 'Invalid booking update.' },
+      { error: parsed.error.issues[0]?.message || 'Invalid booking action.' },
       { status: 400 }
     );
   }

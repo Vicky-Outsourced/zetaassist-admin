@@ -1,4 +1,5 @@
-import { generateId, getStore, persistStore } from '@/lib/db/store';
+import { Prisma } from '@/lib/generated/prisma';
+import { prisma, type PrismaTransactionClient } from '@/lib/db/prisma';
 import type { AdminRole, AuditLogRecord } from '@/types';
 
 const SENSITIVE_KEYS = new Set([
@@ -56,32 +57,38 @@ export interface RecordAuditParams {
   remarks?: string | null;
 }
 
-/**
- * Builds and queues a sanitized audit log entry in the current live state without triggering
- * a separate persistStore() commit, allowing callers to persist business changes and the
- * corresponding audit event atomically in a single persistStore() transaction.
- */
-export function appendAuditLogEntry(params: RecordAuditParams): AuditLogRecord {
-  const store = getStore();
-  const entry: AuditLogRecord = {
-    id: generateId('aud'),
-    actorAdminId: params.actorAdminId,
-    actorName: params.actorName,
-    actorRole: params.actorRole,
-    action: params.action,
-    module: params.module,
-    recordId: params.recordId,
-    previousValue: sanitizePayload(params.previousValue),
-    updatedValue: sanitizePayload(params.updatedValue),
-    remarks: params.remarks ?? null,
-    createdAt: new Date().toISOString(),
-  };
-  store.auditLogs.unshift(entry);
-  return entry;
-}
+export async function recordAuditLog(
+  params: RecordAuditParams,
+  tx: PrismaTransactionClient = prisma
+): Promise<AuditLogRecord> {
+  const prev = sanitizePayload(params.previousValue);
+  const next = sanitizePayload(params.updatedValue);
 
-export async function recordAuditLog(params: RecordAuditParams): Promise<AuditLogRecord> {
-  const entry = appendAuditLogEntry(params);
-  await persistStore();
-  return entry;
+  const created = await tx.adminAuditLog.create({
+    data: {
+      actorAdminId: params.actorAdminId,
+      actorName: params.actorName,
+      actorRole: params.actorRole,
+      action: params.action,
+      module: params.module,
+      recordId: params.recordId,
+      previousValue: prev === null ? Prisma.JsonNull : (prev as Prisma.InputJsonValue),
+      updatedValue: next === null ? Prisma.JsonNull : (next as Prisma.InputJsonValue),
+      remarks: params.remarks ?? null,
+    },
+  });
+
+  return {
+    id: created.id,
+    actorAdminId: created.actorAdminId,
+    actorName: created.actorName,
+    actorRole: created.actorRole as AdminRole,
+    action: created.action,
+    module: created.module,
+    recordId: created.recordId,
+    previousValue: prev,
+    updatedValue: next,
+    remarks: created.remarks,
+    createdAt: created.createdAt.toISOString(),
+  };
 }

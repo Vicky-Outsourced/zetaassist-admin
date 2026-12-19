@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { requireAdmin } from '@/lib/auth/session';
-import { getStore } from '@/lib/db/store';
+import { prisma } from '@/lib/db/store';
+import { mapPrismaPurchaseToRecord, mapPrismaRecurringOrderToRecord } from '@/lib/db/mappers';
 import { applyRecurringAction, BusinessRuleError } from '@/lib/services/operations';
 import { recurringActionSchema } from '@/lib/validations/schemas';
 
@@ -12,19 +13,36 @@ export async function GET(
   if (!auth.ok) return auth.response;
 
   const { id } = await context.params;
-  const store = getStore();
-  const rec = store.recurringOrders.find((r) => r.id === id);
-  if (!rec) {
+  const raw = await prisma.recurringOrder.findUnique({
+    where: { id },
+    include: {
+      customer: true,
+      product: true,
+      deliveries: {
+        include: { store: true, cancellationRequests: { orderBy: { createdAt: 'desc' }, take: 1 } },
+        orderBy: { deliveryDate: 'desc' },
+      },
+      cancellationRequests: { orderBy: { createdAt: 'desc' }, take: 1 },
+    },
+  });
+  if (!raw) {
     return NextResponse.json({ error: 'Recurring order not found.' }, { status: 404 });
   }
-  const customer = store.customers.find((c) => c.id === rec.customerId);
-  const relatedPurchases = store.purchases.filter((p) => p.recurringOrderId === rec.id);
+
+  const metaRow = await prisma.adminEntityMeta.findUnique({
+    where: { entityType_entityId: { entityType: 'RECURRING_ORDER', entityId: raw.id } },
+  });
+  const rec = mapPrismaRecurringOrderToRecord(
+    raw,
+    (metaRow?.payload ?? {}) as Record<string, unknown>
+  );
+  const relatedPurchases = raw.deliveries.map((d) => mapPrismaPurchaseToRecord(d));
 
   return NextResponse.json({
     recurringOrder: {
       ...rec,
-      customerName: customer?.name || 'Unknown Customer',
-      customerMobile: customer?.mobile || '',
+      customerName: raw.customer?.name || 'Unknown Customer',
+      customerMobile: raw.customer?.mobile || '',
       relatedPurchases,
     },
   });

@@ -1,11 +1,13 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { requireAdmin } from '@/lib/auth/session';
-import { getStore, mapPostgresError, paginateList, persistStore } from '@/lib/db/store';
+import { prisma } from '@/lib/db/prisma';
+import { mapPostgresError, paginateList } from '@/lib/db/store';
 import { recordAuditLog } from '@/lib/services/audit';
 import {
   OfferingDomainError,
   buildServiceOfferingView,
-  createStoreServiceOffering,
+  createStoreServiceOfferingInPrisma,
+  loadOfferingsContextFromPrisma,
 } from '@/lib/services/offerings';
 import { PricingValidationError, paiseToRupeesNumber } from '@/lib/services/pricing';
 import { storeServiceOfferingCreateSchema } from '@/lib/validations/schemas';
@@ -18,7 +20,7 @@ export async function GET(
   if (!auth.ok) return auth.response;
 
   const { id } = await context.params;
-  const db = getStore();
+  const db = await loadOfferingsContextFromPrisma(prisma, id);
   const store = db.stores.find((s) => s.id === id);
   if (!store) {
     return NextResponse.json({ error: 'Store not found.' }, { status: 404 });
@@ -58,12 +60,6 @@ export async function POST(
   if (!auth.ok) return auth.response;
 
   const { id } = await context.params;
-  const db = getStore();
-  const store = db.stores.find((s) => s.id === id);
-  if (!store) {
-    return NextResponse.json({ error: 'Store not found.' }, { status: 404 });
-  }
-
   let body: unknown;
   try {
     body = await req.json();
@@ -79,19 +75,47 @@ export async function POST(
     );
   }
 
-  let result;
   try {
-    result = createStoreServiceOffering(db, {
-      store,
-      serviceId: parsed.data.serviceId,
-      storePrice: parsed.data.storePrice,
-      availabilityStatus: parsed.data.availabilityStatus,
-      offeringNotes: parsed.data.offeringNotes,
-      serviceConfig: parsed.data.serviceConfig,
-      reason: parsed.data.reason ?? null,
-      actorAdminId: auth.admin.id,
-      actorName: auth.admin.name,
+    const result = await prisma.$transaction(async (tx) => {
+      const ctx = await loadOfferingsContextFromPrisma(tx, id);
+      const store = ctx.stores.find((s) => s.id === id);
+      if (!store) throw new OfferingDomainError('Store not found.', 404);
+
+      const created = await createStoreServiceOfferingInPrisma(tx, {
+        store,
+        serviceId: parsed.data.serviceId,
+        storePrice: parsed.data.storePrice,
+        availabilityStatus: parsed.data.availabilityStatus,
+        offeringNotes: parsed.data.offeringNotes,
+        serviceConfig: parsed.data.serviceConfig,
+        reason: parsed.data.reason ?? null,
+        actorAdminId: auth.admin.id,
+        actorName: auth.admin.name,
+      });
+
+      await recordAuditLog(
+        {
+          actorAdminId: auth.admin.id,
+          actorName: auth.admin.name,
+          actorRole: auth.admin.role,
+          action: 'STORE_SERVICE_OFFERING_CREATED',
+          module: 'StoreOfferings',
+          recordId: created.offering.id,
+          updatedValue: {
+            storeId: store.id,
+            storeCode: store.code,
+            serviceId: created.offering.serviceId,
+            serviceName: created.view.serviceName,
+            storePrice: paiseToRupeesNumber(created.offering.storePricePaise),
+            availabilityStatus: created.offering.availabilityStatus,
+          },
+        },
+        tx
+      );
+      return created;
     });
+
+    return NextResponse.json({ offering: result.view }, { status: 201 });
   } catch (error) {
     if (error instanceof OfferingDomainError) {
       return NextResponse.json({ error: error.message }, { status: error.httpStatus });
@@ -99,32 +123,7 @@ export async function POST(
     if (error instanceof PricingValidationError) {
       return NextResponse.json({ error: error.message }, { status: 400 });
     }
-    throw error;
-  }
-
-  try {
-    await persistStore();
-  } catch (error) {
     const mapped = mapPostgresError(error);
     return NextResponse.json({ error: mapped.error }, { status: mapped.httpStatus });
   }
-
-  await recordAuditLog({
-    actorAdminId: auth.admin.id,
-    actorName: auth.admin.name,
-    actorRole: auth.admin.role,
-    action: 'STORE_SERVICE_OFFERING_CREATED',
-    module: 'StoreOfferings',
-    recordId: result.offering.id,
-    updatedValue: {
-      storeId: store.id,
-      storeCode: store.code,
-      serviceId: result.offering.serviceId,
-      serviceName: result.view.serviceName,
-      storePrice: paiseToRupeesNumber(result.offering.storePricePaise),
-      availabilityStatus: result.offering.availabilityStatus,
-    },
-  });
-
-  return NextResponse.json({ offering: result.view }, { status: 201 });
 }

@@ -1,8 +1,9 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { requireAdmin } from '@/lib/auth/session';
-import { getStore, persistStore } from '@/lib/db/store';
+import { prisma } from '@/lib/db/prisma';
 import { recordAuditLog } from '@/lib/services/audit';
 import { offerSchema } from '@/lib/validations/schemas';
+import type { OfferRecord } from '@/types';
 
 export async function PATCH(
   req: NextRequest,
@@ -12,8 +13,7 @@ export async function PATCH(
   if (!auth.ok) return auth.response;
 
   const { id } = await context.params;
-  const db = getStore();
-  const target = db.offers.find((o) => o.id === id);
+  const target = await prisma.offer.findUnique({ where: { id } });
   if (!target) {
     return NextResponse.json({ error: 'Offer not found.' }, { status: 404 });
   }
@@ -25,46 +25,79 @@ export async function PATCH(
     return NextResponse.json({ error: 'Invalid request body.' }, { status: 400 });
   }
 
-  const prev = { name: target.name, isActive: target.isActive, endDate: target.endDate };
-  const now = new Date().toISOString();
+  const prev = { name: target.title, isActive: target.isActive };
 
-  if (Object.keys(body).length === 1 && typeof body.isActive === 'boolean') {
-    target.isActive = body.isActive;
-    target.updatedAt = now;
-  } else {
-    const parsed = offerSchema.safeParse(body);
-    if (!parsed.success) {
-      return NextResponse.json(
-        { error: parsed.error.issues[0]?.message || 'Invalid offer update.' },
-        { status: 400 }
-      );
+  const updated = await prisma.$transaction(async (tx) => {
+    let row;
+    if (Object.keys(body).length === 1 && typeof body.isActive === 'boolean') {
+      row = await tx.offer.update({
+        where: { id },
+        data: { isActive: body.isActive, isPublished: body.isActive },
+        include: { linkedProducts: true, linkedServices: true },
+      });
+    } else {
+      const parsed = offerSchema.safeParse(body);
+      if (!parsed.success) {
+        return { error: parsed.error.issues[0]?.message || 'Invalid offer update.' };
+      }
+      if (parsed.data.endDate < parsed.data.startDate) {
+        return { error: 'Offer end date must be on or after start date.' };
+      }
+      await tx.offerProduct.deleteMany({ where: { offerId: id } });
+      await tx.offerService.deleteMany({ where: { offerId: id } });
+      row = await tx.offer.update({
+        where: { id },
+        data: {
+          title: parsed.data.name,
+          description: parsed.data.description,
+          eligibility: parsed.data.eligibility,
+          startDate: new Date(`${parsed.data.startDate}T00:00:00.000Z`),
+          endDate: new Date(`${parsed.data.endDate}T23:59:59.999Z`),
+          isActive: parsed.data.isActive,
+          isPublished: parsed.data.isActive,
+          linkedProducts: { create: parsed.data.applicableProductIds.map((productId) => ({ productId })) },
+          linkedServices: { create: parsed.data.applicableServiceIds.map((serviceId) => ({ serviceId })) },
+        },
+        include: { linkedProducts: true, linkedServices: true },
+      });
     }
-    if (parsed.data.endDate < parsed.data.startDate) {
-      return NextResponse.json(
-        { error: 'Offer end date must be on or after start date.' },
-        { status: 400 }
-      );
-    }
-    Object.assign(target, parsed.data, {
-      imageUrl: parsed.data.imageUrl || null,
-      updatedAt: now,
-    });
-  }
 
-  await persistStore();
+    const offer: OfferRecord = {
+      id: row.id,
+      name: row.title,
+      description: row.description,
+      imageUrl: null,
+      eligibility: row.eligibility ?? '',
+      startDate: row.startDate.toISOString().slice(0, 10),
+      endDate: row.endDate.toISOString().slice(0, 10),
+      applicableProductIds: row.linkedProducts.map((p) => p.productId),
+      applicableServiceIds: row.linkedServices.map((s) => s.serviceId),
+      isActive: row.isActive,
+      createdAt: row.createdAt.toISOString(),
+      updatedAt: row.updatedAt.toISOString(),
+    };
 
-  await recordAuditLog({
-    actorAdminId: auth.admin.id,
-    actorName: auth.admin.name,
-    actorRole: auth.admin.role,
-    action: 'OFFER_UPDATED',
-    module: 'Offers',
-    recordId: target.id,
-    previousValue: prev,
-    updatedValue: { name: target.name, isActive: target.isActive, endDate: target.endDate },
+    await recordAuditLog(
+      {
+        actorAdminId: auth.admin.id,
+        actorName: auth.admin.name,
+        actorRole: auth.admin.role,
+        action: 'OFFER_UPDATED',
+        module: 'Offers',
+        recordId: offer.id,
+        previousValue: prev,
+        updatedValue: { name: offer.name, isActive: offer.isActive },
+      },
+      tx
+    );
+    return { offer };
   });
 
-  return NextResponse.json({ offer: target });
+  if ('error' in updated) {
+    return NextResponse.json({ error: updated.error }, { status: 400 });
+  }
+
+  return NextResponse.json({ offer: updated.offer });
 }
 
 export async function DELETE(
@@ -75,23 +108,25 @@ export async function DELETE(
   if (!auth.ok) return auth.response;
 
   const { id } = await context.params;
-  const db = getStore();
-  const idx = db.offers.findIndex((o) => o.id === id);
-  if (idx === -1) {
+  const target = await prisma.offer.findUnique({ where: { id } });
+  if (!target) {
     return NextResponse.json({ error: 'Offer not found.' }, { status: 404 });
   }
 
-  const [removed] = db.offers.splice(idx, 1);
-  await persistStore();
-
-  await recordAuditLog({
-    actorAdminId: auth.admin.id,
-    actorName: auth.admin.name,
-    actorRole: auth.admin.role,
-    action: 'OFFER_DELETED',
-    module: 'Offers',
-    recordId: removed.id,
-    previousValue: { name: removed.name },
+  await prisma.$transaction(async (tx) => {
+    await tx.offer.delete({ where: { id } });
+    await recordAuditLog(
+      {
+        actorAdminId: auth.admin.id,
+        actorName: auth.admin.name,
+        actorRole: auth.admin.role,
+        action: 'OFFER_DELETED',
+        module: 'Offers',
+        recordId: target.id,
+        previousValue: { name: target.title },
+      },
+      tx
+    );
   });
 
   return NextResponse.json({ success: true });

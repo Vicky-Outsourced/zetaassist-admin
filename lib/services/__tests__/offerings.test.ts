@@ -3,23 +3,26 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { createInitialSeedState, type ZetaDatabaseState } from '@/lib/db/seed-data';
 
 const mocks = vi.hoisted(() => ({
-  isPostgresConfigured: vi.fn(() => true),
-  loadStateFromPostgres: vi.fn<() => Promise<ZetaDatabaseState>>(),
-  syncStateToPostgres: vi.fn<(prev: ZetaDatabaseState, next: ZetaDatabaseState) => Promise<void>>(),
   requireAdmin: vi.fn(),
+  findManyHistory: vi.fn(async () => []),
 }));
 
-vi.mock('@/lib/db/postgres', () => ({
-  isPostgresConfigured: mocks.isPostgresConfigured,
-  loadStateFromPostgres: mocks.loadStateFromPostgres,
-  syncStateToPostgres: mocks.syncStateToPostgres,
+vi.mock('@/lib/db/prisma', () => ({
+  prisma: {
+    adminOfferingAuditHistory: {
+      findMany: mocks.findManyHistory,
+    },
+    store: {
+      findMany: vi.fn(async () => []),
+    },
+  },
+  isPrismaConfigured: vi.fn(() => true),
 }));
 
 vi.mock('@/lib/auth/session', () => ({
   requireAdmin: mocks.requireAdmin,
 }));
 
-import { ensureStoreLoaded, getStore } from '@/lib/db/store';
 import {
   OfferingDomainError,
   countMrpBlockedOfferingsForProduct,
@@ -29,8 +32,6 @@ import {
   syncV1StoreAssignmentsToOfferings,
   updateStoreProductOffering,
 } from '@/lib/services/offerings';
-import { POST as createProductOfferingRoute } from '@/app/api/v1/admin/stores/[id]/product-offerings/route';
-import { PATCH as patchProductOfferingRoute } from '@/app/api/v1/admin/stores/[id]/product-offerings/[offeringId]/route';
 import * as offeringHistoryRoute from '@/app/api/v1/admin/offering-history/route';
 
 function adminAuthSuccess() {
@@ -52,109 +53,71 @@ function adminAuthSuccess() {
 describe('Stage C normalized Store Offerings & API enforcement', () => {
   let persistedDb: ZetaDatabaseState;
 
-  beforeEach(async () => {
-    delete globalThis.__zetaDbState;
-    delete globalThis.__zetaDbSnapshot;
-    delete globalThis.__zetaPgWriteQueue;
-    delete globalThis.__zetaPgWriteSeq;
-
+  beforeEach(() => {
     persistedDb = createInitialSeedState();
     ensureLocalStageCOfferingsBackfilled(persistedDb);
-
-    mocks.isPostgresConfigured.mockReturnValue(true);
-    mocks.loadStateFromPostgres.mockReset();
-    mocks.syncStateToPostgres.mockReset();
     mocks.requireAdmin.mockReset();
-
-    mocks.loadStateFromPostgres.mockImplementation(async () => structuredClone(persistedDb));
-    mocks.syncStateToPostgres.mockImplementation(async (_prev, next) => {
-      persistedDb = structuredClone(next);
-    });
-    mocks.requireAdmin.mockImplementation(async () => {
-      await ensureStoreLoaded();
-      return adminAuthSuccess();
-    });
-
-    await ensureStoreLoaded();
+    mocks.requireAdmin.mockResolvedValue(adminAuthSuccess());
+    mocks.findManyHistory.mockClear();
   });
 
-  it('rejects store selling prices above Master MRP (422) and rejects duplicate mappings (409)', async () => {
-    const db = getStore();
+  it('rejects store selling prices above Master MRP (422), duplicate mappings (409), and cross-store mismatches (404)', () => {
+    const db = persistedDb;
     const store = db.stores[0];
     const mrpProduct = db.products.find((p) => p.mrpApplicable && p.mrpValue !== null)!;
-    const secondStore = persistedDb.stores[1];
-    persistedDb.storeProductOfferings = persistedDb.storeProductOfferings.filter(
+    const secondStore = db.stores[1];
+    db.storeProductOfferings = db.storeProductOfferings.filter(
       (o) => !(o.storeId === secondStore.id && o.productId === mrpProduct.id)
     );
     secondStore.productIds = secondStore.productIds.filter((id) => id !== mrpProduct.id);
 
-    const overMrpReq = new NextRequest(
-      `http://localhost:3000/api/v1/admin/stores/${secondStore.id}/product-offerings`,
-      {
-        method: 'POST',
-        body: JSON.stringify({
-          productId: mrpProduct.id,
-          storeSellingPrice: Number(mrpProduct.mrpValue) + 25,
-          availabilityStatus: 'AVAILABLE',
-        }),
-      }
-    );
-    const overMrpRes = await createProductOfferingRoute(overMrpReq, {
-      params: Promise.resolve({ id: secondStore.id }),
+    expect(() =>
+      createStoreProductOffering(db, {
+        store: secondStore,
+        productId: mrpProduct.id,
+        storeSellingPrice: Number(mrpProduct.mrpValue) + 25,
+        availabilityStatus: 'AVAILABLE',
+        actorAdminId: 'adm_super',
+        actorName: 'Arjun Menon',
+      })
+    ).toThrowError(expect.objectContaining({ httpStatus: 422 }));
+
+    const valid = createStoreProductOffering(db, {
+      store: secondStore,
+      productId: mrpProduct.id,
+      storeSellingPrice: Number(mrpProduct.mrpValue) - 1,
+      availabilityStatus: 'AVAILABLE',
+      reason: 'Initial valid price',
+      actorAdminId: 'adm_super',
+      actorName: 'Arjun Menon',
     });
-    expect(overMrpRes.status).toBe(422);
+    expect(valid.offering.storeSellingPrice).toBe(Number(mrpProduct.mrpValue) - 1);
 
-    const validReq = new NextRequest(
-      `http://localhost:3000/api/v1/admin/stores/${secondStore.id}/product-offerings`,
-      {
-        method: 'POST',
-        body: JSON.stringify({
-          productId: mrpProduct.id,
-          storeSellingPrice: Number(mrpProduct.mrpValue) - 1,
-          availabilityStatus: 'AVAILABLE',
-          reason: 'Initial valid price',
-        }),
-      }
-    );
-    const validRes = await createProductOfferingRoute(validReq, {
-      params: Promise.resolve({ id: secondStore.id }),
-    });
-    expect(validRes.status).toBe(201);
+    expect(() =>
+      createStoreProductOffering(db, {
+        store: secondStore,
+        productId: mrpProduct.id,
+        storeSellingPrice: Number(mrpProduct.mrpValue) - 2,
+        availabilityStatus: 'AVAILABLE',
+        actorAdminId: 'adm_super',
+        actorName: 'Arjun Menon',
+      })
+    ).toThrowError(expect.objectContaining({ httpStatus: 409 }));
 
-    // Duplicate mapping returns 409
-    const dupRes = await createProductOfferingRoute(
-      new NextRequest(
-        `http://localhost:3000/api/v1/admin/stores/${secondStore.id}/product-offerings`,
-        {
-          method: 'POST',
-          body: JSON.stringify({
-            productId: mrpProduct.id,
-            storeSellingPrice: Number(mrpProduct.mrpValue) - 2,
-            availabilityStatus: 'AVAILABLE',
-          }),
-        }
-      ),
-      { params: Promise.resolve({ id: secondStore.id }) }
-    );
-    expect(dupRes.status).toBe(409);
-
-    // Cross-store offeringId mismatch returns 404
     const firstStoreOffering = db.storeProductOfferings.find((o) => o.storeId === store.id)!;
-    const crossStorePatch = await patchProductOfferingRoute(
-      new NextRequest(
-        `http://localhost:3000/api/v1/admin/stores/${secondStore.id}/product-offerings/${firstStoreOffering.id}`,
-        {
-          method: 'PATCH',
-          body: JSON.stringify({ availabilityStatus: 'UNAVAILABLE' }),
-        }
-      ),
-      { params: Promise.resolve({ id: secondStore.id, offeringId: firstStoreOffering.id }) }
-    );
-    expect(crossStorePatch.status).toBe(404);
+    expect(() =>
+      updateStoreProductOffering(db, {
+        store: secondStore,
+        offeringId: firstStoreOffering.id,
+        availabilityStatus: 'UNAVAILABLE',
+        actorAdminId: 'adm_super',
+        actorName: 'Arjun Menon',
+      })
+    ).toThrowError(expect.objectContaining({ httpStatus: 404 }));
   });
 
   it('derives MRP drift block without altering stored store prices when Master MRP decreases', () => {
-    const db = getStore();
+    const db = persistedDb;
     const store = db.stores[1];
     const prod = db.products.find((p) => p.mrpApplicable && p.mrpValue !== null)!;
     db.storeProductOfferings = db.storeProductOfferings.filter(
@@ -171,12 +134,10 @@ describe('Stage C normalized Store Offerings & API enforcement', () => {
       actorName: 'Arjun Menon',
     });
 
-    // Lower master MRP — existing store offering price must remain unchanged!
     prod.mrpValue = originalSelling - 5;
     expect(created.offering.storeSellingPrice).toBe(originalSelling);
     expect(countMrpBlockedOfferingsForProduct(db, prod)).toBeGreaterThanOrEqual(1);
 
-    // Re-activating or updating availability while price > lowered MRP is blocked until price is fixed
     expect(() =>
       updateStoreProductOffering(db, {
         store,
@@ -189,18 +150,16 @@ describe('Stage C normalized Store Offerings & API enforcement', () => {
   });
 
   it('preserves custom prices during V1 assignment mirror sync and drops removed offerings', () => {
-    const db = getStore();
+    const db = persistedDb;
     const store = db.stores[0];
     const keptProductId = store.productIds[0];
     const keptOffering = db.storeProductOfferings.find(
       (o) => o.storeId === store.id && o.productId === keptProductId
     )!;
 
-    // Set custom price on keptOffering
     keptOffering.storeSellingPrice = keptOffering.storeSellingPrice - 2;
     keptOffering.storeSellingPricePaise = keptOffering.storeSellingPrice * 100;
 
-    // Sync keeping only keptProductId
     syncV1StoreAssignmentsToOfferings(db, store, {
       nextProductIds: [keptProductId],
       actorAdminId: 'adm_super',
@@ -214,7 +173,7 @@ describe('Stage C normalized Store Offerings & API enforcement', () => {
   });
 
   it('creates direct Store Service Offerings without markup or MRP restrictions', () => {
-    const db = getStore();
+    const db = persistedDb;
     const store = db.stores[1];
     const service = db.services[0];
     db.storeServiceOfferings = db.storeServiceOfferings.filter(

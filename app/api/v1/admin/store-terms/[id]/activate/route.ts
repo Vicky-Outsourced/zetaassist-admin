@@ -1,10 +1,10 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { requireAdmin } from '@/lib/auth/session';
-import { mapPostgresError, persistStore } from '@/lib/db/store';
-import { appendAuditLogEntry } from '@/lib/services/audit';
+import { mapPrismaTermsVersionToRecord } from '@/lib/db/mappers';
+import { mapPostgresError } from '@/lib/db/store';
+import { recordAuditLog } from '@/lib/services/audit';
 import {
   StoreTermsDomainError,
-  activateStoreTermsVersionRecord,
   runWithStoreTermsCriticalSection,
 } from '@/lib/services/store-terms';
 
@@ -18,27 +18,51 @@ export async function POST(
   const { id } = await context.params;
 
   try {
-    const result = await runWithStoreTermsCriticalSection(async (db) => {
-      const { activated, previousActiveVersionId } = activateStoreTermsVersionRecord(db, id);
+    const result = await runWithStoreTermsCriticalSection(async (tx) => {
+      const target = await tx.adminStoreTermsVersion.findUnique({ where: { id } });
+      if (!target) {
+        throw new StoreTermsDomainError('Store Terms version not found.', 404);
+      }
 
-      appendAuditLogEntry({
-        actorAdminId: auth.admin.id,
-        actorName: auth.admin.name,
-        actorRole: auth.admin.role,
-        action: 'STORE_TERMS_VERSION_ACTIVATED',
-        module: 'StoreTerms',
-        recordId: activated.versionCode,
-        previousValue: { activeVersionId: previousActiveVersionId },
-        updatedValue: {
-          activeVersionId: activated.id,
-          versionCode: activated.versionCode,
-          contentChecksum: activated.contentChecksum,
-          isActive: true,
-        },
-        remarks: 'Switched active Store Terms version; historical acceptance records preserved.',
+      const prevActive = await tx.adminStoreTermsVersion.findFirst({
+        where: { isActive: true, id: { not: target.id } },
       });
+      if (prevActive) {
+        await tx.adminStoreTermsVersion.update({
+          where: { id: prevActive.id },
+          data: { isActive: false },
+        });
+      }
 
-      await persistStore();
+      const updatedRow = target.isActive
+        ? target
+        : await tx.adminStoreTermsVersion.update({
+            where: { id: target.id },
+            data: { isActive: true },
+          });
+      const activated = mapPrismaTermsVersionToRecord(updatedRow);
+      const previousActiveVersionId = prevActive?.id ?? null;
+
+      await recordAuditLog(
+        {
+          actorAdminId: auth.admin.id,
+          actorName: auth.admin.name,
+          actorRole: auth.admin.role,
+          action: 'STORE_TERMS_VERSION_ACTIVATED',
+          module: 'StoreTerms',
+          recordId: activated.versionCode,
+          previousValue: { activeVersionId: previousActiveVersionId },
+          updatedValue: {
+            activeVersionId: activated.id,
+            versionCode: activated.versionCode,
+            contentChecksum: activated.contentChecksum,
+            isActive: true,
+          },
+          remarks: 'Switched active Store Terms version; historical acceptance records preserved.',
+        },
+        tx
+      );
+
       return {
         version: activated,
         previousActiveVersionId,

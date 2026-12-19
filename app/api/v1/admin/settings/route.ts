@@ -1,8 +1,10 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { Prisma } from '@/lib/generated/prisma';
 import { requireAdmin } from '@/lib/auth/session';
-import { getStore, persistStore } from '@/lib/db/store';
+import { prisma } from '@/lib/db/prisma';
 import { recordAuditLog } from '@/lib/services/audit';
 import { settingsSchema } from '@/lib/validations/schemas';
+import type { SystemSettingsRecord } from '@/types';
 
 const SUPER_ADMIN_ONLY_KEYS = [
   'sessionExpiryHours',
@@ -12,13 +14,37 @@ const SUPER_ADMIN_ONLY_KEYS = [
   'maintenanceBannerText',
 ] as const;
 
+const DEFAULT_SETTINGS: SystemSettingsRecord = {
+  deliveryWindowStart: '07:00',
+  deliveryWindowEnd: '21:00',
+  perishableCutoffTime: '20:30',
+  defaultLowStockThreshold: 5,
+  sessionExpiryHours: 12,
+  maxLoginAttempts: 5,
+  rateLimitWindowMinutes: 15,
+  maintenanceBannerEnabled: false,
+  maintenanceBannerText: '',
+  updatedAt: new Date(0).toISOString(),
+  updatedBy: 'System',
+};
+
+async function loadSystemSettings(): Promise<SystemSettingsRecord> {
+  const row = await prisma.adminSettings.findUnique({ where: { singletonKey: 'GLOBAL' } });
+  const payload = (row?.payload ?? {}) as Partial<SystemSettingsRecord>;
+  return {
+    ...DEFAULT_SETTINGS,
+    ...payload,
+    updatedAt: row?.updatedAt ? row.updatedAt.toISOString() : DEFAULT_SETTINGS.updatedAt,
+  };
+}
+
 export async function GET(req: NextRequest) {
   const auth = await requireAdmin(req);
   if (!auth.ok) return auth.response;
 
-  const db = getStore();
+  const settings = await loadSystemSettings();
   return NextResponse.json({
-    settings: db.settings,
+    settings,
     canEditCritical: auth.admin.role === 'SUPER_ADMIN',
   });
 }
@@ -42,11 +68,10 @@ export async function PATCH(req: NextRequest) {
     );
   }
 
-  const db = getStore();
+  const current = await loadSystemSettings();
 
-  // Backend RBAC enforcement: Operations Managers cannot change critical security/system settings
   const attemptingCriticalChange = SUPER_ADMIN_ONLY_KEYS.some(
-    (key) => parsed.data[key] !== undefined && parsed.data[key] !== db.settings[key]
+    (key) => parsed.data[key] !== undefined && parsed.data[key] !== current[key]
   );
 
   if (attemptingCriticalChange && auth.admin.role !== 'SUPER_ADMIN') {
@@ -56,12 +81,24 @@ export async function PATCH(req: NextRequest) {
     );
   }
 
-  const prev = { ...db.settings };
-  Object.assign(db.settings, parsed.data, {
-    updatedAt: new Date().toISOString(),
+  const now = new Date().toISOString();
+  const nextSettings: SystemSettingsRecord = {
+    ...current,
+    ...parsed.data,
+    updatedAt: now,
     updatedBy: auth.admin.name,
+  };
+
+  await prisma.adminSettings.upsert({
+    where: { singletonKey: 'GLOBAL' },
+    create: {
+      singletonKey: 'GLOBAL',
+      payload: nextSettings as unknown as Prisma.InputJsonValue,
+    },
+    update: {
+      payload: nextSettings as unknown as Prisma.InputJsonValue,
+    },
   });
-  await persistStore();
 
   await recordAuditLog({
     actorAdminId: auth.admin.id,
@@ -70,12 +107,12 @@ export async function PATCH(req: NextRequest) {
     action: 'SYSTEM_SETTINGS_UPDATED',
     module: 'Settings',
     recordId: 'system_settings',
-    previousValue: prev,
-    updatedValue: { ...db.settings },
+    previousValue: { ...current },
+    updatedValue: { ...nextSettings },
   });
 
   return NextResponse.json({
-    settings: db.settings,
+    settings: nextSettings,
     canEditCritical: auth.admin.role === 'SUPER_ADMIN',
   });
 }

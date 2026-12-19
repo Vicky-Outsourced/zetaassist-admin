@@ -1,18 +1,37 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { requireAdmin } from '@/lib/auth/session';
-import { generateId, getStore, paginateList, persistStore } from '@/lib/db/store';
+import { prisma } from '@/lib/db/prisma';
+import { paginateList } from '@/lib/db/store';
 import { recordAuditLog } from '@/lib/services/audit';
 import { notificationSchema } from '@/lib/validations/schemas';
+import type { NotificationRecord } from '@/types';
 
 export async function GET(req: NextRequest) {
   const auth = await requireAdmin(req);
   if (!auth.ok) return auth.response;
 
-  const db = getStore();
   const { searchParams } = new URL(req.url);
   const search = (searchParams.get('search') || '').trim().toLowerCase();
 
-  const filtered = db.notifications.filter((n) => {
+  const [campaigns, customers] = await Promise.all([
+    prisma.adminNotificationCampaign.findMany({ orderBy: { createdAt: 'desc' } }),
+    prisma.customer.findMany({ where: { deletedAt: null }, orderBy: { name: 'asc' } }),
+  ]);
+
+  const mapped: NotificationRecord[] = campaigns.map((n) => ({
+    id: n.id,
+    title: n.title,
+    message: n.message,
+    targetAudience: n.audienceType as NotificationRecord['targetAudience'],
+    targetCustomerIds: Array.isArray(n.recipientIds) ? (n.recipientIds as string[]) : [],
+    recipientCount: n.recipientCount,
+    sentByAdminId: n.sentByAdminId,
+    sentByName: n.sentByName,
+    deliveryStatus: 'DISPATCHED',
+    createdAt: n.createdAt.toISOString(),
+  }));
+
+  const filtered = mapped.filter((n) => {
     if (!search) return true;
     return (
       n.title.toLowerCase().includes(search) ||
@@ -23,11 +42,11 @@ export async function GET(req: NextRequest) {
 
   return NextResponse.json({
     ...paginateList(filtered, searchParams.get('page'), searchParams.get('pageSize')),
-    customers: db.customers.map((c) => ({
+    customers: customers.map((c) => ({
       id: c.id,
       name: c.name,
-      mobile: c.mobile,
-      status: c.status,
+      mobile: c.mobile ?? '',
+      status: c.deletedAt ? 'INACTIVE' : 'ACTIVE',
     })),
   });
 }
@@ -51,14 +70,18 @@ export async function POST(req: NextRequest) {
     );
   }
 
-  const db = getStore();
+  const activeCustomers = await prisma.customer.findMany({
+    where: { deletedAt: null },
+    select: { id: true },
+  });
+  const activeIdSet = new Set(activeCustomers.map((c) => c.id));
+
   let recipientIds: string[] = [];
   if (parsed.data.targetAudience === 'ALL_CUSTOMERS') {
-    recipientIds = db.customers.filter((c) => c.status === 'ACTIVE').map((c) => c.id);
+    recipientIds = activeCustomers.map((c) => c.id);
   } else {
-    const validActiveIds = new Set(db.customers.map((c) => c.id));
     recipientIds = Array.from(
-      new Set(parsed.data.targetCustomerIds.filter((cid) => validActiveIds.has(cid)))
+      new Set(parsed.data.targetCustomerIds.filter((cid) => activeIdSet.has(cid)))
     );
     if (recipientIds.length === 0) {
       return NextResponse.json(
@@ -68,36 +91,64 @@ export async function POST(req: NextRequest) {
     }
   }
 
-  const now = new Date().toISOString();
-  const created = {
-    id: generateId('not'),
-    title: parsed.data.title,
-    message: parsed.data.message,
-    targetAudience: parsed.data.targetAudience,
-    targetCustomerIds:
-      parsed.data.targetAudience === 'SELECTED_CUSTOMERS' ? recipientIds : [],
-    recipientCount: recipientIds.length,
-    sentByAdminId: auth.admin.id,
-    sentByName: auth.admin.name,
-    deliveryStatus: 'DISPATCHED',
-    createdAt: now,
-  };
+  const created = await prisma.$transaction(async (tx) => {
+    const campaign = await tx.adminNotificationCampaign.create({
+      data: {
+        title: parsed.data.title,
+        message: parsed.data.message,
+        audienceType: parsed.data.targetAudience,
+        recipientIds: parsed.data.targetAudience === 'SELECTED_CUSTOMERS' ? recipientIds : [],
+        recipientCount: recipientIds.length,
+        sentByAdminId: auth.admin.id,
+        sentByName: auth.admin.name,
+      },
+    });
 
-  db.notifications.unshift(created);
-  await persistStore();
+    if (recipientIds.length > 0) {
+      await tx.notification.createMany({
+        data: recipientIds.map((customerId) => ({
+          customerId,
+          title: parsed.data.title,
+          message: parsed.data.message,
+          type: 'GENERAL_ANNOUNCEMENT',
+          relatedRecordType: 'GENERAL',
+        })),
+      });
+    }
 
-  await recordAuditLog({
-    actorAdminId: auth.admin.id,
-    actorName: auth.admin.name,
-    actorRole: auth.admin.role,
-    action: 'NOTIFICATION_SENT',
-    module: 'Notifications',
-    recordId: created.id,
-    updatedValue: {
-      title: created.title,
-      targetAudience: created.targetAudience,
-      recipientCount: created.recipientCount,
-    },
+    const record: NotificationRecord = {
+      id: campaign.id,
+      title: campaign.title,
+      message: campaign.message,
+      targetAudience: campaign.audienceType as NotificationRecord['targetAudience'],
+      targetCustomerIds: Array.isArray(campaign.recipientIds)
+        ? (campaign.recipientIds as string[])
+        : [],
+      recipientCount: campaign.recipientCount,
+      sentByAdminId: campaign.sentByAdminId,
+      sentByName: campaign.sentByName,
+      deliveryStatus: 'DISPATCHED',
+      createdAt: campaign.createdAt.toISOString(),
+    };
+
+    await recordAuditLog(
+      {
+        actorAdminId: auth.admin.id,
+        actorName: auth.admin.name,
+        actorRole: auth.admin.role,
+        action: 'NOTIFICATION_DISPATCHED',
+        module: 'Notifications',
+        recordId: record.id,
+        updatedValue: {
+          title: record.title,
+          targetAudience: record.targetAudience,
+          recipientCount: record.recipientCount,
+        },
+      },
+      tx
+    );
+
+    return record;
   });
 
   return NextResponse.json({ notification: created }, { status: 201 });

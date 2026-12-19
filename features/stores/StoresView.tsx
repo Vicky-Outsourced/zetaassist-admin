@@ -313,7 +313,7 @@ export function StoresView() {
             { value: 'ALL', label: 'All Statuses' },
             { value: 'DRAFT', label: 'Draft' },
             { value: 'ACTIVE', label: 'Active' },
-            { value: 'TEMPORARILY_DISABLED', label: 'Temporarily Disabled' },
+            { value: 'TEMPORARILY_CLOSED', label: 'Temporarily Closed' },
             { value: 'INACTIVE', label: 'Inactive' },
           ]}
         />
@@ -635,7 +635,7 @@ export function StoresView() {
                   className={INPUT_CLASS}
                 >
                   <option value="ACTIVE">Active (Storefront Visible)</option>
-                  <option value="TEMPORARILY_DISABLED">Temporarily Disabled</option>
+                  <option value="TEMPORARILY_CLOSED">Temporarily Closed</option>
                   <option value="INACTIVE">Inactive</option>
                 </select>
               </FormField>

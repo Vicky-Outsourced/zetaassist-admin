@@ -1,14 +1,15 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { requireAdmin } from '@/lib/auth/session';
-import { getStore, paginateList } from '@/lib/db/store';
-import { ensureOrderSourcingInitialized } from '@/lib/services/order-sourcing';
+import { prisma, paginateList } from '@/lib/db/store';
+import {
+  mapPrismaPriceApprovalToRecord,
+  mapPrismaPurchaseItemSourceToRecord,
+  mapPrismaPurchaseToRecord,
+} from '@/lib/db/mappers';
 
 export async function GET(req: NextRequest) {
   const auth = await requireAdmin(req);
   if (!auth.ok) return auth.response;
-
-  const store = getStore();
-  ensureOrderSourcingInitialized(store, { emitHistory: false });
 
   const { searchParams } = new URL(req.url);
   const search = (searchParams.get('search') || '').trim().toLowerCase();
@@ -16,25 +17,52 @@ export async function GET(req: NextRequest) {
   const paymentStatus = searchParams.get('paymentStatus') || '';
   const reconciliationStatus = searchParams.get('reconciliationStatus') || '';
   const date = searchParams.get('date') || '';
-  const cancellationOnly = searchParams.get('cancellation') === 'REQUESTED';
+  const cancellationParam = searchParams.get('cancellation');
+  const cancellationOnly = cancellationParam === 'PENDING' || cancellationParam === 'REQUESTED';
   const fulfilmentQueueOnly = searchParams.get('queue') === 'ACTIVE';
   const pendingOnly = searchParams.get('pending') === 'true';
 
-  const enriched = store.purchases
-    .map((p) => {
-      const customer = store.customers.find((c) => c.id === p.customerId);
-      const itemSources = store.purchaseItemSources.filter((s) => s.purchaseId === p.id);
-      const priceApprovals = store.orderPriceApprovals.filter(
-        (a) => a.entityType === 'PURCHASE_ITEM' && a.purchaseId === p.id
-      );
+  const [purchases, metas, reconciliations, itemSources, approvals, settingsRow] =
+    await Promise.all([
+      prisma.purchase.findMany({
+        include: {
+          customer: true,
+          store: true,
+          cancellationRequests: { orderBy: { createdAt: 'desc' }, take: 1 },
+        },
+        orderBy: { createdAt: 'desc' },
+      }),
+      prisma.adminEntityMeta.findMany({ where: { entityType: 'PURCHASE' } }),
+      prisma.adminPurchasePaymentReconciliation.findMany(),
+      prisma.adminPurchaseItemSource.findMany(),
+      prisma.storePriceApproval.findMany({
+        where: { scope: 'PURCHASE' },
+        orderBy: { createdAt: 'desc' },
+      }),
+      prisma.adminSettings.findFirst(),
+    ]);
+
+  const metaMap = new Map(metas.map((m) => [m.entityId, (m.payload ?? {}) as Record<string, unknown>]));
+  const recMap = new Map(reconciliations.map((r) => [r.purchaseId, r]));
+
+  const enriched = purchases
+    .map((raw) => {
+      const p = mapPrismaPurchaseToRecord(raw, metaMap.get(raw.id), recMap.get(raw.id));
+      const sources = itemSources
+        .filter((s) => s.purchaseId === raw.id)
+        .map(mapPrismaPurchaseItemSourceToRecord);
+      const priceApprovals = approvals
+        .filter((a) => a.purchaseId === raw.id)
+        .map(mapPrismaPriceApprovalToRecord);
+
       return {
         ...p,
         originalTotalAmount: p.originalTotalAmount ?? p.totalAmount,
         revisedAcceptedTotalAmount: p.revisedAcceptedTotalAmount ?? p.totalAmount,
-        itemSources,
+        itemSources: sources,
         priceApprovals,
-        customerName: customer?.name || 'Unknown Customer',
-        customerMobile: customer?.mobile || '',
+        customerName: raw.customer?.name || 'Unknown Customer',
+        customerMobile: raw.customer?.mobile || '',
       };
     })
     .filter((p) => {
@@ -61,7 +89,7 @@ export async function GET(req: NextRequest) {
         return false;
       }
       if (date && !p.createdAt.startsWith(date)) return false;
-      if (cancellationOnly && p.cancellationRequest !== 'REQUESTED') return false;
+      if (cancellationOnly && p.cancellationRequest !== 'PENDING') return false;
       if (!search) return true;
       return (
         p.reference.toLowerCase().includes(search) ||
@@ -70,12 +98,22 @@ export async function GET(req: NextRequest) {
       );
     });
 
+  const settingsPayload = ((settingsRow?.payload ?? {}) as Record<string, unknown>) || {};
   return NextResponse.json({
     ...paginateList(enriched, searchParams.get('page'), searchParams.get('pageSize')),
     deliveryConfig: {
-      deliveryWindowStart: store.settings.deliveryWindowStart,
-      deliveryWindowEnd: store.settings.deliveryWindowEnd,
-      perishableCutoffTime: store.settings.perishableCutoffTime,
+      deliveryWindowStart:
+        typeof settingsPayload.deliveryWindowStart === 'string'
+          ? settingsPayload.deliveryWindowStart
+          : '07:00',
+      deliveryWindowEnd:
+        typeof settingsPayload.deliveryWindowEnd === 'string'
+          ? settingsPayload.deliveryWindowEnd
+          : '21:00',
+      perishableCutoffTime:
+        typeof settingsPayload.perishableCutoffTime === 'string'
+          ? settingsPayload.perishableCutoffTime
+          : '18:00',
     },
   });
 }

@@ -1,20 +1,61 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { requireAdmin } from '@/lib/auth/session';
-import { generateId, getStore, paginateList, persistStore } from '@/lib/db/store';
+import { prisma } from '@/lib/db/prisma';
+import { paginateList } from '@/lib/db/store';
 import { recordAuditLog } from '@/lib/services/audit';
 import { offerSchema } from '@/lib/validations/schemas';
+import type { OfferRecord } from '@/types';
+
+function mapOffer(o: {
+  id: string;
+  title: string;
+  description: string;
+  startDate: Date;
+  endDate: Date;
+  terms: string | null;
+  eligibility: string | null;
+  isActive: boolean;
+  createdAt: Date;
+  updatedAt: Date;
+  linkedProducts: { productId: string }[];
+  linkedServices: { serviceId: string }[];
+}): OfferRecord {
+  return {
+    id: o.id,
+    name: o.title,
+    description: o.description,
+    imageUrl: null,
+    eligibility: o.eligibility ?? '',
+    startDate: o.startDate.toISOString().slice(0, 10),
+    endDate: o.endDate.toISOString().slice(0, 10),
+    applicableProductIds: o.linkedProducts.map((p) => p.productId),
+    applicableServiceIds: o.linkedServices.map((s) => s.serviceId),
+    isActive: o.isActive,
+    createdAt: o.createdAt.toISOString(),
+    updatedAt: o.updatedAt.toISOString(),
+  };
+}
 
 export async function GET(req: NextRequest) {
   const auth = await requireAdmin(req);
   if (!auth.ok) return auth.response;
 
-  const db = getStore();
   const { searchParams } = new URL(req.url);
   const search = (searchParams.get('search') || '').trim().toLowerCase();
   const status = searchParams.get('status') || '';
 
+  const [rows, products, services] = await Promise.all([
+    prisma.offer.findMany({
+      include: { linkedProducts: true, linkedServices: true },
+      orderBy: { createdAt: 'desc' },
+    }),
+    prisma.product.findMany({ select: { id: true, name: true } }),
+    prisma.service.findMany({ select: { id: true, name: true } }),
+  ]);
+
   const today = new Date().toISOString().slice(0, 10);
-  const enriched = db.offers
+  const enriched = rows
+    .map(mapOffer)
     .map((o) => ({
       ...o,
       isExpired: o.endDate < today,
@@ -33,10 +74,7 @@ export async function GET(req: NextRequest) {
 
   return NextResponse.json({
     ...paginateList(enriched, searchParams.get('page'), searchParams.get('pageSize')),
-    options: {
-      products: db.products.map((p) => ({ id: p.id, name: p.name })),
-      services: db.services.map((s) => ({ id: s.id, name: s.name })),
-    },
+    options: { products, services },
   });
 }
 
@@ -66,27 +104,40 @@ export async function POST(req: NextRequest) {
     );
   }
 
-  const db = getStore();
-  const now = new Date().toISOString();
-  const created = {
-    id: generateId('off'),
-    ...parsed.data,
-    imageUrl: parsed.data.imageUrl || null,
-    createdAt: now,
-    updatedAt: now,
-  };
+  const created = await prisma.$transaction(async (tx) => {
+    const row = await tx.offer.create({
+      data: {
+        title: parsed.data.name,
+        description: parsed.data.description,
+        eligibility: parsed.data.eligibility,
+        startDate: new Date(`${parsed.data.startDate}T00:00:00.000Z`),
+        endDate: new Date(`${parsed.data.endDate}T23:59:59.999Z`),
+        isActive: parsed.data.isActive,
+        isPublished: parsed.data.isActive,
+        linkedProducts: {
+          create: parsed.data.applicableProductIds.map((productId) => ({ productId })),
+        },
+        linkedServices: {
+          create: parsed.data.applicableServiceIds.map((serviceId) => ({ serviceId })),
+        },
+      },
+      include: { linkedProducts: true, linkedServices: true },
+    });
 
-  db.offers.unshift(created);
-  await persistStore();
-
-  await recordAuditLog({
-    actorAdminId: auth.admin.id,
-    actorName: auth.admin.name,
-    actorRole: auth.admin.role,
-    action: 'OFFER_CREATED',
-    module: 'Offers',
-    recordId: created.id,
-    updatedValue: { name: created.name, isActive: created.isActive },
+    const offer = mapOffer(row);
+    await recordAuditLog(
+      {
+        actorAdminId: auth.admin.id,
+        actorName: auth.admin.name,
+        actorRole: auth.admin.role,
+        action: 'OFFER_CREATED',
+        module: 'Offers',
+        recordId: offer.id,
+        updatedValue: { name: offer.name, isActive: offer.isActive },
+      },
+      tx
+    );
+    return offer;
   });
 
   return NextResponse.json({ offer: created }, { status: 201 });

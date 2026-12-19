@@ -1,14 +1,11 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { requireAdmin } from '@/lib/auth/session';
-import { getStore, paginateList } from '@/lib/db/store';
-import { ensureOrderSourcingInitialized } from '@/lib/services/order-sourcing';
+import { prisma, paginateList } from '@/lib/db/store';
+import { mapPrismaBookingToRecord, mapPrismaPriceApprovalToRecord } from '@/lib/db/mappers';
 
 export async function GET(req: NextRequest) {
   const auth = await requireAdmin(req);
   if (!auth.ok) return auth.response;
-
-  const store = getStore();
-  ensureOrderSourcingInitialized(store, { emitHistory: false });
 
   const { searchParams } = new URL(req.url);
   const search = (searchParams.get('search') || '').trim().toLowerCase();
@@ -16,26 +13,43 @@ export async function GET(req: NextRequest) {
   const serviceId = searchParams.get('serviceId') || '';
   const storeId = searchParams.get('storeId') || '';
   const date = searchParams.get('date') || '';
-  const cancellationOnly = searchParams.get('cancellation') === 'REQUESTED';
+  const cancellationParam = searchParams.get('cancellation');
+  const cancellationOnly = cancellationParam === 'PENDING' || cancellationParam === 'REQUESTED';
 
-  const enriched = store.bookings
-    .map((b) => {
-      const customer = store.customers.find((c) => c.id === b.customerId);
-      const service = store.services.find((s) => s.id === b.serviceId);
-      const st = b.storeId ? store.stores.find((s) => s.id === b.storeId) : null;
-      const pendingApproval = b.pendingApprovalId
-        ? store.orderPriceApprovals.find(
-            (a) => a.id === b.pendingApprovalId && a.status === 'PENDING_APPROVAL'
-          ) ?? null
-        : null;
+  const [bookings, metas, services, stores] = await Promise.all([
+    prisma.booking.findMany({
+      include: {
+        customer: true,
+        service: true,
+        store: true,
+        cancellationRequests: { orderBy: { createdAt: 'desc' }, take: 1 },
+        storePriceApprovals: {
+          where: { status: 'PENDING' },
+          orderBy: { createdAt: 'desc' },
+        },
+      },
+      orderBy: { createdAt: 'desc' },
+    }),
+    prisma.adminEntityMeta.findMany({ where: { entityType: 'BOOKING' } }),
+    prisma.service.findMany({ select: { id: true, name: true }, orderBy: { name: 'asc' } }),
+    prisma.store.findMany({ select: { id: true, name: true }, orderBy: { name: 'asc' } }),
+  ]);
+
+  const metaMap = new Map(metas.map((m) => [m.entityId, (m.payload ?? {}) as Record<string, unknown>]));
+
+  const enriched = bookings
+    .map((raw) => {
+      const b = mapPrismaBookingToRecord(raw, metaMap.get(raw.id));
+      const pendingRaw = raw.storePriceApprovals[0] ?? null;
+      const pendingApproval = pendingRaw ? mapPrismaPriceApprovalToRecord(pendingRaw) : null;
       return {
         ...b,
-        customerName: customer?.name || 'Unknown Customer',
-        customerMobile: customer?.mobile || '',
-        serviceName: service?.name || 'Unknown Service',
-        confirmationMode: service?.confirmationMode || 'MANUAL_REVIEW',
-        storeName: st?.name || 'Unassigned',
-        storeCode: st?.code || null,
+        customerName: raw.customer?.name || 'Unknown Customer',
+        customerMobile: raw.customer?.mobile || '',
+        serviceName: raw.service?.name || raw.serviceNameSnapshot || 'Unknown Service',
+        confirmationMode: 'MANUAL_REVIEW',
+        storeName: raw.store?.name || raw.storeNameSnapshot || 'Unassigned',
+        storeCode: raw.store?.code || null,
         pendingApproval,
       };
     })
@@ -44,7 +58,7 @@ export async function GET(req: NextRequest) {
       if (serviceId && serviceId !== 'ALL' && b.serviceId !== serviceId) return false;
       if (storeId && storeId !== 'ALL' && b.storeId !== storeId) return false;
       if (date && b.bookingDate !== date) return false;
-      if (cancellationOnly && b.cancellationRequest !== 'REQUESTED') return false;
+      if (cancellationOnly && b.cancellationRequest !== 'PENDING') return false;
       if (!search) return true;
       return (
         b.reference.toLowerCase().includes(search) ||
@@ -57,8 +71,8 @@ export async function GET(req: NextRequest) {
   return NextResponse.json({
     ...paginateList(enriched, searchParams.get('page'), searchParams.get('pageSize')),
     filters: {
-      services: store.services.map((s) => ({ id: s.id, name: s.name })),
-      stores: store.stores.map((s) => ({ id: s.id, name: s.name })),
+      services,
+      stores,
     },
   });
 }

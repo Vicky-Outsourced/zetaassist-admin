@@ -1,58 +1,71 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { requireAdmin } from '@/lib/auth/session';
-import { getStore } from '@/lib/db/store';
-import { ensureOrderSourcingInitialized } from '@/lib/services/order-sourcing';
-import type { DashboardSummary } from '@/types';
+import { prisma } from '@/lib/db/prisma';
+import type { AdminRole, DashboardSummary } from '@/types';
 
 export async function GET(req: NextRequest) {
   const auth = await requireAdmin(req);
   if (!auth.ok) return auth.response;
 
-  const store = getStore();
-  ensureOrderSourcingInitialized(store, { emitHistory: false });
+  const [
+    pendingBookings,
+    pendingPurchases,
+    bookingCancels,
+    purchaseCancels,
+    recurringCancels,
+    customCancels,
+    pendingCustomRequests,
+    sourcingExceptions,
+    pendingPriceApprovals,
+    auditRows,
+    productMetas,
+  ] = await Promise.all([
+    prisma.booking.count({ where: { status: 'PENDING_CONFIRMATION' } }),
+    prisma.purchase.count({ where: { status: { in: ['SUBMITTED', 'PENDING_CONFIRMATION'] } } }),
+    prisma.bookingCancellationRequest.count({ where: { status: 'PENDING' } }),
+    prisma.purchaseCancellationRequest.count({ where: { status: 'PENDING' } }),
+    prisma.recurringOrderCancellationRequest.count({ where: { status: 'PENDING' } }),
+    prisma.customRequestCancellationRequest.count({ where: { status: 'PENDING' } }),
+    prisma.customRequest.count({ where: { status: 'PENDING_CONFIRMATION' } }),
+    prisma.adminPurchaseItemSource.count({
+      where: { sourcingStatus: { in: ['SOURCE_UNAVAILABLE', 'UNASSIGNED'] } },
+    }),
+    prisma.storePriceApproval.count({ where: { status: 'PENDING' } }),
+    prisma.adminAuditLog.findMany({ orderBy: { createdAt: 'desc' }, take: 12 }),
+    prisma.adminEntityMeta.findMany({ where: { entityType: 'PRODUCT' } }),
+  ]);
 
-  const pendingBookings = store.bookings.filter((b) => b.status === 'PENDING').length;
-  const pendingPurchases = store.purchases.filter(
-    (p) => p.fulfilmentStatus === 'PENDING' || p.paymentStatus === 'PENDING'
-  ).length;
-  const cancellationRequests =
-    store.bookings.filter((b) => b.cancellationRequest === 'REQUESTED').length +
-    store.purchases.filter((p) => p.cancellationRequest === 'REQUESTED').length;
-  const pendingCustomRequests = store.customRequests.filter(
-    (c) => c.status === 'SUBMITTED' || c.status === 'UNDER_REVIEW'
-  ).length;
-  const recurringOrderRequests = store.recurringOrders.filter(
-    (r) => r.pendingRequest !== 'NONE'
-  ).length;
-  const lowStockProducts = store.products.filter(
-    (p) => p.trackInventory && p.stockQuantity <= p.lowStockThreshold
-  ).length;
-
-  const sourcingExceptions =
-    store.purchaseItemSources.filter(
-      (s) => s.sourcingStatus === 'SOURCE_UNAVAILABLE' || s.sourcingStatus === 'UNASSIGNED'
-    ).length +
-    store.bookings.filter(
-      (b) => b.sourcingStatus === 'SOURCE_UNAVAILABLE' || b.sourcingStatus === 'UNASSIGNED'
-    ).length +
-    store.purchases.filter(
-      (p) => p.paymentReconciliation?.status === 'PENDING_RECONCILIATION'
-    ).length;
-
-  const pendingPriceApprovals = store.orderPriceApprovals.filter(
-    (a) => a.status === 'PENDING_APPROVAL'
-  ).length;
+  const lowStockProducts = productMetas.filter((m) => {
+    const p = (m.payload ?? {}) as Record<string, unknown>;
+    return (
+      typeof p.stockQuantity === 'number' &&
+      typeof p.lowStockThreshold === 'number' &&
+      p.stockQuantity <= p.lowStockThreshold
+    );
+  }).length;
 
   const summary: DashboardSummary = {
     pendingBookings,
     pendingPurchases,
-    cancellationRequests,
+    cancellationRequests: bookingCancels + purchaseCancels + customCancels,
     pendingCustomRequests,
-    recurringOrderRequests,
+    recurringOrderRequests: recurringCancels,
     lowStockProducts,
     sourcingExceptions,
     pendingPriceApprovals,
-    recentActivity: store.auditLogs.slice(0, 12),
+    recentActivity: auditRows.map((a) => ({
+      id: a.id,
+      actorAdminId: a.actorAdminId,
+      actorName: a.actorName,
+      actorRole: a.actorRole as AdminRole,
+      action: a.action,
+      module: a.module,
+      recordId: a.recordId,
+      previousValue: (a.previousValue as Record<string, unknown> | null) ?? null,
+      updatedValue: (a.updatedValue as Record<string, unknown> | null) ?? null,
+      remarks: a.remarks,
+      createdAt: a.createdAt.toISOString(),
+    })),
   };
 
   return NextResponse.json(summary);

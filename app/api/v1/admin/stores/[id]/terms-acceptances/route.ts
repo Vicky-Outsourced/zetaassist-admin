@@ -1,12 +1,17 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { requireAdmin } from '@/lib/auth/session';
-import { getStore, mapPostgresError, persistStore } from '@/lib/db/store';
-import { appendAuditLogEntry } from '@/lib/services/audit';
+import {
+  mapPrismaStoreToRecord,
+  mapPrismaTermsAcceptanceToRecord,
+} from '@/lib/db/mappers';
+import { prisma } from '@/lib/db/prisma';
+import { mapPostgresError } from '@/lib/db/store';
+import { recordAuditLog } from '@/lib/services/audit';
 import {
   StoreTermsDomainError,
-  appendStoreTermsAcceptanceRecord,
   classifyStoreTermsCompliance,
   getActiveStoreTermsVersion,
+  loadStoreActivationContextFromPrisma,
   runWithStoreTermsCriticalSection,
 } from '@/lib/services/store-terms';
 import { storeTermsAcceptanceSchema } from '@/lib/validations/schemas';
@@ -19,13 +24,15 @@ export async function GET(
   if (!auth.ok) return auth.response;
 
   const { id } = await context.params;
-  const db = getStore();
-  const store = db.stores.find((s) => s.id === id);
-  if (!store) {
+  const storeRow = await prisma.store.findUnique({ where: { id } });
+  if (!storeRow) {
     return NextResponse.json({ error: 'Store not found.' }, { status: 404 });
   }
 
-  const compliance = classifyStoreTermsCompliance(db, store);
+  const store = mapPrismaStoreToRecord(storeRow);
+  const ctx = await loadStoreActivationContextFromPrisma(prisma, store.id);
+  const compliance = classifyStoreTermsCompliance(ctx, store);
+
   return NextResponse.json({
     storeId: store.id,
     acceptances: compliance.acceptances,
@@ -60,13 +67,15 @@ export async function POST(
   }
 
   try {
-    const result = await runWithStoreTermsCriticalSection(async (db) => {
-      const store = db.stores.find((s) => s.id === id);
-      if (!store) {
+    const result = await runWithStoreTermsCriticalSection(async (tx) => {
+      const storeRow = await tx.store.findUnique({ where: { id } });
+      if (!storeRow) {
         throw new StoreTermsDomainError('Store not found.', 404);
       }
 
-      const activeVersion = getActiveStoreTermsVersion(db.storeTermsVersions);
+      const store = mapPrismaStoreToRecord(storeRow);
+      const ctx = await loadStoreActivationContextFromPrisma(tx, store.id);
+      const activeVersion = getActiveStoreTermsVersion(ctx.storeTermsVersions);
       if (!activeVersion) {
         throw new StoreTermsDomainError(
           'No active Store Terms version exists. Create and activate a Terms version first.',
@@ -81,38 +90,48 @@ export async function POST(
         );
       }
 
-      const acceptance = appendStoreTermsAcceptanceRecord(db, {
-        storeId: store.id,
-        termsVersion: activeVersion,
-        authorizedPersonName: parsed.data.authorizedPersonName,
-        authorizedPersonRole: parsed.data.authorizedPersonRole ?? null,
-        remarks: parsed.data.remarks ?? null,
-        actorAdminId: auth.admin.id,
-        actorName: auth.admin.name,
-      });
-
-      appendAuditLogEntry({
-        actorAdminId: auth.admin.id,
-        actorName: auth.admin.name,
-        actorRole: auth.admin.role,
-        action: 'STORE_TERMS_ACCEPTED',
-        module: 'Stores',
-        recordId: store.code,
-        updatedValue: {
-          acceptanceId: acceptance.id,
+      const acceptanceRow = await tx.adminStoreTermsAcceptance.create({
+        data: {
           storeId: store.id,
           termsVersionId: activeVersion.id,
-          termsVersionCode: activeVersion.versionCode,
-          termsChecksum: activeVersion.contentChecksum,
-          authorizedPersonName: acceptance.authorizedPersonName,
-          authorizedPersonRole: acceptance.authorizedPersonRole,
+          termsVersionCodeSnapshot: activeVersion.versionCode,
+          termsChecksumSnapshot: activeVersion.contentChecksum,
+          authorizedPersonName: parsed.data.authorizedPersonName.trim(),
+          authorizedPersonRole: parsed.data.authorizedPersonRole ?? null,
           acceptedManually: true,
+          acceptanceMethod: 'MANUAL_ADMIN_ASSISTED',
+          acceptedAt: new Date(),
+          recordedByAdminId: auth.admin.id,
+          recordedByAdminName: auth.admin.name,
+          remarks: parsed.data.remarks ?? null,
         },
-        remarks: acceptance.remarks || 'Recorded manual acceptance of active Store Terms.',
       });
+      const acceptance = mapPrismaTermsAcceptanceToRecord(acceptanceRow);
 
-      await persistStore();
-      const compliance = classifyStoreTermsCompliance(db, store);
+      await recordAuditLog(
+        {
+          actorAdminId: auth.admin.id,
+          actorName: auth.admin.name,
+          actorRole: auth.admin.role,
+          action: 'STORE_TERMS_ACCEPTANCE_RECORDED',
+          module: 'StoreTerms',
+          recordId: store.code,
+          updatedValue: {
+            acceptanceId: acceptance.id,
+            termsVersionId: activeVersion.id,
+            termsVersionCode: activeVersion.versionCode,
+            authorizedPersonName: acceptance.authorizedPersonName,
+            authorizedPersonRole: acceptance.authorizedPersonRole,
+            acceptanceMethod: acceptance.acceptanceMethod,
+          },
+          remarks: parsed.data.remarks ?? null,
+        },
+        tx
+      );
+
+      const postCtx = await loadStoreActivationContextFromPrisma(tx, store.id);
+      const compliance = classifyStoreTermsCompliance(postCtx, store);
+
       return {
         acceptance,
         complianceState: compliance.state,

@@ -1,5 +1,15 @@
 import crypto from 'crypto';
-import { ensureStoreLoaded, generateId, getStore } from '@/lib/db/store';
+import {
+  mapPrismaProductOfferingToRecord,
+  mapPrismaProductToRecord,
+  mapPrismaServiceOfferingToRecord,
+  mapPrismaServiceToRecord,
+  mapPrismaStoreToRecord,
+  mapPrismaTermsAcceptanceToRecord,
+  mapPrismaTermsVersionToRecord,
+} from '@/lib/db/mappers';
+import { prisma, type PrismaTransactionClient } from '@/lib/db/prisma';
+import { generateId } from '@/lib/db/store';
 import type { ZetaDatabaseState } from '@/lib/db/seed-data';
 import { evaluateProductOfferingMrpCompliance } from '@/lib/services/offerings';
 import { findStoreByQrIdentifier, validateQrIdentifier } from '@/lib/services/store-qr';
@@ -34,24 +44,109 @@ export class StoreTermsDomainError extends Error {
  * Deployment Limitation: This lock coordinates concurrent requests within a single
  * Node.js process only and does not provide cross-instance distributed coordination.
  */
-export async function runWithStoreTermsCriticalSection<T>(
-  operation: (db: ZetaDatabaseState) => Promise<T>
-): Promise<T> {
-  const prior = globalThis.__zetaStoreTermsLockQueue ?? Promise.resolve();
-  let release!: () => void;
-  const currentGate = new Promise<void>((resolve) => {
-    release = resolve;
-  });
-  globalThis.__zetaStoreTermsLockQueue = prior.catch(() => {}).then(() => currentGate);
+export async function loadStoreActivationContextFromPrisma(
+  tx: PrismaTransactionClient,
+  storeId?: string
+): Promise<ZetaDatabaseState> {
+  const [stores, spo, sso, products, prodExts, productCats, services, srvExts, serviceCats, versions, acceptances] =
+    await Promise.all([
+      tx.store.findMany(),
+      storeId
+        ? tx.storeProductOffering.findMany({ where: { storeId } })
+        : tx.storeProductOffering.findMany(),
+      storeId
+        ? tx.storeServiceOffering.findMany({ where: { storeId } })
+        : tx.storeServiceOffering.findMany(),
+      tx.product.findMany(),
+      tx.adminProductCatalogExt.findMany(),
+      tx.productCategory.findMany(),
+      tx.service.findMany(),
+      tx.adminServiceCatalogExt.findMany(),
+      tx.serviceCategory.findMany(),
+      tx.adminStoreTermsVersion.findMany({ orderBy: { createdAt: 'desc' } }),
+      storeId
+        ? tx.adminStoreTermsAcceptance.findMany({ where: { storeId }, orderBy: { acceptedAt: 'desc' } })
+        : tx.adminStoreTermsAcceptance.findMany({ orderBy: { acceptedAt: 'desc' } }),
+    ]);
 
-  await prior.catch(() => {});
-  try {
-    await ensureStoreLoaded();
-    const db = getStore();
-    return await operation(db);
-  } finally {
-    release();
-  }
+  const prodExtMap = new Map(prodExts.map((e) => [e.productId, e]));
+  const srvExtMap = new Map(srvExts.map((e) => [e.serviceId, e]));
+
+  return {
+    adminUsers: [],
+    auditLogs: [],
+    productCategories: productCats.map((c) => ({
+      id: c.id,
+      name: c.name,
+      description: c.description ?? '',
+      imageUrl: c.imageAssetId ?? null,
+      displayOrder: c.displayOrder,
+      isActive: c.isActive,
+      createdAt: c.createdAt.toISOString(),
+      updatedAt: c.updatedAt.toISOString(),
+    })),
+    serviceCategories: serviceCats.map((c) => ({
+      id: c.id,
+      name: c.name,
+      description: c.description ?? '',
+      imageUrl: c.imageAssetId ?? null,
+      displayOrder: c.displayOrder,
+      isActive: c.isActive,
+      createdAt: c.createdAt.toISOString(),
+      updatedAt: c.updatedAt.toISOString(),
+    })),
+    stores: stores.map((s) => mapPrismaStoreToRecord(s)),
+    storeProductOfferings: spo.map(mapPrismaProductOfferingToRecord),
+    storeServiceOfferings: sso.map(mapPrismaServiceOfferingToRecord),
+    offeringAuditHistory: [],
+    purchaseItemSources: [],
+    orderPriceApprovals: [],
+    orderSourcingHistory: [],
+    products: products.map((p) => mapPrismaProductToRecord(p, prodExtMap.get(p.id))),
+    services: services.map((s) => mapPrismaServiceToRecord(s, srvExtMap.get(s.id))),
+    storeTermsVersions: versions.map(mapPrismaTermsVersionToRecord),
+    storeTermsAcceptances: acceptances.map(mapPrismaTermsAcceptanceToRecord),
+    customers: [],
+    bookings: [],
+    purchases: [],
+    recurringOrders: [],
+    customRequests: [],
+    offers: [],
+    notifications: [],
+    faqs: [],
+    banners: [],
+    stockAdjustments: [],
+    meta: { version: 1, superAdminClaimed: true, dataSourceMode: 'POSTGRESQL_LIVE' },
+    adminSessions: [],
+    contactInfo: {
+      phone: '',
+      email: '',
+      supportHours: '',
+      supportNote: '',
+      status: 'PUBLISHED',
+      updatedAt: '',
+    },
+    mediaAssets: [],
+    settings: {
+      deliveryWindowStart: '07:00',
+      deliveryWindowEnd: '21:00',
+      perishableCutoffTime: '18:00',
+      defaultLowStockThreshold: 5,
+      sessionExpiryHours: 12,
+      maxLoginAttempts: 5,
+      rateLimitWindowMinutes: 15,
+      maintenanceBannerEnabled: false,
+      maintenanceBannerText: '',
+      updatedAt: new Date().toISOString(),
+      updatedBy: 'System',
+    },
+  };
+}
+
+export async function runWithStoreTermsCriticalSection<T>(
+  operation: (tx: PrismaTransactionClient) => Promise<T>
+): Promise<T> {
+  return prisma.$transaction((tx) => operation(tx));
 }
 
 export function normalizeTermsMarkdown(contentMarkdown: string): string {

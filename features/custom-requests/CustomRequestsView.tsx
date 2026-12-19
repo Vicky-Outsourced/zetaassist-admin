@@ -47,7 +47,7 @@ export function CustomRequestsView() {
   const [detailLoading, setDetailLoading] = useState(false);
   const [saving, setSaving] = useState(false);
 
-  const [editStatus, setEditStatus] = useState<CustomRequestStatus>('SUBMITTED');
+  const [editStatus, setEditStatus] = useState<CustomRequestStatus>('PENDING_CONFIRMATION');
   const [proposedPrice, setProposedPrice] = useState('');
   const [rejectionReason, setRejectionReason] = useState('');
   const [internalNotes, setInternalNotes] = useState('');
@@ -116,7 +116,7 @@ export function CustomRequestsView() {
         body: JSON.stringify({
           status: editStatus,
           proposedPrice: proposedPrice.trim() ? Number(proposedPrice) : null,
-          rejectionReason: editStatus === 'REJECTED' ? rejectionReason.trim() : null,
+          rejectionReason: editStatus === 'DECLINED' ? rejectionReason.trim() : null,
           internalNotes,
           communicationMessage: commMessage.trim() || undefined,
         }),
@@ -156,12 +156,12 @@ export function CustomRequestsView() {
           }}
           options={[
             { value: 'ALL', label: 'All Statuses' },
-            { value: 'SUBMITTED', label: 'Submitted' },
-            { value: 'UNDER_REVIEW', label: 'Under Review' },
-            { value: 'QUOTED', label: 'Quoted' },
-            { value: 'APPROVED', label: 'Approved' },
+            { value: 'PENDING_CONFIRMATION', label: 'Pending Confirmation' },
+            { value: 'CONFIRMED', label: 'Confirmed' },
+            { value: 'IN_PROGRESS', label: 'In Progress' },
             { value: 'COMPLETED', label: 'Completed' },
-            { value: 'REJECTED', label: 'Rejected' },
+            { value: 'DECLINED', label: 'Declined' },
+            { value: 'CANCELLED', label: 'Cancelled' },
           ]}
         />
         <input
@@ -287,12 +287,12 @@ export function CustomRequestsView() {
                     onChange={(e) => setEditStatus(e.target.value as CustomRequestStatus)}
                     className={INPUT_CLASS}
                   >
-                    <option value="SUBMITTED">Submitted</option>
-                    <option value="UNDER_REVIEW">Under Review</option>
-                    <option value="QUOTED">Quoted</option>
-                    <option value="APPROVED">Approved</option>
+                    <option value="PENDING_CONFIRMATION">Pending Confirmation</option>
+                    <option value="CONFIRMED">Confirmed</option>
+                    <option value="IN_PROGRESS">In Progress</option>
                     <option value="COMPLETED">Completed</option>
-                    <option value="REJECTED">Rejected</option>
+                    <option value="DECLINED">Declined</option>
+                    <option value="CANCELLED">Cancelled</option>
                   </select>
                 </FormField>
                 <FormField label="Proposed Price / Quotation (₹)">
@@ -308,7 +308,7 @@ export function CustomRequestsView() {
                 </FormField>
               </div>
 
-              {editStatus === 'REJECTED' && (
+              {editStatus === 'DECLINED' && (
                 <FormField label="Rejection Reason" required>
                   <input
                     type="text"

@@ -1,8 +1,29 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { requireAdmin } from '@/lib/auth/session';
-import { getStore, persistStore } from '@/lib/db/store';
+import { prisma } from '@/lib/db/prisma';
 import { recordAuditLog } from '@/lib/services/audit';
 import { faqSchema } from '@/lib/validations/schemas';
+import type { FaqEntryRecord } from '@/types';
+
+function mapFaq(f: {
+  id: string;
+  question: string;
+  answer: string;
+  displayOrder: number;
+  isActive: boolean;
+  createdAt: Date;
+  updatedAt: Date;
+}): FaqEntryRecord {
+  return {
+    id: f.id,
+    question: f.question,
+    answer: f.answer,
+    displayOrder: f.displayOrder,
+    status: f.isActive ? 'PUBLISHED' : 'DRAFT',
+    createdAt: f.createdAt.toISOString(),
+    updatedAt: f.updatedAt.toISOString(),
+  };
+}
 
 export async function PATCH(
   req: NextRequest,
@@ -12,8 +33,7 @@ export async function PATCH(
   if (!auth.ok) return auth.response;
 
   const { id } = await context.params;
-  const db = getStore();
-  const target = db.faqs.find((f) => f.id === id);
+  const target = await prisma.fAQ.findUnique({ where: { id } });
   if (!target) {
     return NextResponse.json({ error: 'FAQ entry not found.' }, { status: 404 });
   }
@@ -25,12 +45,18 @@ export async function PATCH(
     return NextResponse.json({ error: 'Invalid request body.' }, { status: 400 });
   }
 
-  const prev = { question: target.question, status: target.status, displayOrder: target.displayOrder };
-  const now = new Date().toISOString();
+  const prev = {
+    question: target.question,
+    status: target.isActive ? 'PUBLISHED' : 'DRAFT',
+    displayOrder: target.displayOrder,
+  };
 
+  let updatedRow = target;
   if (Object.keys(body).length === 1 && (body.status === 'DRAFT' || body.status === 'PUBLISHED')) {
-    target.status = body.status;
-    target.updatedAt = now;
+    updatedRow = await prisma.fAQ.update({
+      where: { id },
+      data: { isActive: body.status === 'PUBLISHED' },
+    });
   } else {
     const parsed = faqSchema.safeParse(body);
     if (!parsed.success) {
@@ -39,23 +65,30 @@ export async function PATCH(
         { status: 400 }
       );
     }
-    Object.assign(target, parsed.data, { updatedAt: now });
+    updatedRow = await prisma.fAQ.update({
+      where: { id },
+      data: {
+        question: parsed.data.question,
+        answer: parsed.data.answer,
+        displayOrder: parsed.data.displayOrder,
+        isActive: parsed.data.status === 'PUBLISHED',
+      },
+    });
   }
 
-  await persistStore();
-
+  const faq = mapFaq(updatedRow);
   await recordAuditLog({
     actorAdminId: auth.admin.id,
     actorName: auth.admin.name,
     actorRole: auth.admin.role,
     action: 'FAQ_UPDATED',
     module: 'FAQs & Contact',
-    recordId: target.id,
+    recordId: faq.id,
     previousValue: prev,
-    updatedValue: { question: target.question, status: target.status, displayOrder: target.displayOrder },
+    updatedValue: { question: faq.question, status: faq.status, displayOrder: faq.displayOrder },
   });
 
-  return NextResponse.json({ faq: target });
+  return NextResponse.json({ faq });
 }
 
 export async function DELETE(
@@ -66,23 +99,25 @@ export async function DELETE(
   if (!auth.ok) return auth.response;
 
   const { id } = await context.params;
-  const db = getStore();
-  const idx = db.faqs.findIndex((f) => f.id === id);
-  if (idx === -1) {
+  const target = await prisma.fAQ.findUnique({ where: { id } });
+  if (!target) {
     return NextResponse.json({ error: 'FAQ entry not found.' }, { status: 404 });
   }
 
-  const [removed] = db.faqs.splice(idx, 1);
-  await persistStore();
-
-  await recordAuditLog({
-    actorAdminId: auth.admin.id,
-    actorName: auth.admin.name,
-    actorRole: auth.admin.role,
-    action: 'FAQ_DELETED',
-    module: 'FAQs & Contact',
-    recordId: removed.id,
-    previousValue: { question: removed.question },
+  await prisma.$transaction(async (tx) => {
+    await tx.fAQ.delete({ where: { id } });
+    await recordAuditLog(
+      {
+        actorAdminId: auth.admin.id,
+        actorName: auth.admin.name,
+        actorRole: auth.admin.role,
+        action: 'FAQ_DELETED',
+        module: 'FAQs & Contact',
+        recordId: target.id,
+        previousValue: { question: target.question },
+      },
+      tx
+    );
   });
 
   return NextResponse.json({ success: true });

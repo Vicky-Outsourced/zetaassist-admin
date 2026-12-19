@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { requireAdmin } from '@/lib/auth/session';
-import { getStore, persistStore } from '@/lib/db/store';
+import { prisma } from '@/lib/db/prisma';
 import { recordAuditLog } from '@/lib/services/audit';
 import { updateCustomerStatusSchema } from '@/lib/validations/schemas';
 
@@ -12,26 +12,46 @@ export async function GET(
   if (!auth.ok) return auth.response;
 
   const { id } = await context.params;
-  const store = getStore();
-  const customer = store.customers.find((c) => c.id === id);
-  if (!customer) {
+  const customerRow = await prisma.customer.findUnique({
+    where: { id },
+    include: { addresses: true },
+  });
+  if (!customerRow) {
     return NextResponse.json({ error: 'Customer not found.' }, { status: 404 });
   }
 
-  const bookings = store.bookings
-    .filter((b) => b.customerId === id)
-    .map((b) => ({
-      ...b,
-      serviceName: store.services.find((s) => s.id === b.serviceId)?.name || 'Unknown Service',
-    }));
-
-  const purchases = store.purchases.filter((p) => p.customerId === id);
-  const recurringOrders = store.recurringOrders.filter((r) => r.customerId === id);
-  const customRequests = store.customRequests.filter((c) => c.customerId === id);
+  const [bookings, purchases, recurringOrders, customRequests] = await Promise.all([
+    prisma.booking.findMany({
+      where: { customerId: id },
+      include: { service: { select: { name: true } } },
+      orderBy: { createdAt: 'desc' },
+    }),
+    prisma.purchase.findMany({ where: { customerId: id }, orderBy: { createdAt: 'desc' } }),
+    prisma.recurringOrder.findMany({ where: { customerId: id }, orderBy: { createdAt: 'desc' } }),
+    prisma.customRequest.findMany({ where: { customerId: id }, orderBy: { createdAt: 'desc' } }),
+  ]);
 
   return NextResponse.json({
-    customer,
-    bookings,
+    customer: {
+      id: customerRow.id,
+      name: customerRow.name,
+      email: customerRow.email,
+      mobile: customerRow.mobile ?? '',
+      status: customerRow.deletedAt ? 'INACTIVE' : 'ACTIVE',
+      addresses: customerRow.addresses.map((a) => ({
+        id: a.id,
+        label: a.label,
+        fullAddress: a.fullAddress,
+        city: '',
+        pincode: '',
+        isDefault: a.isDefault,
+      })),
+      createdAt: customerRow.createdAt.toISOString(),
+    },
+    bookings: bookings.map((b) => ({
+      ...b,
+      serviceName: b.service?.name || b.serviceNameSnapshot || 'Unknown Service',
+    })),
     purchases,
     recurringOrders,
     customRequests,
@@ -46,9 +66,8 @@ export async function PATCH(
   if (!auth.ok) return auth.response;
 
   const { id } = await context.params;
-  const store = getStore();
-  const customer = store.customers.find((c) => c.id === id);
-  if (!customer) {
+  const customerRow = await prisma.customer.findUnique({ where: { id } });
+  if (!customerRow) {
     return NextResponse.json({ error: 'Customer not found.' }, { status: 404 });
   }
 
@@ -67,22 +86,33 @@ export async function PATCH(
     );
   }
 
-  const previousStatus = customer.status;
-  customer.status = parsed.data.status;
-  customer.updatedAt = new Date().toISOString();
-  await persistStore();
+  const previousStatus = customerRow.deletedAt ? 'INACTIVE' : 'ACTIVE';
+  const updated = await prisma.customer.update({
+    where: { id },
+    data: {
+      deletedAt: parsed.data.status === 'INACTIVE' ? new Date() : null,
+    },
+  });
 
   await recordAuditLog({
     actorAdminId: auth.admin.id,
     actorName: auth.admin.name,
     actorRole: auth.admin.role,
-    action: 'CUSTOMER_STATUS_UPDATED',
+    action: parsed.data.status === 'ACTIVE' ? 'CUSTOMER_ACTIVATED' : 'CUSTOMER_DEACTIVATED',
     module: 'Customers',
-    recordId: customer.id,
+    recordId: updated.id,
     previousValue: { status: previousStatus },
-    updatedValue: { status: customer.status },
-    remarks: parsed.data.reason || `Customer account marked ${customer.status}`,
+    updatedValue: { status: parsed.data.status },
   });
 
-  return NextResponse.json({ customer });
+  return NextResponse.json({
+    customer: {
+      id: updated.id,
+      name: updated.name,
+      email: updated.email,
+      mobile: updated.mobile ?? '',
+      status: updated.deletedAt ? 'INACTIVE' : 'ACTIVE',
+      createdAt: updated.createdAt.toISOString(),
+    },
+  });
 }

@@ -1,27 +1,43 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { computeChecksum } from '@/lib/auth/crypto';
 import { requireAdmin } from '@/lib/auth/session';
-import { generateId, getStore, paginateList, persistStore } from '@/lib/db/store';
+import { prisma } from '@/lib/db/prisma';
+import { paginateList } from '@/lib/db/store';
 import { recordAuditLog } from '@/lib/services/audit';
+import type { MediaAssetRecord } from '@/types';
 
-const ALLOWED_MIME_TYPES = new Set([
-  'image/png',
-  'image/jpeg',
-  'image/webp',
-  'image/gif',
-]);
-
-const MAX_FILE_SIZE_BYTES = 3 * 1024 * 1024; // 3 MB
+const ALLOWED_MIME_TYPES = new Set(['image/png', 'image/jpeg', 'image/webp', 'image/gif']);
+const MAX_FILE_SIZE_BYTES = 3 * 1024 * 1024;
 
 export async function GET(req: NextRequest) {
   const auth = await requireAdmin(req);
   if (!auth.ok) return auth.response;
 
-  const db = getStore();
   const { searchParams } = new URL(req.url);
   const search = (searchParams.get('search') || '').trim().toLowerCase();
 
-  const filtered = db.mediaAssets.filter((m) => {
+  const [assets, blobs] = await Promise.all([
+    prisma.fileAsset.findMany({ orderBy: { createdAt: 'desc' } }),
+    prisma.adminMediaBlob.findMany(),
+  ]);
+  const blobMap = new Map(blobs.map((b) => [b.fileAssetId, b]));
+
+  const mapped: MediaAssetRecord[] = assets.map((a) => {
+    const blob = blobMap.get(a.id);
+    return {
+      id: a.id,
+      fileName: a.originalFilename,
+      mimeType: a.mimeType,
+      sizeBytes: a.sizeBytes,
+      checksum: blob?.checksum ?? a.storageKey,
+      url: blob?.dataUrl ?? '',
+      uploadedById: blob?.uploadedBy ?? 'system',
+      uploadedByName: blob?.uploadedBy ?? 'System',
+      createdAt: a.createdAt.toISOString(),
+    };
+  });
+
+  const filtered = mapped.filter((m) => {
     if (!search) return true;
     return (
       m.fileName.toLowerCase().includes(search) ||
@@ -61,48 +77,79 @@ export async function POST(req: NextRequest) {
 
     const buffer = Buffer.from(await file.arrayBuffer());
     const checksum = computeChecksum(buffer);
-    const db = getStore();
-
-    // PRD 23.3: Avoid duplicate uploads when an existing asset can be reused
-    const existing = db.mediaAssets.find((m) => m.checksum === checksum);
-    if (existing) {
-      return NextResponse.json({
-        asset: existing,
-        reused: true,
-        message: 'Matching media asset already exists and has been reused.',
+    const existingBlob = await prisma.adminMediaBlob.findUnique({ where: { checksum } });
+    if (existingBlob) {
+      const existingAsset = await prisma.fileAsset.findUnique({
+        where: { id: existingBlob.fileAssetId },
       });
+      if (existingAsset) {
+        return NextResponse.json({
+          asset: {
+            id: existingAsset.id,
+            fileName: existingAsset.originalFilename,
+            mimeType: existingAsset.mimeType,
+            sizeBytes: existingAsset.sizeBytes,
+            checksum: existingBlob.checksum,
+            dataUrl: existingBlob.dataUrl,
+            uploadedBy: existingBlob.uploadedBy,
+            createdAt: existingAsset.createdAt.toISOString(),
+          },
+          deduplicated: true,
+        });
+      }
     }
 
-    const safeFileName = file.name.replace(/[^a-zA-Z0-9._-]/g, '_').slice(0, 120);
     const dataUrl = `data:${file.type};base64,${buffer.toString('base64')}`;
+    const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, '_').slice(0, 120) || 'image';
 
-    const created = {
-      id: generateId('med'),
-      fileName: safeFileName,
-      mimeType: file.type,
-      sizeBytes: file.size,
-      url: dataUrl,
-      checksum,
-      uploadedById: auth.admin.id,
-      uploadedByName: auth.admin.name,
-      createdAt: new Date().toISOString(),
-    };
+    const asset = await prisma.$transaction(async (tx) => {
+      const fa = await tx.fileAsset.create({
+        data: {
+          storageKey: `admin/${checksum}/${safeName}`,
+          originalFilename: safeName,
+          mimeType: file.type,
+          sizeBytes: file.size,
+          visibility: 'PUBLIC',
+        },
+      });
+      const blob = await tx.adminMediaBlob.create({
+        data: {
+          fileAssetId: fa.id,
+          checksum,
+          dataUrl,
+          uploadedBy: auth.admin.name,
+        },
+      });
 
-    db.mediaAssets.unshift(created);
-    await persistStore();
+      const rec: MediaAssetRecord = {
+        id: fa.id,
+        fileName: fa.originalFilename,
+        mimeType: fa.mimeType,
+        sizeBytes: fa.sizeBytes,
+        checksum: blob.checksum,
+        url: blob.dataUrl,
+        uploadedById: auth.admin.id,
+        uploadedByName: blob.uploadedBy,
+        createdAt: fa.createdAt.toISOString(),
+      };
 
-    await recordAuditLog({
-      actorAdminId: auth.admin.id,
-      actorName: auth.admin.name,
-      actorRole: auth.admin.role,
-      action: 'MEDIA_UPLOADED',
-      module: 'Media',
-      recordId: created.id,
-      updatedValue: { fileName: created.fileName, mimeType: created.mimeType, sizeBytes: created.sizeBytes },
+      await recordAuditLog(
+        {
+          actorAdminId: auth.admin.id,
+          actorName: auth.admin.name,
+          actorRole: auth.admin.role,
+          action: 'MEDIA_UPLOADED',
+          module: 'Media',
+          recordId: rec.id,
+          updatedValue: { fileName: rec.fileName, mimeType: rec.mimeType, sizeBytes: rec.sizeBytes },
+        },
+        tx
+      );
+      return rec;
     });
 
-    return NextResponse.json({ asset: created, reused: false }, { status: 201 });
+    return NextResponse.json({ asset, deduplicated: false }, { status: 201 });
   } catch {
-    return NextResponse.json({ error: 'Failed to process uploaded image.' }, { status: 400 });
+    return NextResponse.json({ error: 'Unable to process uploaded image.' }, { status: 500 });
   }
 }

@@ -1,23 +1,36 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { requireAdmin } from '@/lib/auth/session';
-import { generateId, getStore, paginateList, persistStore } from '@/lib/db/store';
+import { prisma } from '@/lib/db/prisma';
+import { paginateList } from '@/lib/db/store';
 import { recordAuditLog } from '@/lib/services/audit';
 import { categorySchema } from '@/lib/validations/schemas';
+import type { ProductCategoryRecord } from '@/types';
 
 export async function GET(req: NextRequest) {
   const auth = await requireAdmin(req);
   if (!auth.ok) return auth.response;
 
-  const db = getStore();
   const { searchParams } = new URL(req.url);
   const search = (searchParams.get('search') || '').trim().toLowerCase();
   const status = searchParams.get('status') || '';
 
-  const sorted = [...db.productCategories]
-    .sort((a, b) => a.displayOrder - b.displayOrder)
-    .map((cat) => ({
-      ...cat,
-      productCount: db.products.filter((p) => p.categoryId === cat.id).length,
+  const [cats, prodCounts] = await Promise.all([
+    prisma.productCategory.findMany({ orderBy: { displayOrder: 'asc' } }),
+    prisma.product.groupBy({ by: ['categoryId'], _count: { _all: true } }),
+  ]);
+  const countMap = new Map(prodCounts.map((c) => [c.categoryId, c._count._all]));
+
+  const sorted = cats
+    .map((c) => ({
+      id: c.id,
+      name: c.name,
+      description: c.description ?? '',
+      imageUrl: '',
+      displayOrder: c.displayOrder,
+      isActive: c.isActive,
+      createdAt: c.createdAt.toISOString(),
+      updatedAt: c.updatedAt.toISOString(),
+      productCount: countMap.get(c.id) ?? 0,
     }))
     .filter((cat) => {
       if (status === 'ACTIVE' && !cat.isActive) return false;
@@ -53,32 +66,35 @@ export async function POST(req: NextRequest) {
     );
   }
 
-  const db = getStore();
-  if (
-    db.productCategories.some(
-      (c) => c.name.toLowerCase() === parsed.data.name.toLowerCase()
-    )
-  ) {
+  const existing = await prisma.productCategory.findFirst({
+    where: { name: { equals: parsed.data.name, mode: 'insensitive' } },
+  });
+  if (existing) {
     return NextResponse.json(
       { error: 'A product category with this name already exists.' },
       { status: 409 }
     );
   }
 
-  const now = new Date().toISOString();
-  const created = {
-    id: generateId('pcat'),
-    name: parsed.data.name,
-    description: parsed.data.description,
-    imageUrl: parsed.data.imageUrl || null,
-    displayOrder: parsed.data.displayOrder,
-    isActive: parsed.data.isActive,
-    createdAt: now,
-    updatedAt: now,
-  };
+  const row = await prisma.productCategory.create({
+    data: {
+      name: parsed.data.name,
+      description: parsed.data.description,
+      displayOrder: parsed.data.displayOrder,
+      isActive: parsed.data.isActive,
+    },
+  });
 
-  db.productCategories.push(created);
-  await persistStore();
+  const created: ProductCategoryRecord = {
+    id: row.id,
+    name: row.name,
+    description: row.description ?? '',
+    imageUrl: parsed.data.imageUrl ?? null,
+    displayOrder: row.displayOrder,
+    isActive: row.isActive,
+    createdAt: row.createdAt.toISOString(),
+    updatedAt: row.updatedAt.toISOString(),
+  };
 
   await recordAuditLog({
     actorAdminId: auth.admin.id,
@@ -87,7 +103,7 @@ export async function POST(req: NextRequest) {
     action: 'PRODUCT_CATEGORY_CREATED',
     module: 'Product Categories',
     recordId: created.id,
-    updatedValue: { name: created.name, isActive: created.isActive },
+    updatedValue: { name: created.name, displayOrder: created.displayOrder },
   });
 
   return NextResponse.json({ category: created }, { status: 201 });

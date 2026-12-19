@@ -1,8 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { requireAdmin } from '@/lib/auth/session';
-import { getStore } from '@/lib/db/store';
 import {
   compareBookingSourcing,
+  loadSourcingContext,
   OrderSourcingDomainError,
 } from '@/lib/services/order-sourcing';
 
@@ -15,7 +15,7 @@ export async function GET(
 
   const { bookingId } = await context.params;
   try {
-    const db = getStore();
+    const db = await loadSourcingContext();
     const comparison = compareBookingSourcing(db, bookingId);
     return NextResponse.json({ comparison });
   } catch (err) {

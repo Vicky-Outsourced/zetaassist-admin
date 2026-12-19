@@ -1,11 +1,14 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { requireAdmin } from '@/lib/auth/session';
-import { getStore, mapPostgresError, persistStore } from '@/lib/db/store';
-import { appendAuditLogEntry } from '@/lib/services/audit';
+import { mapPrismaTermsVersionToRecord } from '@/lib/db/mappers';
+import { prisma } from '@/lib/db/prisma';
+import { mapPostgresError } from '@/lib/db/store';
+import { recordAuditLog } from '@/lib/services/audit';
 import {
   StoreTermsDomainError,
-  createStoreTermsVersionRecord,
+  computeTermsContentChecksum,
   getActiveStoreTermsVersion,
+  normalizeTermsMarkdown,
   runWithStoreTermsCriticalSection,
 } from '@/lib/services/store-terms';
 import { createStoreTermsVersionSchema } from '@/lib/validations/schemas';
@@ -14,11 +17,10 @@ export async function GET(req: NextRequest) {
   const auth = await requireAdmin(req);
   if (!auth.ok) return auth.response;
 
-  const db = getStore();
-  const versions = [...db.storeTermsVersions].sort((a, b) => {
-    if (a.isActive !== b.isActive) return a.isActive ? -1 : 1;
-    return b.createdAt.localeCompare(a.createdAt);
+  const rows = await prisma.adminStoreTermsVersion.findMany({
+    orderBy: [{ isActive: 'desc' }, { createdAt: 'desc' }],
   });
+  const versions = rows.map(mapPrismaTermsVersionToRecord);
 
   return NextResponse.json({
     versions,
@@ -47,44 +49,77 @@ export async function POST(req: NextRequest) {
   }
 
   try {
-    const result = await runWithStoreTermsCriticalSection(async (db) => {
-      const created = createStoreTermsVersionRecord(db, {
-        versionCode: parsed.data.versionCode,
-        title: parsed.data.title,
-        contentMarkdown: parsed.data.contentMarkdown,
-        effectiveDate: parsed.data.effectiveDate,
-        activateImmediately: parsed.data.activateImmediately,
-        actorAdminId: auth.admin.id,
-        actorName: auth.admin.name,
+    const result = await runWithStoreTermsCriticalSection(async (tx) => {
+      const normalizedCode = parsed.data.versionCode.trim();
+      const duplicate = await tx.adminStoreTermsVersion.findFirst({
+        where: { versionCode: { equals: normalizedCode, mode: 'insensitive' } },
       });
+      if (duplicate) {
+        throw new StoreTermsDomainError(
+          `Store Terms version code "${normalizedCode}" already exists.`,
+          409
+        );
+      }
 
-      appendAuditLogEntry({
-        actorAdminId: auth.admin.id,
-        actorName: auth.admin.name,
-        actorRole: auth.admin.role,
-        action: 'STORE_TERMS_VERSION_CREATED',
-        module: 'StoreTerms',
-        recordId: created.version.versionCode,
-        previousValue: created.deactivatedVersionId
-          ? { activeVersionId: created.deactivatedVersionId }
-          : null,
-        updatedValue: {
-          versionId: created.version.id,
-          versionCode: created.version.versionCode,
-          title: created.version.title,
-          effectiveDate: created.version.effectiveDate,
-          contentChecksum: created.version.contentChecksum,
-          isActive: created.version.isActive,
+      const normalizedMarkdown = normalizeTermsMarkdown(parsed.data.contentMarkdown);
+      const checksum = computeTermsContentChecksum(normalizedMarkdown);
+
+      let deactivatedVersionId: string | null = null;
+      if (parsed.data.activateImmediately) {
+        const currentActive = await tx.adminStoreTermsVersion.findFirst({
+          where: { isActive: true },
+        });
+        if (currentActive) {
+          deactivatedVersionId = currentActive.id;
+          await tx.adminStoreTermsVersion.update({
+            where: { id: currentActive.id },
+            data: { isActive: false },
+          });
+        }
+      }
+
+      const createdRow = await tx.adminStoreTermsVersion.create({
+        data: {
+          versionCode: normalizedCode,
+          title: parsed.data.title.trim(),
+          contentMarkdown: normalizedMarkdown,
+          contentChecksum: checksum,
+          effectiveDate: new Date(`${parsed.data.effectiveDate}T00:00:00.000Z`),
+          isActive: Boolean(parsed.data.activateImmediately),
+          createdByAdminId: auth.admin.id,
+          createdByAdminName: auth.admin.name,
         },
-        remarks: created.version.isActive
-          ? 'Created and immediately activated Store Terms version.'
-          : 'Created inactive Store Terms version.',
       });
+      const version = mapPrismaTermsVersionToRecord(createdRow);
 
-      await persistStore();
+      await recordAuditLog(
+        {
+          actorAdminId: auth.admin.id,
+          actorName: auth.admin.name,
+          actorRole: auth.admin.role,
+          action: 'STORE_TERMS_VERSION_CREATED',
+          module: 'StoreTerms',
+          recordId: version.versionCode,
+          previousValue: deactivatedVersionId ? { activeVersionId: deactivatedVersionId } : null,
+          updatedValue: {
+            versionId: version.id,
+            versionCode: version.versionCode,
+            title: version.title,
+            effectiveDate: version.effectiveDate,
+            contentChecksum: version.contentChecksum,
+            isActive: version.isActive,
+          },
+          remarks: version.isActive
+            ? 'Created and immediately activated Store Terms version.'
+            : 'Created inactive Store Terms version.',
+        },
+        tx
+      );
+
+      const activeRow = await tx.adminStoreTermsVersion.findFirst({ where: { isActive: true } });
       return {
-        version: created.version,
-        activeVersion: getActiveStoreTermsVersion(db.storeTermsVersions),
+        version,
+        activeVersion: activeRow ? mapPrismaTermsVersionToRecord(activeRow) : null,
       };
     });
 

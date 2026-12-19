@@ -1,15 +1,18 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { requireAdmin } from '@/lib/auth/session';
-import { mapPostgresError, persistStore } from '@/lib/db/store';
-import { appendAuditLogEntry } from '@/lib/services/audit';
+import {
+  mapPrismaStoreToRecord,
+  mapPrismaTermsAcceptanceToRecord,
+} from '@/lib/db/mappers';
+import { mapPostgresError } from '@/lib/db/store';
+import { recordAuditLog } from '@/lib/services/audit';
 import {
   StoreTermsDomainError,
-  appendStoreTermsAcceptanceRecord,
   evaluateStoreActivationPrerequisites,
   getActiveStoreTermsVersion,
+  loadStoreActivationContextFromPrisma,
   runWithStoreTermsCriticalSection,
 } from '@/lib/services/store-terms';
-import { syncStoreIsActive } from '@/lib/services/store-lifecycle';
 import { storeOnboardingActivateSchema } from '@/lib/validations/schemas';
 
 export async function POST(req: NextRequest) {
@@ -32,14 +35,16 @@ export async function POST(req: NextRequest) {
   }
 
   try {
-    const outcome = await runWithStoreTermsCriticalSection(async (db) => {
-      const store = db.stores.find((s) => s.id === parsed.data.storeId);
-      if (!store) {
+    const outcome = await runWithStoreTermsCriticalSection(async (tx) => {
+      const storeRow = await tx.store.findUnique({ where: { id: parsed.data.storeId } });
+      if (!storeRow) {
         return {
           status: 404 as const,
           body: { error: 'Store not found.' },
         };
       }
+
+      const store = mapPrismaStoreToRecord(storeRow);
 
       if (store.status !== 'DRAFT') {
         return {
@@ -50,7 +55,8 @@ export async function POST(req: NextRequest) {
         };
       }
 
-      const evaluation = evaluateStoreActivationPrerequisites(db, store, {
+      const ctx = await loadStoreActivationContextFromPrisma(tx, store.id);
+      const evaluation = evaluateStoreActivationPrerequisites(ctx, store, {
         mode: 'ONBOARDING_ACTIVATE',
         candidateAcceptance: {
           termsVersionId: parsed.data.termsVersionId,
@@ -59,7 +65,7 @@ export async function POST(req: NextRequest) {
         },
       });
 
-      const activeTerms = getActiveStoreTermsVersion(db.storeTermsVersions);
+      const activeTerms = getActiveStoreTermsVersion(ctx.storeTermsVersions);
       if (!evaluation.readyForActivation || !activeTerms || activeTerms.id !== parsed.data.termsVersionId) {
         const failedCheck = evaluation.checks.find((c) => !c.passed);
         return {
@@ -74,17 +80,24 @@ export async function POST(req: NextRequest) {
         };
       }
 
-      const now = new Date().toISOString();
-      const acceptance = appendStoreTermsAcceptanceRecord(db, {
-        storeId: store.id,
-        termsVersion: activeTerms,
-        authorizedPersonName: parsed.data.authorizedPersonName,
-        authorizedPersonRole: parsed.data.authorizedPersonRole ?? null,
-        remarks: parsed.data.remarks ?? null,
-        actorAdminId: auth.admin.id,
-        actorName: auth.admin.name,
-        now,
+      const now = new Date();
+      const acceptanceRow = await tx.adminStoreTermsAcceptance.create({
+        data: {
+          storeId: store.id,
+          termsVersionId: activeTerms.id,
+          termsVersionCodeSnapshot: activeTerms.versionCode,
+          termsChecksumSnapshot: activeTerms.contentChecksum,
+          authorizedPersonName: parsed.data.authorizedPersonName.trim(),
+          authorizedPersonRole: parsed.data.authorizedPersonRole ?? null,
+          acceptedManually: true,
+          acceptanceMethod: 'MANUAL_ADMIN_ASSISTED',
+          acceptedAt: now,
+          recordedByAdminId: auth.admin.id,
+          recordedByAdminName: auth.admin.name,
+          remarks: parsed.data.remarks ?? null,
+        },
       });
+      const acceptance = mapPrismaTermsAcceptanceToRecord(acceptanceRow);
 
       const previousValue = {
         status: store.status,
@@ -93,49 +106,52 @@ export async function POST(req: NextRequest) {
         activatedBy: store.activatedBy,
       };
 
-      store.status = 'ACTIVE';
-      store.isActive = syncStoreIsActive('ACTIVE');
-      store.statusReason = 'Onboarding Step 5 activation completed';
-      store.statusUpdatedAt = now;
-      store.statusUpdatedBy = auth.admin.id;
-      store.activatedAt = now;
-      store.activatedBy = auth.admin.id;
-      store.updatedAt = now;
-
-      appendAuditLogEntry({
-        actorAdminId: auth.admin.id,
-        actorName: auth.admin.name,
-        actorRole: auth.admin.role,
-        action: 'STORE_ONBOARDED_ACTIVATED',
-        module: 'Stores',
-        recordId: store.code,
-        previousValue,
-        updatedValue: {
-          status: store.status,
-          isActive: store.isActive,
-          activatedAt: store.activatedAt,
-          activatedBy: store.activatedBy,
-          qrIdentifier: store.qrIdentifier,
-          acceptanceId: acceptance.id,
-          termsVersionId: activeTerms.id,
-          termsVersionCode: activeTerms.versionCode,
-          termsChecksum: activeTerms.contentChecksum,
-          authorizedPersonName: acceptance.authorizedPersonName,
-          catalogCoverageMode: evaluation.catalogCoverageMode,
+      const updatedRow = await tx.store.update({
+        where: { id: store.id },
+        data: {
+          status: 'ACTIVE',
+          statusReason: 'Onboarding Step 5 activation completed',
+          statusUpdatedAt: now,
+          statusUpdatedBy: auth.admin.id,
+          activatedAt: now,
+          activatedBy: auth.admin.id,
         },
-        remarks: parsed.data.remarks ?? 'Onboarding Step 5 activation completed.',
       });
+      const updatedStore = mapPrismaStoreToRecord(updatedRow);
 
-      await persistStore();
+      await recordAuditLog(
+        {
+          actorAdminId: auth.admin.id,
+          actorName: auth.admin.name,
+          actorRole: auth.admin.role,
+          action: 'STORE_ONBOARDED_ACTIVATED',
+          module: 'Stores',
+          recordId: updatedStore.code,
+          previousValue,
+          updatedValue: {
+            status: updatedStore.status,
+            isActive: updatedStore.isActive,
+            activatedAt: updatedStore.activatedAt,
+            activatedBy: updatedStore.activatedBy,
+            qrIdentifier: updatedStore.qrIdentifier,
+            acceptanceId: acceptance.id,
+            termsVersionId: activeTerms.id,
+            termsVersionCode: activeTerms.versionCode,
+          },
+          remarks: parsed.data.remarks ?? 'Store onboarding Step 5 completed and activated.',
+        },
+        tx
+      );
 
-      const postEvaluation = evaluateStoreActivationPrerequisites(db, store, {
+      const postContext = await loadStoreActivationContextFromPrisma(tx, updatedStore.id);
+      const postEvaluation = evaluateStoreActivationPrerequisites(postContext, updatedStore, {
         mode: 'OPERATIONAL_REACTIVATE',
       });
 
       return {
         status: 200 as const,
         body: {
-          store,
+          store: updatedStore,
           acceptance,
           evaluation: postEvaluation,
         },

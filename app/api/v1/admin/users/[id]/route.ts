@@ -3,9 +3,10 @@ import { hashPassword } from '@/lib/auth/crypto';
 import {
   requireAdmin,
   revokeAllSessionsForAdmin,
+  toAdminUserRecord,
   toPublicAdmin,
 } from '@/lib/auth/session';
-import { getStore, persistStore } from '@/lib/db/store';
+import { prisma } from '@/lib/db/prisma';
 import { recordAuditLog } from '@/lib/services/audit';
 import { updateAdminUserSchema } from '@/lib/validations/schemas';
 
@@ -17,12 +18,12 @@ export async function GET(
   if (!auth.ok) return auth.response;
 
   const { id } = await context.params;
-  const store = getStore();
-  const user = store.adminUsers.find((u) => u.id === id);
-  if (!user) {
+  const userRow = await prisma.adminUser.findUnique({ where: { id } });
+  if (!userRow) {
     return NextResponse.json({ error: 'Admin user not found.' }, { status: 404 });
   }
 
+  const user = toAdminUserRecord(userRow);
   return NextResponse.json({
     user: {
       ...toPublicAdmin(user),
@@ -39,8 +40,7 @@ export async function PATCH(
   if (!auth.ok) return auth.response;
 
   const { id } = await context.params;
-  const store = getStore();
-  const target = store.adminUsers.find((u) => u.id === id);
+  const target = await prisma.adminUser.findUnique({ where: { id } });
   if (!target) {
     return NextResponse.json({ error: 'Admin user not found.' }, { status: 404 });
   }
@@ -60,14 +60,13 @@ export async function PATCH(
     );
   }
 
-  // Prevent removing/deactivating the last active Super Admin
-  const activeSuperAdmins = store.adminUsers.filter(
-    (u) => u.role === 'SUPER_ADMIN' && u.status === 'ACTIVE'
-  );
+  const activeSuperAdminCount = await prisma.adminUser.count({
+    where: { role: 'SUPER_ADMIN', status: 'ACTIVE' },
+  });
   const wouldRemoveLastSuperAdmin =
     target.role === 'SUPER_ADMIN' &&
     target.status === 'ACTIVE' &&
-    activeSuperAdmins.length <= 1 &&
+    activeSuperAdminCount <= 1 &&
     (parsed.data.status === 'INACTIVE' || parsed.data.role === 'OPERATIONS_MANAGER');
 
   if (wouldRemoveLastSuperAdmin) {
@@ -84,22 +83,28 @@ export async function PATCH(
   };
 
   let passwordUpdated = false;
-  if (parsed.data.name !== undefined) target.name = parsed.data.name;
-  if (parsed.data.role !== undefined) target.role = parsed.data.role;
-  if (parsed.data.status !== undefined) target.status = parsed.data.status;
+  const updateData: {
+    name?: string;
+    role?: string;
+    status?: string;
+    passwordHash?: string;
+  } = {};
+  if (parsed.data.name !== undefined) updateData.name = parsed.data.name;
+  if (parsed.data.role !== undefined) updateData.role = parsed.data.role;
+  if (parsed.data.status !== undefined) updateData.status = parsed.data.status;
   if (parsed.data.newPassword && parsed.data.newPassword.length >= 8) {
-    target.passwordHash = hashPassword(parsed.data.newPassword);
+    updateData.passwordHash = hashPassword(parsed.data.newPassword);
     passwordUpdated = true;
   }
 
-  target.updatedAt = new Date().toISOString();
+  const updated = await prisma.adminUser.update({
+    where: { id: target.id },
+    data: updateData,
+  });
 
-  // Immediately invalidate active sessions on deactivation or password update
-  if (target.status === 'INACTIVE' || passwordUpdated) {
-    await revokeAllSessionsForAdmin(target.id);
+  if (updated.status === 'INACTIVE' || passwordUpdated) {
+    await revokeAllSessionsForAdmin(updated.id);
   }
-
-  await persistStore();
 
   await recordAuditLog({
     actorAdminId: auth.admin.id,
@@ -107,12 +112,12 @@ export async function PATCH(
     actorRole: auth.admin.role,
     action: passwordUpdated ? 'ADMIN_USER_UPDATED_WITH_PASSWORD' : 'ADMIN_USER_UPDATED',
     module: 'Admin Users',
-    recordId: target.id,
+    recordId: updated.id,
     previousValue: previous,
     updatedValue: {
-      name: target.name,
-      role: target.role,
-      status: target.status,
+      name: updated.name,
+      role: updated.role,
+      status: updated.status,
       passwordUpdated,
     },
     remarks: passwordUpdated
@@ -120,10 +125,11 @@ export async function PATCH(
       : 'Updated administrative account details.',
   });
 
+  const user = toAdminUserRecord(updated);
   return NextResponse.json({
     user: {
-      ...toPublicAdmin(target),
-      hasPasswordConfigured: Boolean(target.passwordHash),
+      ...toPublicAdmin(user),
+      hasPasswordConfigured: Boolean(user.passwordHash),
     },
   });
 }

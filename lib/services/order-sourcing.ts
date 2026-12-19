@@ -1,6 +1,11 @@
 import crypto from 'crypto';
 import type { ZetaDatabaseState } from '@/lib/db/seed-data';
-import { ensureStoreLoaded, generateId, getStore, persistStore } from '@/lib/db/store';
+import { generateId, prisma } from '@/lib/db/store';
+import {
+  loadSourcingContext,
+  syncPurchasePaymentReconciliationSnapshotInTx,
+  syncSourcingStateToPrisma,
+} from '@/lib/db/sourcing-prisma';
 import { recordAuditLog } from '@/lib/services/audit';
 import {
   paiseToRupees,
@@ -40,9 +45,7 @@ export const SYSTEM_MIGRATION_ACTOR_NAME = 'System Historical Backfill';
 export const MEMBERSHIP_DEFERRED_NOTICE =
   'Store membership is not stored on Customer or Store records in V1; specify whether the target order is for a Connected Store (0% markup) or Standard Store (+5% markup capped at MRP).';
 
-declare global {
-  var __zetaOrderSourcingLockQueue: Promise<void> | undefined;
-}
+export { loadSourcingContext, syncPurchasePaymentReconciliationSnapshotInTx };
 
 export class OrderSourcingDomainError extends Error {
   httpStatus: number;
@@ -55,26 +58,18 @@ export class OrderSourcingDomainError extends Error {
 
 /**
  * Serializes concurrent Stage E sourcing, approval, reconciliation, and refund-reconciliation
- * operations inside this Node.js process after refreshing live PostgreSQL state.
+ * operations inside a Prisma transaction against PostgreSQL.
  */
 export async function runWithOrderSourcingCriticalSection<T>(
   operation: (db: ZetaDatabaseState) => Promise<T>
 ): Promise<T> {
-  const prior = globalThis.__zetaOrderSourcingLockQueue ?? Promise.resolve();
-  let release!: () => void;
-  const gate = new Promise<void>((resolve) => {
-    release = resolve;
+  return prisma.$transaction(async (tx) => {
+    const db = await loadSourcingContext(tx);
+    const before = structuredClone(db);
+    const result = await operation(db);
+    await syncSourcingStateToPrisma(tx, before, db);
+    return result;
   });
-  globalThis.__zetaOrderSourcingLockQueue = prior.catch(() => {}).then(() => gate);
-
-  await prior.catch(() => {});
-  try {
-    await ensureStoreLoaded();
-    const db = getStore();
-    return await operation(db);
-  } finally {
-    release();
-  }
 }
 
 export function trimOrderSourcingHistorySnapshot(
@@ -1210,7 +1205,7 @@ export async function switchPurchaseItemSource(params: {
         createdAt: now,
       });
 
-      await persistStore();
+  
       await recordAuditLog({
         actorAdminId: params.actor.id,
         actorName: params.actor.name,
@@ -1323,7 +1318,7 @@ export async function switchPurchaseItemSource(params: {
       createdAt: now,
     });
 
-    await persistStore();
+
     await recordAuditLog({
       actorAdminId: params.actor.id,
       actorName: params.actor.name,
@@ -1499,7 +1494,7 @@ export async function switchBookingSource(params: {
         createdAt: now,
       });
 
-      await persistStore();
+  
       await recordAuditLog({
         actorAdminId: params.actor.id,
         actorName: params.actor.name,
@@ -1562,7 +1557,7 @@ export async function switchBookingSource(params: {
       createdAt: now,
     });
 
-    await persistStore();
+
     await recordAuditLog({
       actorAdminId: params.actor.id,
       actorName: params.actor.name,
@@ -1645,7 +1640,7 @@ export async function markPurchaseItemSourceUnavailable(params: {
       createdAt: now,
     });
 
-    await persistStore();
+
     await recordAuditLog({
       actorAdminId: params.actor.id,
       actorName: params.actor.name,
@@ -1723,7 +1718,7 @@ export async function markBookingSourceUnavailable(params: {
       createdAt: now,
     });
 
-    await persistStore();
+
     await recordAuditLog({
       actorAdminId: params.actor.id,
       actorName: params.actor.name,
@@ -1891,7 +1886,7 @@ export async function decideOrderPriceApproval(params: {
           createdAt: now,
         });
 
-        await persistStore();
+    
         await recordAuditLog({
           actorAdminId: params.actor.id,
           actorName: params.actor.name,
@@ -1966,7 +1961,7 @@ export async function decideOrderPriceApproval(params: {
         createdAt: now,
       });
 
-      await persistStore();
+  
       await recordAuditLog({
         actorAdminId: params.actor.id,
         actorName: params.actor.name,
@@ -2066,7 +2061,7 @@ export async function decideOrderPriceApproval(params: {
         createdAt: now,
       });
 
-      await persistStore();
+  
       await recordAuditLog({
         actorAdminId: params.actor.id,
         actorName: params.actor.name,
@@ -2135,7 +2130,7 @@ export async function decideOrderPriceApproval(params: {
       createdAt: now,
     });
 
-    await persistStore();
+
     await recordAuditLog({
       actorAdminId: params.actor.id,
       actorName: params.actor.name,
@@ -2213,7 +2208,7 @@ export async function reconcilePurchaseOverpayment(params: {
     });
     purchase.updatedAt = now;
 
-    await persistStore();
+
     await recordAuditLog({
       actorAdminId: params.actor.id,
       actorName: params.actor.name,
@@ -2298,7 +2293,7 @@ export async function handleRecordRefundWithSourcing(params: {
     }
 
     purchase.updatedAt = now;
-    await persistStore();
+
 
     await recordAuditLog({
       actorAdminId: params.actor.id,

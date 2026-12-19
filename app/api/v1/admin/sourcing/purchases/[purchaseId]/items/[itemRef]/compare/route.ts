@@ -1,8 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { requireAdmin } from '@/lib/auth/session';
-import { getStore } from '@/lib/db/store';
 import {
   comparePurchaseItemSourcing,
+  loadSourcingContext,
   OrderSourcingDomainError,
 } from '@/lib/services/order-sourcing';
 
@@ -21,7 +21,7 @@ export async function GET(
   else if (rawConn === 'false') isConnectedStore = false;
 
   try {
-    const db = getStore();
+    const db = await loadSourcingContext();
     const comparison = comparePurchaseItemSourcing(db, purchaseId, itemRef, {
       isConnectedStore,
     });

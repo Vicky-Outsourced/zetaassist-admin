@@ -7,11 +7,14 @@ import {
   createAdminSession,
   getClientIp,
   recordFailedLoginAttempt,
+  syncEnvSuperAdminInDb,
+  toAdminUserRecord,
   toPublicAdmin,
 } from '@/lib/auth/session';
-import { ensureStoreLoaded, persistStore } from '@/lib/db/store';
+import { prisma } from '@/lib/db/prisma';
 import { recordAuditLog } from '@/lib/services/audit';
 import { loginSchema } from '@/lib/validations/schemas';
+import type { AdminRole } from '@/types';
 
 export async function POST(req: NextRequest) {
   let body: unknown;
@@ -33,7 +36,7 @@ export async function POST(req: NextRequest) {
   const ip = getClientIp(req);
   const rateKey = `${ip}:${email}`;
 
-  const rateStatus = checkLoginRateLimit(rateKey);
+  const rateStatus = await checkLoginRateLimit(rateKey);
   if (!rateStatus.allowed) {
     return NextResponse.json(
       {
@@ -43,19 +46,15 @@ export async function POST(req: NextRequest) {
     );
   }
 
-  const store = await ensureStoreLoaded();
-  const admin = store.adminUsers.find((u) => u.email.toLowerCase() === email);
+  await syncEnvSuperAdminInDb();
+  const adminRow = await prisma.adminUser.findUnique({ where: { email } });
 
-  // Generic failure message avoids revealing whether the email address exists
-  if (!admin || !admin.passwordHash || !verifyPassword(parsed.data.password, admin.passwordHash)) {
+  if (!adminRow || !adminRow.passwordHash || !verifyPassword(parsed.data.password, adminRow.passwordHash)) {
     recordFailedLoginAttempt(rateKey);
-    return NextResponse.json(
-      { error: 'Invalid email address or password.' },
-      { status: 401 }
-    );
+    return NextResponse.json({ error: 'Invalid email address or password.' }, { status: 401 });
   }
 
-  if (admin.status !== 'ACTIVE') {
+  if (adminRow.status !== 'ACTIVE') {
     recordFailedLoginAttempt(rateKey);
     return NextResponse.json(
       { error: 'This administrative account is inactive. Contact a Super Admin.' },
@@ -64,27 +63,26 @@ export async function POST(req: NextRequest) {
   }
 
   clearFailedLoginAttempts(rateKey);
-  const now = new Date().toISOString();
-  admin.lastLoginAt = now;
-  admin.updatedAt = now;
-  await await persistStore();
+  const updated = await prisma.adminUser.update({
+    where: { id: adminRow.id },
+    data: { lastLoginAt: new Date() },
+  });
 
-  const session = await createAdminSession(admin.id);
+  const session = await createAdminSession(updated.id);
 
   await recordAuditLog({
-    actorAdminId: admin.id,
-    actorName: admin.name,
-    actorRole: admin.role,
+    actorAdminId: updated.id,
+    actorName: updated.name,
+    actorRole: updated.role as AdminRole,
     action: 'ADMIN_LOGIN',
     module: 'Authentication',
-    recordId: admin.id,
-    updatedValue: { email: admin.email, role: admin.role },
+    recordId: updated.id,
+    updatedValue: { email: updated.email, role: updated.role },
     remarks: 'Administrative session established.',
   });
-  await await persistStore();
 
   const res = NextResponse.json({
-    user: toPublicAdmin(admin),
+    user: toPublicAdmin(toAdminUserRecord(updated)),
     token: session.rawToken,
     expiresAt: session.expiresAt,
   });

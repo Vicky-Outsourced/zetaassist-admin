@@ -7,7 +7,7 @@ import {
 } from '@/lib/auth/session';
 
 export async function GET(req: NextRequest) {
-  const auth = await await requireAdmin(req);
+  const auth = await requireAdmin(req);
   if (auth.ok) {
     return NextResponse.json({
       authenticated: true,
@@ -20,7 +20,7 @@ export async function GET(req: NextRequest) {
   return NextResponse.json({
     authenticated: false,
     user: null,
-    bootstrapRequired: isBootstrapRequired(),
+    bootstrapRequired: await isBootstrapRequired(),
     envConfigured: hasEnvSuperAdminConfigured(),
   });
 }

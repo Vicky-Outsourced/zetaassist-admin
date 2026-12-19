@@ -1,17 +1,34 @@
-import fs from 'node:fs';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { getStore } from '@/lib/db/store';
+
+const auditCreateMock = vi.hoisted(() =>
+  vi.fn(async ({ data }: { data: Record<string, unknown> }) => ({
+    id: data.id,
+    actorAdminId: data.actorAdminId,
+    actorName: data.actorName,
+    actorRole: data.actorRole,
+    action: data.action,
+    module: data.module,
+    recordId: data.recordId,
+    previousValue: data.previousValue ?? null,
+    updatedValue: data.updatedValue ?? null,
+    remarks: data.remarks ?? null,
+    createdAt: new Date('2026-12-15T10:00:00.000Z'),
+  }))
+);
+
+vi.mock('@/lib/db/prisma', () => ({
+  prisma: {
+    adminAuditLog: {
+      create: auditCreateMock,
+    },
+  },
+}));
+
 import { recordAuditLog, sanitizeAuditPayload } from '@/lib/services/audit';
 
 describe('audit secret redaction', () => {
   beforeEach(() => {
-    delete globalThis.__zetaDbState;
-    delete globalThis.__zetaDbSnapshot;
-    delete globalThis.__zetaPgWriteQueue;
-    delete globalThis.__zetaPgWriteSeq;
-    vi.spyOn(fs, 'existsSync').mockReturnValue(false);
-    vi.spyOn(fs, 'writeFileSync').mockImplementation(() => {});
-    vi.spyOn(fs, 'renameSync').mockImplementation(() => {});
+    auditCreateMock.mockClear();
   });
 
   it('redacts rawToken and qrToken alongside existing sensitive keys at top level', () => {
@@ -76,10 +93,7 @@ describe('audit secret redaction', () => {
     });
   });
 
-  it('automatically redacts rawToken and qrToken when recording an audit log entry', async () => {
-    const store = getStore();
-    const initialCount = store.auditLogs.length;
-
+  it('automatically redacts rawToken and qrToken when recording an audit log entry via Prisma', async () => {
     const entry = await recordAuditLog({
       actorAdminId: 'adm_super',
       actorName: 'Super Admin',
@@ -97,7 +111,7 @@ describe('audit secret redaction', () => {
       },
     });
 
-    expect(store.auditLogs).toHaveLength(initialCount + 1);
+    expect(auditCreateMock).toHaveBeenCalledTimes(1);
     const serialized = JSON.stringify(entry);
     expect(serialized).not.toContain('old-sensitive-qr-token');
     expect(serialized).not.toContain('live-raw-qr-token-do-not-leak');

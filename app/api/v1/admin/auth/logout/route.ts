@@ -5,11 +5,10 @@ import {
   requireAdmin,
   revokeSessionByRawToken,
 } from '@/lib/auth/session';
-import { persistStore } from '@/lib/db/store';
 import { recordAuditLog } from '@/lib/services/audit';
 
 export async function POST(req: NextRequest) {
-  const auth = await await requireAdmin(req);
+  const auth = await requireAdmin(req);
   const { token } = extractTokenFromRequest(req);
 
   if (token) {
@@ -26,7 +25,6 @@ export async function POST(req: NextRequest) {
       recordId: auth.admin.id,
       remarks: 'Administrator signed out.',
     });
-    await await persistStore();
   }
 
   const res = NextResponse.json({ success: true });

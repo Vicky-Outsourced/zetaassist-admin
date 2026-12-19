@@ -257,10 +257,10 @@ describe('Stage D store-terms domain service and activation prerequisites', () =
 
   it('enforces Stage D operational transition guardrails', () => {
     expect(validateOperationalStatusTransition('DRAFT', 'ACTIVE').valid).toBe(false);
-    expect(validateOperationalStatusTransition('DRAFT', 'TEMPORARILY_DISABLED').valid).toBe(false);
+    expect(validateOperationalStatusTransition('DRAFT', 'TEMPORARILY_CLOSED').valid).toBe(false);
     expect(validateOperationalStatusTransition('ACTIVE', 'DRAFT').valid).toBe(false);
-    expect(validateOperationalStatusTransition('ACTIVE', 'TEMPORARILY_DISABLED').valid).toBe(true);
+    expect(validateOperationalStatusTransition('ACTIVE', 'TEMPORARILY_CLOSED').valid).toBe(true);
     expect(validateOperationalStatusTransition('INACTIVE', 'ACTIVE').valid).toBe(true);
-    expect(validateOperationalStatusTransition('TEMPORARILY_DISABLED', 'ACTIVE').valid).toBe(true);
+    expect(validateOperationalStatusTransition('TEMPORARILY_CLOSED', 'ACTIVE').valid).toBe(true);
   });
 });

@@ -1,7 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { requireAdmin } from '@/lib/auth/session';
-import { getStore } from '@/lib/db/store';
+import { prisma } from '@/lib/db/prisma';
 import { findPotentialDuplicateProducts } from '@/lib/services/catalog-duplicates';
+import { loadOfferingsContextFromPrisma } from '@/lib/services/offerings';
 import { productDuplicateCheckSchema } from '@/lib/validations/schemas';
 
 export async function POST(req: NextRequest) {
@@ -23,7 +24,7 @@ export async function POST(req: NextRequest) {
     );
   }
 
-  const db = getStore();
+  const db = await loadOfferingsContextFromPrisma(prisma);
   const mrpValueNum =
     parsed.data.mrpValue === null || parsed.data.mrpValue === undefined
       ? null

@@ -797,7 +797,7 @@ export function StoreDetailView() {
                     className={INPUT_CLASS}
                   >
                     <option value="ACTIVE">Active (Storefront Visible)</option>
-                    <option value="TEMPORARILY_DISABLED">Temporarily Disabled</option>
+                    <option value="TEMPORARILY_CLOSED">Temporarily Closed</option>
                     <option value="INACTIVE">Inactive</option>
                   </select>
                 </FormField>

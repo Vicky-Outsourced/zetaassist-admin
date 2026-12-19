@@ -2,19 +2,148 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { createInitialSeedState, type ZetaDatabaseState } from '@/lib/db/seed-data';
 import type { AdminUserRecord, PurchaseRecord } from '@/types';
 
+let persistedDbRef: { current: ZetaDatabaseState } = { current: createInitialSeedState() };
+
 const mocks = vi.hoisted(() => ({
-  isPostgresConfigured: vi.fn(() => true),
-  loadStateFromPostgres: vi.fn<() => Promise<ZetaDatabaseState>>(),
-  syncStateToPostgres: vi.fn<(prev: ZetaDatabaseState, next: ZetaDatabaseState) => Promise<void>>(),
+  loadSourcingContext: vi.fn<() => Promise<ZetaDatabaseState>>(),
+  syncSourcingStateToPrisma: vi.fn(),
+  syncPurchasePaymentReconciliationSnapshotInTx: vi.fn(),
 }));
 
-vi.mock('@/lib/db/postgres', () => ({
-  isPostgresConfigured: mocks.isPostgresConfigured,
-  loadStateFromPostgres: mocks.loadStateFromPostgres,
-  syncStateToPostgres: mocks.syncStateToPostgres,
+let txQueue: Promise<unknown> = Promise.resolve();
+
+vi.mock('@/lib/db/prisma', () => ({
+  prisma: {
+    $transaction: vi.fn((fn: (tx: unknown) => Promise<unknown>) => {
+      const next = txQueue.catch(() => {}).then(() =>
+        fn({
+          adminAuditLog: {
+            create: vi.fn(async ({ data }: { data: Record<string, unknown> }) => ({
+              ...data,
+              createdAt: new Date(),
+            })),
+          },
+          purchase: {
+            findUnique: vi.fn(async ({ where }: { where: { id: string } }) => {
+              const p = persistedDbRef.current.purchases.find((item) => item.id === where.id);
+              if (!p) return null;
+              return {
+                id: p.id,
+                reference: p.reference,
+                customerId: p.customerId,
+                productId: p.items[0]?.productId ?? 'prd_01',
+                recurringOrderId: p.recurringOrderId,
+                storeId: p.items[0]?.currentStoreId ?? null,
+                storeProductOfferingId: p.items[0]?.currentOfferingId ?? null,
+                storeNameSnapshot: p.items[0]?.currentStoreName ?? null,
+                productNameSnapshot: p.items[0]?.productName ?? 'Product',
+                unitSnapshot: p.items[0]?.unitLabel ?? 'unit',
+                quantity: p.items[0]?.quantity ?? 1,
+                unitPriceSnapshot: p.items[0]?.unitPrice ?? p.totalAmount,
+                totalPriceSnapshot: p.totalAmount,
+                addressSnapshot: p.deliveryAddress,
+                deliverySlot: p.preferredSlot,
+                status: 'PENDING_CONFIRMATION',
+                createdAt: new Date(p.createdAt),
+                updatedAt: new Date(p.updatedAt),
+                store: null,
+                cancellationRequests: [],
+              };
+            }),
+          },
+          adminEntityMeta: {
+            findUnique: vi.fn(async ({ where }: { where: { entityType_entityId: { entityType: string; entityId: string } } }) => {
+              if (where.entityType_entityId.entityType !== 'PURCHASE') return null;
+              const p = persistedDbRef.current.purchases.find(
+                (item) => item.id === where.entityType_entityId.entityId
+              );
+              if (!p) return null;
+              return {
+                entityType: 'PURCHASE',
+                entityId: p.id,
+                payload: {
+                  items: p.items,
+                  originalTotalAmount: p.originalTotalAmount ?? p.totalAmount,
+                  revisedAcceptedTotalAmount: p.revisedAcceptedTotalAmount ?? p.totalAmount,
+                  paymentStatus: p.paymentStatus,
+                  paymentMethod: p.paymentMethod,
+                  paymentAmount: p.paymentAmount,
+                  paymentReference: p.paymentReference,
+                  paymentDate: p.paymentDate,
+                  paymentUpdatedBy: p.paymentUpdatedBy,
+                  refundStatus: p.refundStatus,
+                  refundNotes: p.refundNotes,
+                  fulfilmentStatus: p.fulfilmentStatus,
+                  deliveryNotes: p.deliveryNotes,
+                  failedReason: p.failedReason,
+                  cancellationRequest: p.cancellationRequest,
+                  cancellationReason: p.cancellationReason,
+                  stockRestored: p.stockRestored,
+                  internalNotes: p.internalNotes,
+                },
+              };
+            }),
+            upsert: vi.fn(async ({ where, create }: { where: { entityType_entityId: { entityType: string; entityId: string } }; create: { payload: Record<string, unknown> } }) => {
+              const p = persistedDbRef.current.purchases.find(
+                (item) => item.id === where.entityType_entityId.entityId
+              );
+              if (p && create.payload) {
+                Object.assign(p, create.payload);
+              }
+              return create;
+            }),
+          },
+          adminPurchasePaymentReconciliation: {
+            findUnique: vi.fn(async ({ where }: { where: { purchaseId: string } }) => {
+              const p = persistedDbRef.current.purchases.find((item) => item.id === where.purchaseId);
+              if (!p?.paymentReconciliation) return null;
+              const r = p.paymentReconciliation;
+              return {
+                purchaseId: p.id,
+                status: r.status,
+                originalTotal: (r.originalTotalPaise / 100).toFixed(2),
+                revisedAcceptedTotal: (r.revisedAcceptedTotalPaise / 100).toFixed(2),
+                collectedAmount: (r.collectedAmountPaise / 100).toFixed(2),
+                overpaymentDelta: (r.overpaymentDeltaPaise / 100).toFixed(2),
+                settledOverpayment: (r.settledOverpaymentPaise / 100).toFixed(2),
+                reconciledOverpayment: (r.reconciledOverpaymentPaise / 100).toFixed(2),
+                remainingUnreconciled: (r.remainingUnreconciledPaise / 100).toFixed(2),
+                effectiveNetCollected: (r.effectiveNetCollectedPaise / 100).toFixed(2),
+                additionalAmountDue: (r.additionalAmountDuePaise / 100).toFixed(2),
+                reconciledVia: r.reconciledVia,
+                reconciliationReference: r.reconciliationReference,
+                reconciliationNotes: r.reconciliationNotes,
+                flaggedAt: r.flaggedAt ? new Date(r.flaggedAt) : null,
+                flaggedByAdminId: r.flaggedByAdminId,
+                flaggedByAdminName: r.flaggedByAdminName,
+                reconciledAt: r.reconciledAt ? new Date(r.reconciledAt) : null,
+                reconciledByAdminId: r.reconciledByAdminId,
+                reconciledByAdminName: r.reconciledByAdminName,
+                history: r.history,
+              };
+            }),
+          },
+        })
+      );
+      txQueue = next;
+      return next;
+    }),
+    adminAuditLog: {
+      create: vi.fn(async ({ data }: { data: Record<string, unknown> }) => ({
+        ...data,
+        createdAt: new Date(),
+      })),
+    },
+  },
+  isPrismaConfigured: vi.fn(() => true),
 }));
 
-import { ensureStoreLoaded, getStore, persistStore } from '@/lib/db/store';
+vi.mock('@/lib/db/sourcing-prisma', () => ({
+  loadSourcingContext: mocks.loadSourcingContext,
+  syncSourcingStateToPrisma: mocks.syncSourcingStateToPrisma,
+  syncPurchasePaymentReconciliationSnapshotInTx: mocks.syncPurchasePaymentReconciliationSnapshotInTx,
+}));
+
 import { ensureLocalStageCOfferingsBackfilled } from '@/lib/services/offerings';
 import { applyPurchaseAction } from '@/lib/services/operations';
 import {
@@ -30,6 +159,19 @@ import {
   switchBookingSource,
   switchPurchaseItemSource,
 } from '@/lib/services/order-sourcing';
+
+function getStore(): ZetaDatabaseState {
+  return persistedDbRef.current;
+}
+
+async function ensureStoreLoaded(): Promise<ZetaDatabaseState> {
+  ensureOrderSourcingInitialized(persistedDbRef.current, { emitHistory: true });
+  return persistedDbRef.current;
+}
+
+async function persistStore(): Promise<void> {
+  // No-op in unit test harness; state is held in persistedDbRef.current
+}
 
 function makeActor(role: AdminUserRecord['role'] = 'OPERATIONS_MANAGER'): AdminUserRecord {
   return {
@@ -49,22 +191,17 @@ describe('Stage E order sourcing domain service, pricing, D4 Option A, and finan
   let persistedDb: ZetaDatabaseState;
 
   beforeEach(async () => {
-    delete globalThis.__zetaDbState;
-    delete globalThis.__zetaDbSnapshot;
-    delete globalThis.__zetaPgWriteQueue;
-    delete globalThis.__zetaPgWriteSeq;
-    delete globalThis.__zetaOrderSourcingLockQueue;
-
     persistedDb = createInitialSeedState();
     ensureLocalStageCOfferingsBackfilled(persistedDb);
+    persistedDbRef.current = persistedDb;
 
-    mocks.isPostgresConfigured.mockReturnValue(true);
-    mocks.loadStateFromPostgres.mockReset();
-    mocks.syncStateToPostgres.mockReset();
+    mocks.loadSourcingContext.mockReset();
+    mocks.syncSourcingStateToPrisma.mockReset();
 
-    mocks.loadStateFromPostgres.mockImplementation(async () => structuredClone(persistedDb));
-    mocks.syncStateToPostgres.mockImplementation(async (_prev, next) => {
-      persistedDb = structuredClone(next);
+    mocks.loadSourcingContext.mockImplementation(async () => persistedDb);
+    mocks.syncSourcingStateToPrisma.mockImplementation(async (_tx, _before, after) => {
+      persistedDb = after;
+      persistedDbRef.current = after;
     });
   });
 
@@ -267,7 +404,7 @@ describe('Stage E order sourcing domain service, pricing, D4 Option A, and finan
         productId: 'prod_01',
         productName: prod.name,
         quantity: 2,
-        unit: prod.unit,
+        unitLabel: prod.unitLabel,
         unitPrice: 200,
         subtotal: 400,
       },
@@ -359,7 +496,7 @@ describe('Stage E order sourcing domain service, pricing, D4 Option A, and finan
         productId: 'prod_01',
         productName: prod.name,
         quantity: 1,
-        unit: prod.unit,
+        unitLabel: prod.unitLabel,
         unitPrice: 200,
         subtotal: 200,
       },
@@ -471,7 +608,7 @@ describe('Stage E order sourcing domain service, pricing, D4 Option A, and finan
         productId: 'prod_01',
         productName: prod.name,
         quantity: 1,
-        unit: prod.unit,
+        unitLabel: prod.unitLabel,
         unitPrice: 200,
         subtotal: 200,
       },

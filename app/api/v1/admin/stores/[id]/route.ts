@@ -1,22 +1,27 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { requireAdmin } from '@/lib/auth/session';
-import { getStore, mapPostgresError, persistStore } from '@/lib/db/store';
-import { appendAuditLogEntry, recordAuditLog } from '@/lib/services/audit';
 import {
-  syncStoreIsActive,
-  validateStageBStatusTransition,
-} from '@/lib/services/store-lifecycle';
-import {
-  classifyStoreTermsCompliance,
-  evaluateStoreActivationPrerequisites,
-  runWithStoreTermsCriticalSection,
-} from '@/lib/services/store-terms';
-import { findStoreByQrIdentifier, formatStoreQrUrl } from '@/lib/services/store-qr';
+  mapPrismaStoreToRecord,
+  paiseToDecimalString,
+  paiseToRupeesNumber,
+} from '@/lib/db/mappers';
+import { prisma } from '@/lib/db/prisma';
+import { mapPostgresError } from '@/lib/db/store';
+import { recordAuditLog } from '@/lib/services/audit';
 import {
   buildProductOfferingView,
   buildServiceOfferingView,
+  loadOfferingsContextFromPrisma,
   syncV1StoreAssignmentsToOfferings,
 } from '@/lib/services/offerings';
+import { validateStageBStatusTransition } from '@/lib/services/store-lifecycle';
+import { formatStoreQrUrl } from '@/lib/services/store-qr';
+import {
+  classifyStoreTermsCompliance,
+  evaluateStoreActivationPrerequisites,
+  loadStoreActivationContextFromPrisma,
+  runWithStoreTermsCriticalSection,
+} from '@/lib/services/store-terms';
 import {
   storeAssignmentsSchema,
   storeLifecycleStatusSchema,
@@ -33,24 +38,31 @@ export async function GET(
   if (!auth.ok) return auth.response;
 
   const { id } = await context.params;
-  const db = getStore();
-  const target = db.stores.find((s) => s.id === id);
+  const [offerCtx, termsCtx] = await Promise.all([
+    loadOfferingsContextFromPrisma(prisma, id),
+    loadStoreActivationContextFromPrisma(prisma, id),
+  ]);
+
+  const target = offerCtx.stores.find((s) => s.id === id);
   if (!target) {
     return NextResponse.json({ error: 'Store not found.' }, { status: 404 });
   }
 
-  const productOfferings = db.storeProductOfferings
+  target.productIds = offerCtx.storeProductOfferings.map((o) => o.productId);
+  target.serviceIds = offerCtx.storeServiceOfferings.map((o) => o.serviceId);
+
+  const productOfferings = offerCtx.storeProductOfferings
     .filter((o) => o.storeId === id)
-    .map((o) => buildProductOfferingView(db, o))
+    .map((o) => buildProductOfferingView(offerCtx, o))
     .filter((v): v is NonNullable<typeof v> => v !== null);
 
-  const serviceOfferings = db.storeServiceOfferings
+  const serviceOfferings = offerCtx.storeServiceOfferings
     .filter((o) => o.storeId === id)
-    .map((o) => buildServiceOfferingView(db, o))
+    .map((o) => buildServiceOfferingView(offerCtx, o))
     .filter((v): v is NonNullable<typeof v> => v !== null);
 
-  const compliance = classifyStoreTermsCompliance(db, target);
-  const activationEvaluation = evaluateStoreActivationPrerequisites(db, target, {
+  const compliance = classifyStoreTermsCompliance(termsCtx, target);
+  const activationEvaluation = evaluateStoreActivationPrerequisites(termsCtx, target, {
     mode: target.status === 'DRAFT' ? 'ONBOARDING_ACTIVATE' : 'OPERATIONAL_REACTIVATE',
   });
 
@@ -65,7 +77,7 @@ export async function GET(
     termsComplianceLabel: compliance.label,
     activationEvaluation,
     catalogOptions: {
-      products: db.products.map((p) => ({
+      products: offerCtx.products.map((p) => ({
         id: p.id,
         name: p.name,
         categoryId: p.categoryId,
@@ -78,7 +90,7 @@ export async function GET(
         mrpValue: p.mrpValue ?? null,
         isActive: p.isActive,
       })),
-      services: db.services.map((s) => ({
+      services: offerCtx.services.map((s) => ({
         id: s.id,
         name: s.name,
         categoryId: s.categoryId,
@@ -88,12 +100,12 @@ export async function GET(
         scope: s.scope ?? '',
         isActive: s.isActive,
       })),
-      productCategories: db.productCategories.map((c) => ({
+      productCategories: offerCtx.productCategories.map((c) => ({
         id: c.id,
         name: c.name,
         isActive: c.isActive,
       })),
-      serviceCategories: db.serviceCategories.map((c) => ({
+      serviceCategories: offerCtx.serviceCategories.map((c) => ({
         id: c.id,
         name: c.name,
         isActive: c.isActive,
@@ -110,11 +122,6 @@ export async function PATCH(
   if (!auth.ok) return auth.response;
 
   const { id } = await context.params;
-  const db = getStore();
-  const target = db.stores.find((s) => s.id === id);
-  if (!target) {
-    return NextResponse.json({ error: 'Store not found.' }, { status: 404 });
-  }
 
   let body: Record<string, unknown>;
   try {
@@ -123,67 +130,146 @@ export async function PATCH(
     return NextResponse.json({ error: 'Invalid request body.' }, { status: 400 });
   }
 
-  const now = new Date().toISOString();
-
-  // Assignment update mode (deduplicated product & service availability mappings synchronized with offerings)
+  // Assignment update mode
   if ('productIds' in body || 'serviceIds' in body) {
     const parsedAssign = storeAssignmentsSchema.safeParse(body);
     if (!parsedAssign.success) {
       return NextResponse.json({ error: 'Invalid assignment payload.' }, { status: 400 });
     }
-    const prev = {
-      productCount: target.productIds.length,
-      serviceCount: target.serviceIds.length,
-    };
-    const nextProductIds = parsedAssign.data.productIds
-      ? Array.from(
-          new Set(
-            parsedAssign.data.productIds.filter((pid) =>
-              db.products.some((p) => p.id === pid)
-            )
-          )
-        )
-      : undefined;
-    const nextServiceIds = parsedAssign.data.serviceIds
-      ? Array.from(
-          new Set(
-            parsedAssign.data.serviceIds.filter((sid) =>
-              db.services.some((s) => s.id === sid)
-            )
-          )
-        )
-      : undefined;
 
-    syncV1StoreAssignmentsToOfferings(db, target, {
-      nextProductIds,
-      nextServiceIds,
-      actorAdminId: auth.admin.id,
-      actorName: auth.admin.name,
-    });
-    target.updatedAt = now;
     try {
-      await persistStore();
+      const updatedStore = await prisma.$transaction(async (tx) => {
+        const ctx = await loadOfferingsContextFromPrisma(tx, id);
+        const target = ctx.stores.find((s) => s.id === id);
+        if (!target) return null;
+
+        target.productIds = ctx.storeProductOfferings.map((o) => o.productId);
+        target.serviceIds = ctx.storeServiceOfferings.map((o) => o.serviceId);
+
+        const prev = {
+          productCount: target.productIds.length,
+          serviceCount: target.serviceIds.length,
+        };
+
+        const validProductIds = new Set(ctx.products.map((p) => p.id));
+        const validServiceIds = new Set(ctx.services.map((s) => s.id));
+        const nextProductIds = parsedAssign.data.productIds
+          ? Array.from(new Set(parsedAssign.data.productIds.filter((pid) => validProductIds.has(pid))))
+          : undefined;
+        const nextServiceIds = parsedAssign.data.serviceIds
+          ? Array.from(new Set(parsedAssign.data.serviceIds.filter((sid) => validServiceIds.has(sid))))
+          : undefined;
+
+        const existingSpoIds = new Set(ctx.storeProductOfferings.map((o) => o.id));
+        const existingSsoIds = new Set(ctx.storeServiceOfferings.map((o) => o.id));
+
+        syncV1StoreAssignmentsToOfferings(ctx, target, {
+          nextProductIds,
+          nextServiceIds,
+          actorAdminId: auth.admin.id,
+          actorName: auth.admin.name,
+        });
+
+        for (const o of ctx.storeProductOfferings) {
+          if (o.storeId !== id) continue;
+          if (!existingSpoIds.has(o.id)) {
+            await tx.storeProductOffering.create({
+              data: {
+                id: o.id,
+                storeId: o.storeId,
+                productId: o.productId,
+                basePrice: paiseToDecimalString(o.storeSellingPricePaise),
+                isAvailable: o.availabilityStatus === 'AVAILABLE',
+                isActive: true,
+                availabilityStatus: o.availabilityStatus,
+              },
+            });
+          } else {
+            await tx.storeProductOffering.update({
+              where: { id: o.id },
+              data: {
+                isAvailable: o.availabilityStatus === 'AVAILABLE',
+                availabilityStatus: o.availabilityStatus,
+              },
+            });
+          }
+        }
+
+        for (const o of ctx.storeServiceOfferings) {
+          if (o.storeId !== id) continue;
+          if (!existingSsoIds.has(o.id)) {
+            await tx.storeServiceOffering.create({
+              data: {
+                id: o.id,
+                storeId: o.storeId,
+                serviceId: o.serviceId,
+                storePrice: paiseToDecimalString(o.storePricePaise),
+                isAvailable: o.availabilityStatus === 'AVAILABLE',
+                isActive: true,
+                availabilityStatus: o.availabilityStatus,
+              },
+            });
+          } else {
+            await tx.storeServiceOffering.update({
+              where: { id: o.id },
+              data: {
+                isAvailable: o.availabilityStatus === 'AVAILABLE',
+                availabilityStatus: o.availabilityStatus,
+              },
+            });
+          }
+        }
+
+        for (const h of ctx.offeringAuditHistory) {
+          await tx.adminOfferingAuditHistory.create({
+            data: {
+              offeringType: h.offeringType,
+              offeringId: h.offeringId,
+              storeId: h.storeId,
+              storeCode: h.storeCode,
+              itemId: h.itemId,
+              itemName: h.itemName,
+              eventType: h.eventType,
+              previousPrice: h.previousPricePaise !== null ? paiseToDecimalString(h.previousPricePaise) : null,
+              newPrice: h.newPricePaise !== null ? paiseToDecimalString(h.newPricePaise) : null,
+              previousAvailability: h.previousAvailability,
+              newAvailability: h.newAvailability,
+              reason: h.reason,
+              actorAdminId: h.actorAdminId,
+              actorName: h.actorName,
+            },
+          });
+        }
+
+        await recordAuditLog(
+          {
+            actorAdminId: auth.admin.id,
+            actorName: auth.admin.name,
+            actorRole: auth.admin.role,
+            action: 'STORE_ASSIGNMENTS_UPDATED',
+            module: 'Stores',
+            recordId: target.code,
+            previousValue: prev,
+            updatedValue: {
+              productCount: target.productIds.length,
+              serviceCount: target.serviceIds.length,
+            },
+            remarks: 'Synchronized store catalogue assignments and normalized offerings.',
+          },
+          tx
+        );
+
+        return target;
+      });
+
+      if (!updatedStore) {
+        return NextResponse.json({ error: 'Store not found.' }, { status: 404 });
+      }
+      return NextResponse.json({ store: updatedStore });
     } catch (error) {
       const mapped = mapPostgresError(error);
       return NextResponse.json({ error: mapped.error }, { status: mapped.httpStatus });
     }
-
-    await recordAuditLog({
-      actorAdminId: auth.admin.id,
-      actorName: auth.admin.name,
-      actorRole: auth.admin.role,
-      action: 'STORE_ASSIGNMENTS_UPDATED',
-      module: 'Stores',
-      recordId: target.code,
-      previousValue: prev,
-      updatedValue: {
-        productCount: target.productIds.length,
-        serviceCount: target.serviceIds.length,
-      },
-      remarks: 'Synchronized store catalogue assignments and normalized offerings.',
-    });
-
-    return NextResponse.json({ store: target });
   }
 
   // Dedicated QR identifier edit mode
@@ -197,46 +283,61 @@ export async function PATCH(
       );
     }
 
-    const nextQr = parsedQr.data.qrIdentifier;
-    const conflict = findStoreByQrIdentifier(db.stores, nextQr, id);
-    if (conflict) {
-      return NextResponse.json(
-        {
-          error: `QR identifier "${nextQr}" is already assigned to ${conflict.name} (${conflict.code}).`,
-        },
-        { status: 409 }
-      );
-    }
-
-    const prevQr = target.qrIdentifier;
-    target.qrIdentifier = nextQr;
-    target.updatedAt = now;
     try {
-      await persistStore();
+      const nextQr = parsedQr.data.qrIdentifier;
+      const result = await prisma.$transaction(async (tx) => {
+        const target = await tx.store.findUnique({ where: { id } });
+        if (!target) return { status: 404 as const, body: { error: 'Store not found.' } };
+
+        const conflict = await tx.store.findUnique({ where: { qrIdentifier: nextQr } });
+        if (conflict && conflict.id !== id) {
+          return {
+            status: 409 as const,
+            body: {
+              error: `QR identifier "${nextQr}" is already assigned to ${conflict.name} (${conflict.code}).`,
+            },
+          };
+        }
+
+        const prevQr = target.qrIdentifier;
+        const updated = await tx.store.update({
+          where: { id },
+          data: { qrIdentifier: nextQr },
+        });
+        const record = mapPrismaStoreToRecord(updated);
+
+        await recordAuditLog(
+          {
+            actorAdminId: auth.admin.id,
+            actorName: auth.admin.name,
+            actorRole: auth.admin.role,
+            action: 'STORE_QR_UPDATED',
+            module: 'Stores',
+            recordId: record.code,
+            previousValue: { qrIdentifier: prevQr },
+            updatedValue: { qrIdentifier: record.qrIdentifier },
+            remarks: 'Replaced store QR identifier; previous printed QR URL no longer maps to this store.',
+          },
+          tx
+        );
+
+        return {
+          status: 200 as const,
+          body: {
+            store: record,
+            canonicalQrUrl: record.qrIdentifier ? formatStoreQrUrl(record.qrIdentifier) : null,
+          },
+        };
+      });
+
+      return NextResponse.json(result.body, { status: result.status });
     } catch (error) {
       const mapped = mapPostgresError(error);
       return NextResponse.json({ error: mapped.error }, { status: mapped.httpStatus });
     }
-
-    await recordAuditLog({
-      actorAdminId: auth.admin.id,
-      actorName: auth.admin.name,
-      actorRole: auth.admin.role,
-      action: 'STORE_QR_UPDATED',
-      module: 'Stores',
-      recordId: target.code,
-      previousValue: { qrIdentifier: prevQr },
-      updatedValue: { qrIdentifier: target.qrIdentifier },
-      remarks: 'Replaced store QR identifier; previous printed QR URL no longer maps to this store.',
-    });
-
-    return NextResponse.json({
-      store: target,
-      canonicalQrUrl: formatStoreQrUrl(target.qrIdentifier),
-    });
   }
 
-  // Status-only update (supports V1 { isActive } toggle and Stage B { status, statusReason })
+  // Status-only update
   const isStatusOnly =
     (bodyKeys.length === 1 && typeof body.isActive === 'boolean') ||
     ('status' in body &&
@@ -254,23 +355,21 @@ export async function PATCH(
       targetStatus = body.isActive ? 'ACTIVE' : 'INACTIVE';
     }
 
-    const transition = validateStageBStatusTransition(target.status, targetStatus);
-    if (!transition.valid) {
-      return NextResponse.json({ error: transition.error }, { status: 422 });
-    }
+    try {
+      const outcome = await runWithStoreTermsCriticalSection(async (tx) => {
+        const row = await tx.store.findUnique({ where: { id } });
+        if (!row) {
+          return { status: 404 as const, body: { error: 'Store not found.' } };
+        }
+        const lockedTarget = mapPrismaStoreToRecord(row);
+        const transition = validateStageBStatusTransition(lockedTarget.status, targetStatus);
+        if (!transition.valid) {
+          return { status: 422 as const, body: { error: transition.error } };
+        }
 
-    if (targetStatus === 'ACTIVE' && target.status !== 'ACTIVE') {
-      try {
-        const outcome = await runWithStoreTermsCriticalSection(async (lockedDb) => {
-          const lockedTarget = lockedDb.stores.find((s) => s.id === id);
-          if (!lockedTarget) {
-            return { status: 404 as const, body: { error: 'Store not found.' } };
-          }
-          const recheck = validateStageBStatusTransition(lockedTarget.status, targetStatus);
-          if (!recheck.valid) {
-            return { status: 422 as const, body: { error: recheck.error } };
-          }
-          const evalResult = evaluateStoreActivationPrerequisites(lockedDb, lockedTarget, {
+        if (targetStatus === 'ACTIVE' && lockedTarget.status !== 'ACTIVE') {
+          const ctx = await loadStoreActivationContextFromPrisma(tx, lockedTarget.id);
+          const evalResult = evaluateStoreActivationPrerequisites(ctx, lockedTarget, {
             mode: 'OPERATIONAL_REACTIVATE',
           });
           if (!evalResult.readyForActivation) {
@@ -296,83 +395,55 @@ export async function PATCH(
               body: { error: 'An operational reason (at least 3 characters) is required.' },
             };
           }
-          const prev = {
-            status: lockedTarget.status,
-            isActive: lockedTarget.isActive,
-            statusReason: lockedTarget.statusReason,
-          };
-          lockedTarget.status = 'ACTIVE';
-          lockedTarget.isActive = syncStoreIsActive('ACTIVE');
-          lockedTarget.statusReason = reason;
-          lockedTarget.statusUpdatedAt = now;
-          lockedTarget.statusUpdatedBy = auth.admin.id;
-          lockedTarget.updatedAt = now;
+        }
 
-          appendAuditLogEntry({
+        const prev = {
+          status: lockedTarget.status,
+          isActive: lockedTarget.isActive,
+          statusReason: lockedTarget.statusReason,
+        };
+        const reasonStr =
+          typeof body.statusReason === 'string' && body.statusReason.trim()
+            ? body.statusReason.trim().slice(0, 300)
+            : lockedTarget.statusReason;
+
+        const updatedRow = await tx.store.update({
+          where: { id },
+          data: {
+            status: targetStatus,
+            statusReason: reasonStr,
+            statusUpdatedAt: new Date(),
+            statusUpdatedBy: auth.admin.id,
+          },
+        });
+        const updatedRecord = mapPrismaStoreToRecord(updatedRow);
+
+        await recordAuditLog(
+          {
             actorAdminId: auth.admin.id,
             actorName: auth.admin.name,
             actorRole: auth.admin.role,
             action: 'STORE_STATUS_CHANGED',
             module: 'Stores',
-            recordId: lockedTarget.code,
+            recordId: updatedRecord.code,
             previousValue: prev,
             updatedValue: {
-              status: lockedTarget.status,
-              isActive: lockedTarget.isActive,
-              statusReason: lockedTarget.statusReason,
+              status: updatedRecord.status,
+              isActive: updatedRecord.isActive,
+              statusReason: updatedRecord.statusReason,
             },
-            remarks: reason,
-          });
+            remarks: reasonStr ?? null,
+          },
+          tx
+        );
 
-          await persistStore();
-          return { status: 200 as const, body: { store: lockedTarget } };
-        });
-        return NextResponse.json(outcome.body, { status: outcome.status });
-      } catch (error) {
-        const mapped = mapPostgresError(error);
-        return NextResponse.json({ error: mapped.error }, { status: mapped.httpStatus });
-      }
-    }
-
-    const prevState = {
-      status: target.status,
-      isActive: target.isActive,
-      statusReason: target.statusReason,
-    };
-
-    target.status = targetStatus;
-    target.isActive = syncStoreIsActive(targetStatus);
-    target.statusReason =
-      typeof body.statusReason === 'string' && body.statusReason.trim()
-        ? body.statusReason.trim().slice(0, 300)
-        : target.statusReason;
-    target.statusUpdatedAt = now;
-    target.statusUpdatedBy = auth.admin.id;
-    target.updatedAt = now;
-
-    try {
-      await persistStore();
+        return { status: 200 as const, body: { store: updatedRecord } };
+      });
+      return NextResponse.json(outcome.body, { status: outcome.status });
     } catch (error) {
       const mapped = mapPostgresError(error);
       return NextResponse.json({ error: mapped.error }, { status: mapped.httpStatus });
     }
-
-    await recordAuditLog({
-      actorAdminId: auth.admin.id,
-      actorName: auth.admin.name,
-      actorRole: auth.admin.role,
-      action: 'STORE_STATUS_CHANGED',
-      module: 'Stores',
-      recordId: target.code,
-      previousValue: prevState,
-      updatedValue: {
-        status: target.status,
-        isActive: target.isActive,
-        statusReason: target.statusReason,
-      },
-    });
-
-    return NextResponse.json({ store: target });
   }
 
   // Full store edit
@@ -384,124 +455,142 @@ export async function PATCH(
     );
   }
 
-  const normalizedCode = parsed.data.code.toUpperCase();
-  if (db.stores.some((s) => s.id !== id && s.code.toUpperCase() === normalizedCode)) {
-    return NextResponse.json(
-      { error: `Store code "${normalizedCode}" already exists.` },
-      { status: 409 }
-    );
-  }
-
-  const nextQrIdentifier =
-    parsed.data.qrIdentifier !== undefined ? parsed.data.qrIdentifier : target.qrIdentifier;
-  if (nextQrIdentifier) {
-    const qrConflict = findStoreByQrIdentifier(db.stores, nextQrIdentifier, id);
-    if (qrConflict) {
-      return NextResponse.json(
-        {
-          error: `QR identifier "${nextQrIdentifier}" is already assigned to ${qrConflict.name} (${qrConflict.code}).`,
-        },
-        { status: 409 }
-      );
-    }
-  }
-
-  let nextStatus: StoreLifecycleStatus = target.status;
-  if (parsed.data.status !== undefined) {
-    nextStatus = parsed.data.status;
-  } else if (
-    typeof parsed.data.isActive === 'boolean' &&
-    parsed.data.isActive !== target.isActive
-  ) {
-    nextStatus = parsed.data.isActive ? 'ACTIVE' : 'INACTIVE';
-  }
-
-  const transition = validateStageBStatusTransition(target.status, nextStatus);
-  if (!transition.valid) {
-    return NextResponse.json({ error: transition.error }, { status: 422 });
-  }
-
-  if (nextStatus === 'ACTIVE' && target.status !== 'ACTIVE') {
-    return NextResponse.json(
-      {
-        error:
-          'Reactivating an inactive or temporarily disabled store requires /api/v1/admin/stores/[id]/status with a mandatory operational reason and Stage D prerequisite verification.',
-      },
-      { status: 422 }
-    );
-  }
-
-  const prev = {
-    name: target.name,
-    code: target.code,
-    branchIdentifier: target.branchIdentifier,
-    ownerContactName: target.ownerContactName,
-    storeType: target.storeType,
-    status: target.status,
-    isActive: target.isActive,
-    qrIdentifier: target.qrIdentifier,
-  };
-
-  target.name = parsed.data.name;
-  target.code = normalizedCode;
-  target.branchIdentifier = parsed.data.branchIdentifier;
-  target.ownerContactName = parsed.data.ownerContactName;
-  target.phone = parsed.data.phone;
-  target.email = parsed.data.email;
-  target.address = parsed.data.address;
-  target.latitude = parsed.data.latitude;
-  target.longitude = parsed.data.longitude;
-  target.storeType = parsed.data.storeType;
-  target.registrationType =
-    parsed.data.registrationType !== undefined
-      ? parsed.data.registrationType
-      : target.registrationType;
-  target.registrationNumber =
-    parsed.data.registrationNumber !== undefined
-      ? parsed.data.registrationNumber
-      : target.registrationNumber;
-  target.description = parsed.data.description;
-  target.qrIdentifier = nextQrIdentifier;
-  target.status = nextStatus;
-  target.isActive = syncStoreIsActive(nextStatus);
-  if (parsed.data.statusReason !== undefined) {
-    target.statusReason = parsed.data.statusReason;
-  }
-  if (prev.status !== nextStatus) {
-    target.statusUpdatedAt = now;
-    target.statusUpdatedBy = auth.admin.id;
-  }
-  target.updatedAt = now;
-
   try {
-    await persistStore();
+    const result = await prisma.$transaction(async (tx) => {
+      const row = await tx.store.findUnique({ where: { id } });
+      if (!row) return { status: 404 as const, body: { error: 'Store not found.' } };
+      const target = mapPrismaStoreToRecord(row);
+
+      const normalizedCode = parsed.data.code.toUpperCase();
+      const codeConflict = await tx.store.findUnique({ where: { code: normalizedCode } });
+      if (codeConflict && codeConflict.id !== id) {
+        return {
+          status: 409 as const,
+          body: { error: `Store code "${normalizedCode}" already exists.` },
+        };
+      }
+
+      const nextQrIdentifier =
+        parsed.data.qrIdentifier !== undefined ? parsed.data.qrIdentifier : target.qrIdentifier;
+      if (nextQrIdentifier) {
+        const qrConflict = await tx.store.findUnique({
+          where: { qrIdentifier: nextQrIdentifier },
+        });
+        if (qrConflict && qrConflict.id !== id) {
+          return {
+            status: 409 as const,
+            body: {
+              error: `QR identifier "${nextQrIdentifier}" is already assigned to ${qrConflict.name} (${qrConflict.code}).`,
+            },
+          };
+        }
+      }
+
+      let nextStatus: StoreLifecycleStatus = target.status;
+      if (parsed.data.status !== undefined) {
+        nextStatus = parsed.data.status;
+      } else if (
+        typeof parsed.data.isActive === 'boolean' &&
+        parsed.data.isActive !== target.isActive
+      ) {
+        nextStatus = parsed.data.isActive ? 'ACTIVE' : 'INACTIVE';
+      }
+
+      const transition = validateStageBStatusTransition(target.status, nextStatus);
+      if (!transition.valid) {
+        return { status: 422 as const, body: { error: transition.error } };
+      }
+
+      if (nextStatus === 'ACTIVE' && target.status !== 'ACTIVE') {
+        return {
+          status: 422 as const,
+          body: {
+            error:
+              'Reactivating an inactive or temporarily closed store requires /api/v1/admin/stores/[id]/status with a mandatory operational reason and Stage D prerequisite verification.',
+          },
+        };
+      }
+
+      const prev = {
+        name: target.name,
+        code: target.code,
+        branchIdentifier: target.branchIdentifier,
+        ownerContactName: target.ownerContactName,
+        storeType: target.storeType,
+        status: target.status,
+        isActive: target.isActive,
+        qrIdentifier: target.qrIdentifier,
+      };
+
+      const updatedRow = await tx.store.update({
+        where: { id },
+        data: {
+          name: parsed.data.name,
+          code: normalizedCode,
+          branchArea: parsed.data.branchIdentifier,
+          ownerContactName: parsed.data.ownerContactName,
+          phone: parsed.data.phone,
+          email: parsed.data.email,
+          address: parsed.data.address,
+          latitude: parsed.data.latitude,
+          longitude: parsed.data.longitude,
+          storeType: parsed.data.storeType,
+          registrationType:
+            parsed.data.registrationType !== undefined
+              ? parsed.data.registrationType
+              : target.registrationType,
+          registrationNumber:
+            parsed.data.registrationNumber !== undefined
+              ? parsed.data.registrationNumber
+              : target.registrationNumber,
+          description: parsed.data.description,
+          qrIdentifier: nextQrIdentifier,
+          status: nextStatus,
+          ...(parsed.data.statusReason !== undefined
+            ? { statusReason: parsed.data.statusReason }
+            : {}),
+          ...(prev.status !== nextStatus
+            ? { statusUpdatedAt: new Date(), statusUpdatedBy: auth.admin.id }
+            : {}),
+        },
+      });
+      const updated = mapPrismaStoreToRecord(updatedRow);
+
+      await recordAuditLog(
+        {
+          actorAdminId: auth.admin.id,
+          actorName: auth.admin.name,
+          actorRole: auth.admin.role,
+          action: 'STORE_UPDATED',
+          module: 'Stores',
+          recordId: updated.code,
+          previousValue: prev,
+          updatedValue: {
+            name: updated.name,
+            code: updated.code,
+            branchIdentifier: updated.branchIdentifier,
+            ownerContactName: updated.ownerContactName,
+            storeType: updated.storeType,
+            status: updated.status,
+            isActive: updated.isActive,
+            qrIdentifier: updated.qrIdentifier,
+          },
+        },
+        tx
+      );
+
+      return {
+        status: 200 as const,
+        body: {
+          store: updated,
+          canonicalQrUrl: updated.qrIdentifier ? formatStoreQrUrl(updated.qrIdentifier) : null,
+        },
+      };
+    });
+
+    return NextResponse.json(result.body, { status: result.status });
   } catch (error) {
     const mapped = mapPostgresError(error);
     return NextResponse.json({ error: mapped.error }, { status: mapped.httpStatus });
   }
-
-  await recordAuditLog({
-    actorAdminId: auth.admin.id,
-    actorName: auth.admin.name,
-    actorRole: auth.admin.role,
-    action: 'STORE_UPDATED',
-    module: 'Stores',
-    recordId: target.code,
-    previousValue: prev,
-    updatedValue: {
-      name: target.name,
-      code: target.code,
-      branchIdentifier: target.branchIdentifier,
-      ownerContactName: target.ownerContactName,
-      storeType: target.storeType,
-      status: target.status,
-      isActive: target.isActive,
-      qrIdentifier: target.qrIdentifier,
-    },
-  });
-
-  return NextResponse.json({
-    store: target,
-    canonicalQrUrl: target.qrIdentifier ? formatStoreQrUrl(target.qrIdentifier) : null,
-  });
 }

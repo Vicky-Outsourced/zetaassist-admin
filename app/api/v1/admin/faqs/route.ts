@@ -1,20 +1,46 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { requireAdmin } from '@/lib/auth/session';
-import { generateId, getStore, paginateList, persistStore } from '@/lib/db/store';
+import { prisma } from '@/lib/db/prisma';
+import { paginateList } from '@/lib/db/store';
 import { recordAuditLog } from '@/lib/services/audit';
 import { contactInfoSchema, faqSchema } from '@/lib/validations/schemas';
+import type { ContactInfoRecord, FaqEntryRecord } from '@/types';
+
+function mapFaq(f: {
+  id: string;
+  question: string;
+  answer: string;
+  displayOrder: number;
+  isActive: boolean;
+  createdAt: Date;
+  updatedAt: Date;
+}): FaqEntryRecord {
+  return {
+    id: f.id,
+    question: f.question,
+    answer: f.answer,
+    displayOrder: f.displayOrder,
+    status: f.isActive ? 'PUBLISHED' : 'DRAFT',
+    createdAt: f.createdAt.toISOString(),
+    updatedAt: f.updatedAt.toISOString(),
+  };
+}
 
 export async function GET(req: NextRequest) {
   const auth = await requireAdmin(req);
   if (!auth.ok) return auth.response;
 
-  const db = getStore();
   const { searchParams } = new URL(req.url);
   const search = (searchParams.get('search') || '').trim().toLowerCase();
   const status = searchParams.get('status') || '';
 
-  const sorted = [...db.faqs]
-    .sort((a, b) => a.displayOrder - b.displayOrder)
+  const [rows, support] = await Promise.all([
+    prisma.fAQ.findMany({ orderBy: { displayOrder: 'asc' } }),
+    prisma.supportConfiguration.findUnique({ where: { singletonKey: 'GLOBAL' } }),
+  ]);
+
+  const filtered = rows
+    .map(mapFaq)
     .filter((f) => {
       if (status && status !== 'ALL' && f.status !== status) return false;
       if (!search) return true;
@@ -24,9 +50,18 @@ export async function GET(req: NextRequest) {
       );
     });
 
+  const contactInfo: ContactInfoRecord = {
+    phone: support?.phoneNumber ?? '',
+    email: '',
+    supportHours: support?.supportHours ?? '',
+    supportNote: '',
+    status: 'PUBLISHED',
+    updatedAt: support?.updatedAt.toISOString() ?? new Date(0).toISOString(),
+  };
+
   return NextResponse.json({
-    ...paginateList(sorted, searchParams.get('page'), searchParams.get('pageSize')),
-    contactInfo: db.contactInfo,
+    ...paginateList(filtered, searchParams.get('page'), searchParams.get('pageSize')),
+    contactInfo,
   });
 }
 
@@ -49,17 +84,16 @@ export async function POST(req: NextRequest) {
     );
   }
 
-  const db = getStore();
-  const now = new Date().toISOString();
-  const created = {
-    id: generateId('faq'),
-    ...parsed.data,
-    createdAt: now,
-    updatedAt: now,
-  };
-
-  db.faqs.push(created);
-  await persistStore();
+  const row = await prisma.fAQ.create({
+    data: {
+      category: 'GENERAL_QUESTIONS',
+      question: parsed.data.question,
+      answer: parsed.data.answer,
+      displayOrder: parsed.data.displayOrder,
+      isActive: parsed.data.status === 'PUBLISHED',
+    },
+  });
+  const created = mapFaq(row);
 
   await recordAuditLog({
     actorAdminId: auth.admin.id,
@@ -93,13 +127,29 @@ export async function PUT(req: NextRequest) {
     );
   }
 
-  const db = getStore();
-  const prev = { ...db.contactInfo };
-  db.contactInfo = {
-    ...parsed.data,
-    updatedAt: new Date().toISOString(),
+  const prev = await prisma.supportConfiguration.findUnique({ where: { singletonKey: 'GLOBAL' } });
+  const updated = await prisma.supportConfiguration.upsert({
+    where: { singletonKey: 'GLOBAL' },
+    create: {
+      singletonKey: 'GLOBAL',
+      phoneNumber: parsed.data.phone,
+      whatsappNumber: '',
+      supportHours: parsed.data.supportHours,
+    },
+    update: {
+      phoneNumber: parsed.data.phone,
+      supportHours: parsed.data.supportHours,
+    },
+  });
+
+  const contactInfo: ContactInfoRecord = {
+    phone: updated.phoneNumber,
+    email: parsed.data.email,
+    supportHours: updated.supportHours,
+    supportNote: parsed.data.supportNote,
+    status: parsed.data.status,
+    updatedAt: updated.updatedAt.toISOString(),
   };
-  await persistStore();
 
   await recordAuditLog({
     actorAdminId: auth.admin.id,
@@ -107,10 +157,16 @@ export async function PUT(req: NextRequest) {
     actorRole: auth.admin.role,
     action: 'CONTACT_INFO_UPDATED',
     module: 'FAQs & Contact',
-    recordId: 'contact_info',
-    previousValue: prev,
-    updatedValue: { ...db.contactInfo },
+    recordId: 'support_contact',
+    previousValue: prev
+      ? {
+          supportPhone: prev.phoneNumber,
+          whatsappNumber: prev.whatsappNumber,
+          supportHours: prev.supportHours,
+        }
+      : null,
+    updatedValue: { ...contactInfo },
   });
 
-  return NextResponse.json({ contactInfo: db.contactInfo });
+  return NextResponse.json({ contactInfo });
 }

@@ -20,8 +20,8 @@ export type StatusTransitionResult =
 
 /**
  * Enforces Stage B Store lifecycle rules:
- * - DRAFT stores cannot become ACTIVE or TEMPORARILY_DISABLED during Stage B.
- * - Operational stores (ACTIVE / TEMPORARILY_DISABLED / INACTIVE) cannot revert to DRAFT.
+ * - DRAFT stores cannot become ACTIVE or TEMPORARILY_CLOSED during Stage B.
+ * - Operational stores (ACTIVE / TEMPORARILY_CLOSED / INACTIVE) cannot revert to DRAFT.
  */
 export function validateStageBStatusTransition(
   currentStatus: StoreLifecycleStatus,
@@ -54,8 +54,8 @@ export function validateStageBStatusTransition(
 
 /**
  * Enforces Stage D operational status transitions on `/api/v1/admin/stores/[id]/status`:
- * - DRAFT stores cannot bypass `/api/v1/admin/stores/onboarding/activate` to become ACTIVE or TEMPORARILY_DISABLED.
- * - Operational stores (ACTIVE / TEMPORARILY_DISABLED / INACTIVE) cannot revert to DRAFT.
+ * - DRAFT stores cannot bypass `/api/v1/admin/stores/onboarding/activate` to become ACTIVE or TEMPORARILY_CLOSED.
+ * - Operational stores (ACTIVE / TEMPORARILY_CLOSED / INACTIVE) cannot revert to DRAFT.
  */
 export function validateOperationalStatusTransition(
   currentStatus: StoreLifecycleStatus,

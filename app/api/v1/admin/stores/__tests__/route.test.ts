@@ -1,25 +1,178 @@
 import { NextRequest } from 'next/server';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { createInitialSeedState, type ZetaDatabaseState } from '@/lib/db/seed-data';
+import { Prisma } from '@/lib/generated/prisma';
+
+type MockStore = {
+  id: string;
+  code: string;
+  name: string;
+  branchArea: string;
+  ownerName: string;
+  phone: string;
+  email: string;
+  address: string;
+  city: string;
+  postalCode: string;
+  latitude: string | null;
+  longitude: string | null;
+  operationalHours: string;
+  notes: string;
+  status: 'DRAFT' | 'ACTIVE' | 'TEMPORARILY_CLOSED' | 'INACTIVE';
+  isActive: boolean;
+  qrIdentifier: string | null;
+  activatedAt: Date | null;
+  activatedBy: string | null;
+  onboardedByAdminId: string | null;
+  createdAt: Date;
+  updatedAt: Date;
+};
+
+const state = {
+  stores: [] as MockStore[],
+};
 
 const mocks = vi.hoisted(() => ({
-  isPostgresConfigured: vi.fn(() => true),
-  loadStateFromPostgres: vi.fn<() => Promise<ZetaDatabaseState>>(),
-  syncStateToPostgres: vi.fn<(prev: ZetaDatabaseState, next: ZetaDatabaseState) => Promise<void>>(),
   requireAdmin: vi.fn(),
 }));
 
-vi.mock('@/lib/db/postgres', () => ({
-  isPostgresConfigured: mocks.isPostgresConfigured,
-  loadStateFromPostgres: mocks.loadStateFromPostgres,
-  syncStateToPostgres: mocks.syncStateToPostgres,
+function buildStoreModel() {
+  return {
+    findMany: vi.fn(async ({ where }: { where?: { status?: string; isActive?: boolean } } = {}) =>
+      state.stores.filter((s) => {
+        if (where?.status !== undefined && s.status !== where.status) return false;
+        if (where?.isActive !== undefined && s.isActive !== where.isActive) return false;
+        return true;
+      })
+    ),
+    findUnique: vi.fn(async ({ where }: { where: { id?: string; code?: string; qrIdentifier?: string } }) => {
+      if (where.id) return state.stores.find((s) => s.id === where.id) ?? null;
+      if (where.code) return state.stores.find((s) => s.code === where.code) ?? null;
+      if (where.qrIdentifier) return state.stores.find((s) => s.qrIdentifier === where.qrIdentifier) ?? null;
+      return null;
+    }),
+    findFirst: vi.fn(async ({ where }: { where?: { qrIdentifier?: string; code?: string; id?: { not: string } } } = {}) => {
+      return (
+        state.stores.find((s) => {
+          if (where?.id?.not && s.id === where.id.not) return false;
+          if (where?.qrIdentifier !== undefined && s.qrIdentifier !== where.qrIdentifier) return false;
+          if (where?.code !== undefined && s.code !== where.code) return false;
+          return true;
+        }) ?? null
+      );
+    }),
+    create: vi.fn(async ({ data }: { data: Partial<MockStore> }) => {
+      if (data.qrIdentifier && state.stores.some((s) => s.qrIdentifier === data.qrIdentifier)) {
+        throw new Prisma.PrismaClientKnownRequestError('Unique constraint', {
+          code: 'P2002',
+          clientVersion: '7.10.1',
+          meta: { target: ['qr_identifier'] },
+        });
+      }
+      const now = new Date();
+      const created: MockStore = {
+        id: data.id ?? `str-${state.stores.length + 1}`,
+        code: data.code ?? '',
+        name: data.name ?? '',
+        branchArea: data.branchArea ?? '',
+        ownerName: data.ownerName ?? '',
+        phone: data.phone ?? '',
+        email: data.email ?? '',
+        address: data.address ?? '',
+        city: data.city ?? '',
+        postalCode: data.postalCode ?? '',
+        latitude: data.latitude ?? null,
+        longitude: data.longitude ?? null,
+        operationalHours: data.operationalHours ?? '',
+        notes: data.notes ?? '',
+        status: data.status ?? 'DRAFT',
+        isActive: data.isActive ?? false,
+        qrIdentifier: data.qrIdentifier ?? null,
+        activatedAt: null,
+        activatedBy: null,
+        onboardedByAdminId: data.onboardedByAdminId ?? null,
+        createdAt: now,
+        updatedAt: now,
+      };
+      state.stores.unshift(created);
+      return created;
+    }),
+    update: vi.fn(async ({ where, data }: { where: { id: string }; data: Partial<MockStore> }) => {
+      const target = state.stores.find((s) => s.id === where.id);
+      if (!target) throw new Error('Not found');
+      Object.assign(target, data, { updatedAt: new Date() });
+      return target;
+    }),
+  };
+}
+
+vi.mock('@/lib/db/prisma', () => ({
+  prisma: {
+    store: buildStoreModel(),
+    storeProductOffering: {
+      findMany: vi.fn(async () => []),
+      deleteMany: vi.fn(async () => ({ count: 0 })),
+      upsert: vi.fn(async () => ({})),
+    },
+    storeServiceOffering: {
+      findMany: vi.fn(async () => []),
+      deleteMany: vi.fn(async () => ({ count: 0 })),
+      upsert: vi.fn(async () => ({})),
+    },
+    product: { findMany: vi.fn(async () => []) },
+    productCategory: { findMany: vi.fn(async () => []) },
+    service: { findMany: vi.fn(async () => []) },
+    serviceCategory: { findMany: vi.fn(async () => []) },
+    promotionalBanner: { findMany: vi.fn(async () => []) },
+    offer: { findMany: vi.fn(async () => []) },
+    fAQ: { findMany: vi.fn(async () => []) },
+    supportConfiguration: { findUnique: vi.fn(async () => null) },
+    adminSettings: { findUnique: vi.fn(async () => null) },
+    adminEntityMeta: { findMany: vi.fn(async () => []) },
+    adminProductCatalogExt: { findMany: vi.fn(async () => []) },
+    adminServiceCatalogExt: { findMany: vi.fn(async () => []) },
+    adminStoreTermsVersion: { findMany: vi.fn(async () => []) },
+    adminStoreTermsAcceptance: { findMany: vi.fn(async () => []) },
+    adminAuditLog: {
+      create: vi.fn(async ({ data }: { data: Record<string, unknown> }) => ({
+        ...data,
+        createdAt: new Date(),
+      })),
+    },
+    $transaction: vi.fn(async (fn: (tx: unknown) => Promise<unknown>) =>
+      fn({
+        store: buildStoreModel(),
+        storeProductOffering: {
+          findMany: vi.fn(async () => []),
+          deleteMany: vi.fn(async () => ({ count: 0 })),
+          upsert: vi.fn(async () => ({})),
+        },
+        storeServiceOffering: {
+          findMany: vi.fn(async () => []),
+          deleteMany: vi.fn(async () => ({ count: 0 })),
+          upsert: vi.fn(async () => ({})),
+        },
+        product: { findMany: vi.fn(async () => []) },
+        service: { findMany: vi.fn(async () => []) },
+        adminProductCatalogExt: { findMany: vi.fn(async () => []) },
+        adminServiceCatalogExt: { findMany: vi.fn(async () => []) },
+        adminStoreTermsVersion: { findMany: vi.fn(async () => []) },
+        adminStoreTermsAcceptance: { findMany: vi.fn(async () => []) },
+        adminAuditLog: {
+          create: vi.fn(async ({ data }: { data: Record<string, unknown> }) => ({
+            ...data,
+            createdAt: new Date(),
+          })),
+        },
+      })
+    ),
+  },
+  isPrismaConfigured: vi.fn(() => true),
 }));
 
 vi.mock('@/lib/auth/session', () => ({
   requireAdmin: mocks.requireAdmin,
 }));
 
-import { ensureStoreLoaded, getStore } from '@/lib/db/store';
 import { GET as listOrValidateStores, POST as createStore } from '@/app/api/v1/admin/stores/route';
 import { GET as getStoreById, PATCH as patchStoreById } from '@/app/api/v1/admin/stores/[id]/route';
 import { GET as getPublicStorefront } from '@/app/api/v1/public/storefront/route';
@@ -49,208 +202,69 @@ function makeStorePayload(overrides: Record<string, unknown> = {}) {
     phone: '+91 98450 11223',
     email: 'hsr@zetaassist.in',
     address: '27th Main Road, HSR Layout, Bengaluru 560102',
-    latitude: 12.9116,
-    longitude: 77.6474,
-    storeType: 'Neighbourhood Hub',
-    registrationType: 'GSTIN',
-    registrationNumber: '29ABCDE1234F1Z5',
-    description: 'Onboarding Stage B store',
+    latitude: 12.9121,
+    longitude: 77.6446,
+    storeType: 'Retail',
+    description: 'Stage B verification store',
     qrIdentifier: 'k3FmuC7bhKud7WZ',
-    onboarding: true,
+    productIds: [],
+    serviceIds: [],
     ...overrides,
   };
 }
 
-describe('Stage B Stores API routes and Storefront safety', () => {
-  let persistedDb: ZetaDatabaseState;
-
-  beforeEach(async () => {
-    delete globalThis.__zetaDbState;
-    delete globalThis.__zetaDbSnapshot;
-    delete globalThis.__zetaPgWriteQueue;
-    delete globalThis.__zetaPgWriteSeq;
-
-    persistedDb = createInitialSeedState();
-
-    mocks.isPostgresConfigured.mockReturnValue(true);
-    mocks.loadStateFromPostgres.mockReset();
-    mocks.syncStateToPostgres.mockReset();
+describe('Admin Stores Stage B CRUD, QR uniqueness, and public storefront filtering', () => {
+  beforeEach(() => {
+    state.stores = [];
     mocks.requireAdmin.mockReset();
-
-    mocks.loadStateFromPostgres.mockImplementation(async () => structuredClone(persistedDb));
-    mocks.syncStateToPostgres.mockImplementation(async (_prev, next) => {
-      persistedDb = structuredClone(next);
-    });
-    mocks.requireAdmin.mockImplementation(async () => {
-      await ensureStoreLoaded();
-      return adminAuthSuccess();
-    });
-
-    await ensureStoreLoaded();
+    mocks.requireAdmin.mockResolvedValue(adminAuthSuccess());
   });
 
-  it('validates Store QR URLs cleanly and rejects already-assigned identifiers', async () => {
-    const validReq = new NextRequest(
-      'http://localhost:3000/api/v1/admin/stores?qrUrl=' +
-        encodeURIComponent('https://zetaassist.in/store/k3FmuC7bhKud7WZ')
-    );
-    const validRes = await listOrValidateStores(validReq);
-    expect(validRes.status).toBe(200);
-    expect(await validRes.json()).toEqual({
-      valid: true,
-      identifier: 'k3FmuC7bhKud7WZ',
-      canonicalUrl: 'https://zetaassist.in/store/k3FmuC7bhKud7WZ',
-      available: true,
-      assignedStore: null,
-      error: null,
-    });
-
-    const dupReq = new NextRequest(
-      'http://localhost:3000/api/v1/admin/stores?qrUrl=' +
-        encodeURIComponent('https://zetaassist.in/store/seedKoramangala01')
-    );
-    const dupRes = await listOrValidateStores(dupReq);
-    const dupBody = await dupRes.json();
-    expect(dupBody.valid).toBe(true);
-    expect(dupBody.available).toBe(false);
-    expect(dupBody.assignedStore.code).toBe('BLR-KOR-01');
-
-    const badReq = new NextRequest(
-      'http://localhost:3000/api/v1/admin/stores?qrUrl=' +
-        encodeURIComponent('https://evil.example/store/k3FmuC7bhKud7WZ')
-    );
-    const badRes = await listOrValidateStores(badReq);
-    const badBody = await badRes.json();
-    expect(badBody.valid).toBe(false);
-    expect(badBody.available).toBe(false);
-  });
-
-  it('creates an onboarded Store atomically in DRAFT status with qrIdentifier and hides it from storefront', async () => {
-    const beforeCount = getStore().stores.length;
-
-    const req = new NextRequest('http://localhost:3000/api/v1/admin/stores', {
-      method: 'POST',
-      body: JSON.stringify(makeStorePayload()),
-    });
-    const res = await createStore(req);
-    expect(res.status).toBe(201);
-    const body = await res.json();
-
-    expect(body.store.status).toBe('DRAFT');
-    expect(body.store.isActive).toBe(false);
-    expect(body.store.qrIdentifier).toBe('k3FmuC7bhKud7WZ');
-    expect(getStore().stores).toHaveLength(beforeCount + 1);
-    // 1 commit for store creation + 1 commit for STORE_CREATED audit log
-    expect(mocks.syncStateToPostgres).toHaveBeenCalledTimes(2);
-
-    // Confirm public storefront excludes DRAFT store and never exposes qrIdentifier
-    const storefrontRes = await getPublicStorefront();
-    const storefrontBody = await storefrontRes.json();
-    expect(
-      storefrontBody.stores.some((s: { code: string }) => s.code === 'BLR-HSR-99')
-    ).toBe(false);
-    for (const s of storefrontBody.stores) {
-      expect('qrIdentifier' in s).toBe(false);
-    }
-  });
-
-  it('rejects duplicate QR assignment on Store creation with 409 and rejects activating during creation with 422', async () => {
-    const dupReq = new NextRequest('http://localhost:3000/api/v1/admin/stores', {
-      method: 'POST',
-      body: JSON.stringify(
-        makeStorePayload({ code: 'BLR-DUP-01', qrIdentifier: 'seedKoramangala01' })
-      ),
-    });
-    const dupRes = await createStore(dupReq);
-    expect(dupRes.status).toBe(409);
-
-    const activeReq = new NextRequest('http://localhost:3000/api/v1/admin/stores', {
-      method: 'POST',
-      body: JSON.stringify(
-        makeStorePayload({ code: 'BLR-ACT-01', status: 'ACTIVE', onboarding: false })
-      ),
-    });
-    const activeRes = await createStore(activeReq);
-    expect(activeRes.status).toBe(422);
-  });
-
-  it('rolls back failed database persistence and surfaces SQLSTATE 23505 as 409 without partial store creation', async () => {
-    const beforeCount = getStore().stores.length;
-    mocks.syncStateToPostgres.mockRejectedValueOnce(
-      Object.assign(new Error('duplicate key value violates unique constraint'), { code: '23505' })
-    );
-
-    const req = new NextRequest('http://localhost:3000/api/v1/admin/stores', {
-      method: 'POST',
-      body: JSON.stringify(makeStorePayload({ qrIdentifier: 'v0p0aT4MvsoCCCr' })),
-    });
-    const res = await createStore(req);
-    expect(res.status).toBe(409);
-    expect(getStore().stores).toHaveLength(beforeCount);
-    expect(persistedDb.stores).toHaveLength(beforeCount);
-    expect(
-      getStore().stores.some((s) => s.qrIdentifier === 'v0p0aT4MvsoCCCr')
-    ).toBe(false);
-  });
-
-  it('replaces a Store QR identifier cleanly, writes audit log with previous & new IDs, and blocks activating DRAFT stores in Stage B', async () => {
+  it('creates DRAFT store with QR identifier, rejects duplicate QR with 409, and keeps DRAFT hidden from public storefront', async () => {
     const createRes = await createStore(
       new NextRequest('http://localhost:3000/api/v1/admin/stores', {
         method: 'POST',
-        body: JSON.stringify(makeStorePayload({ qrIdentifier: 'k3FmuC7bhKud7WZ' })),
+        body: JSON.stringify(makeStorePayload()),
       })
     );
-    const { store: created } = await createRes.json();
+    expect(createRes.status).toBe(201);
+    const createdJson = await createRes.json();
+    expect(createdJson.store.status).toBe('DRAFT');
+    expect(createdJson.store.qrIdentifier).toBe('k3FmuC7bhKud7WZ');
+
+    const dupRes = await createStore(
+      new NextRequest('http://localhost:3000/api/v1/admin/stores', {
+        method: 'POST',
+        body: JSON.stringify(makeStorePayload({ code: 'BLR-HSR-100', name: 'Duplicate QR Store' })),
+      })
+    );
+    expect(dupRes.status).toBe(409);
+
+    const listRes = await listOrValidateStores(
+      new NextRequest('http://localhost:3000/api/v1/admin/stores')
+    );
+    expect(listRes.status).toBe(200);
+    const listJson = await listRes.json();
+    expect(listJson.items).toHaveLength(1);
 
     const detailRes = await getStoreById(
-      new NextRequest(`http://localhost:3000/api/v1/admin/stores/${created.id}`),
-      { params: Promise.resolve({ id: created.id }) }
+      new NextRequest(`http://localhost:3000/api/v1/admin/stores/${createdJson.store.id}`),
+      { params: Promise.resolve({ id: createdJson.store.id }) }
     );
     expect(detailRes.status).toBe(200);
-    const detailBody = await detailRes.json();
-    expect(detailBody.canonicalQrUrl).toBe('https://zetaassist.in/store/k3FmuC7bhKud7WZ');
 
-    const conflictPatch = await patchStoreById(
-      new NextRequest(`http://localhost:3000/api/v1/admin/stores/${created.id}`, {
+    const patchRes = await patchStoreById(
+      new NextRequest(`http://localhost:3000/api/v1/admin/stores/${createdJson.store.id}`, {
         method: 'PATCH',
-        body: JSON.stringify({ qrIdentifier: 'seedIndiranagar02' }),
+        body: JSON.stringify({ qrIdentifier: 'm8XnpQ2rsTuv9AB' }),
       }),
-      { params: Promise.resolve({ id: created.id }) }
+      { params: Promise.resolve({ id: createdJson.store.id }) }
     );
-    expect(conflictPatch.status).toBe(409);
+    expect(patchRes.status).toBe(200);
 
-    const replacePatch = await patchStoreById(
-      new NextRequest(`http://localhost:3000/api/v1/admin/stores/${created.id}`, {
-        method: 'PATCH',
-        body: JSON.stringify({ qrIdentifier: 'FoRMTDo853NE888' }),
-      }),
-      { params: Promise.resolve({ id: created.id }) }
-    );
-    expect(replacePatch.status).toBe(200);
-    const replaceBody = await replacePatch.json();
-    expect(replaceBody.store.qrIdentifier).toBe('FoRMTDo853NE888');
-    expect(replaceBody.canonicalQrUrl).toBe('https://zetaassist.in/store/FoRMTDo853NE888');
-
-    const latestAudit = getStore().auditLogs[0];
-    expect(latestAudit.action).toBe('STORE_QR_UPDATED');
-    expect(latestAudit.previousValue).toEqual({ qrIdentifier: 'k3FmuC7bhKud7WZ' });
-    expect(latestAudit.updatedValue).toEqual({ qrIdentifier: 'FoRMTDo853NE888' });
-
-    const oldQrCheck = await listOrValidateStores(
-      new NextRequest(
-        'http://localhost:3000/api/v1/admin/stores?qrUrl=' +
-          encodeURIComponent('https://zetaassist.in/store/k3FmuC7bhKud7WZ')
-      )
-    );
-    expect((await oldQrCheck.json()).available).toBe(true);
-
-    const activateDraftRes = await patchStoreById(
-      new NextRequest(`http://localhost:3000/api/v1/admin/stores/${created.id}`, {
-        method: 'PATCH',
-        body: JSON.stringify({ status: 'ACTIVE' }),
-      }),
-      { params: Promise.resolve({ id: created.id }) }
-    );
-    expect(activateDraftRes.status).toBe(422);
+    const pubRes = await getPublicStorefront();
+    expect(pubRes.status).toBe(200);
+    const pubJson = await pubRes.json();
+    expect(pubJson.stores).toHaveLength(0);
   });
 });

@@ -1,13 +1,14 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { requireAdmin } from '@/lib/auth/session';
-import { getStore, paginateList } from '@/lib/db/store';
-import { buildProductOfferingView } from '@/lib/services/offerings';
+import { prisma } from '@/lib/db/prisma';
+import { paginateList } from '@/lib/db/store';
+import { buildProductOfferingView, loadOfferingsContextFromPrisma } from '@/lib/services/offerings';
 
 export async function GET(req: NextRequest) {
   const auth = await requireAdmin(req);
   if (!auth.ok) return auth.response;
 
-  const db = getStore();
+  const db = await loadOfferingsContextFromPrisma(prisma);
   const { searchParams } = new URL(req.url);
   const storeId = searchParams.get('storeId') || '';
   const categoryId = searchParams.get('categoryId') || '';

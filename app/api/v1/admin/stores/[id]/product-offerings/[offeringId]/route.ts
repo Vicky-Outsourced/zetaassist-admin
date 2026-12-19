@@ -1,10 +1,12 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { requireAdmin } from '@/lib/auth/session';
-import { getStore, mapPostgresError, persistStore } from '@/lib/db/store';
+import { prisma } from '@/lib/db/prisma';
+import { mapPostgresError } from '@/lib/db/store';
 import { recordAuditLog } from '@/lib/services/audit';
 import {
   OfferingDomainError,
-  updateStoreProductOffering,
+  loadOfferingsContextFromPrisma,
+  updateStoreProductOfferingInPrisma,
 } from '@/lib/services/offerings';
 import { PricingValidationError, paiseToRupeesNumber } from '@/lib/services/pricing';
 import { storeProductOfferingUpdateSchema } from '@/lib/validations/schemas';
@@ -17,12 +19,6 @@ export async function PATCH(
   if (!auth.ok) return auth.response;
 
   const { id, offeringId } = await context.params;
-  const db = getStore();
-  const store = db.stores.find((s) => s.id === id);
-  if (!store) {
-    return NextResponse.json({ error: 'Store not found.' }, { status: 404 });
-  }
-
   let body: unknown;
   try {
     body = await req.json();
@@ -38,18 +34,50 @@ export async function PATCH(
     );
   }
 
-  let result;
   try {
-    result = updateStoreProductOffering(db, {
-      store,
-      offeringId,
-      storeSellingPrice: parsed.data.storeSellingPrice,
-      availabilityStatus: parsed.data.availabilityStatus,
-      storeAttributes: parsed.data.storeAttributes,
-      reason: parsed.data.reason ?? null,
-      actorAdminId: auth.admin.id,
-      actorName: auth.admin.name,
+    const result = await prisma.$transaction(async (tx) => {
+      const ctx = await loadOfferingsContextFromPrisma(tx, id);
+      const store = ctx.stores.find((s) => s.id === id);
+      if (!store) throw new OfferingDomainError('Store not found.', 404);
+
+      const updated = await updateStoreProductOfferingInPrisma(tx, {
+        store,
+        offeringId,
+        storeSellingPrice: parsed.data.storeSellingPrice,
+        availabilityStatus: parsed.data.availabilityStatus,
+        storeAttributes: parsed.data.storeAttributes,
+        reason: parsed.data.reason ?? null,
+        actorAdminId: auth.admin.id,
+        actorName: auth.admin.name,
+      });
+
+      await recordAuditLog(
+        {
+          actorAdminId: auth.admin.id,
+          actorName: auth.admin.name,
+          actorRole: auth.admin.role,
+          action: 'STORE_PRODUCT_OFFERING_UPDATED',
+          module: 'StoreOfferings',
+          recordId: updated.offering.id,
+          previousValue: {
+            storeSellingPrice: paiseToRupeesNumber(updated.previous.storeSellingPricePaise),
+            availabilityStatus: updated.previous.availabilityStatus,
+          },
+          updatedValue: {
+            storeId: store.id,
+            storeCode: store.code,
+            productId: updated.offering.productId,
+            productName: updated.view.productName,
+            storeSellingPrice: paiseToRupeesNumber(updated.offering.storeSellingPricePaise),
+            availabilityStatus: updated.offering.availabilityStatus,
+          },
+        },
+        tx
+      );
+      return updated;
     });
+
+    return NextResponse.json({ offering: result.view });
   } catch (error) {
     if (error instanceof OfferingDomainError) {
       return NextResponse.json({ error: error.message }, { status: error.httpStatus });
@@ -57,36 +85,7 @@ export async function PATCH(
     if (error instanceof PricingValidationError) {
       return NextResponse.json({ error: error.message }, { status: 400 });
     }
-    throw error;
-  }
-
-  try {
-    await persistStore();
-  } catch (error) {
     const mapped = mapPostgresError(error);
     return NextResponse.json({ error: mapped.error }, { status: mapped.httpStatus });
   }
-
-  await recordAuditLog({
-    actorAdminId: auth.admin.id,
-    actorName: auth.admin.name,
-    actorRole: auth.admin.role,
-    action: 'STORE_PRODUCT_OFFERING_UPDATED',
-    module: 'StoreOfferings',
-    recordId: result.offering.id,
-    previousValue: {
-      storeSellingPrice: paiseToRupeesNumber(result.previous.storeSellingPricePaise),
-      availabilityStatus: result.previous.availabilityStatus,
-    },
-    updatedValue: {
-      storeId: store.id,
-      storeCode: store.code,
-      productId: result.offering.productId,
-      productName: result.view.productName,
-      storeSellingPrice: paiseToRupeesNumber(result.offering.storeSellingPricePaise),
-      availabilityStatus: result.offering.availabilityStatus,
-    },
-  });
-
-  return NextResponse.json({ offering: result.view });
 }

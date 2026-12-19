@@ -1,27 +1,19 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { requireAdmin } from '@/lib/auth/session';
-import {
-  generateId,
-  getStore,
-  mapPostgresError,
-  paginateList,
-  persistStore,
-} from '@/lib/db/store';
+import { mapPrismaStoreToRecord } from '@/lib/db/mappers';
+import { prisma } from '@/lib/db/prisma';
+import { mapPostgresError, paginateList } from '@/lib/db/store';
 import { recordAuditLog } from '@/lib/services/audit';
-import { syncStoreIsActive } from '@/lib/services/store-lifecycle';
 import {
   extractQrIdentifierFromInput,
-  findStoreByQrIdentifier,
   parseStoreQrUrl,
 } from '@/lib/services/store-qr';
 import { storeSchema } from '@/lib/validations/schemas';
-import type { StoreRecord } from '@/types';
 
 export async function GET(req: NextRequest) {
   const auth = await requireAdmin(req);
   if (!auth.ok) return auth.response;
 
-  const store = getStore();
   const { searchParams } = new URL(req.url);
 
   const qrUrlParam = searchParams.get('qrUrl');
@@ -44,8 +36,11 @@ export async function GET(req: NextRequest) {
       });
     }
 
-    const conflict = findStoreByQrIdentifier(store.stores, parsed.identifier, excludeStoreId);
-    if (conflict) {
+    const conflict = await prisma.store.findUnique({
+      where: { qrIdentifier: parsed.identifier },
+      select: { id: true, name: true, code: true },
+    });
+    if (conflict && conflict.id !== excludeStoreId) {
       return NextResponse.json({
         valid: true,
         identifier: parsed.identifier,
@@ -73,10 +68,35 @@ export async function GET(req: NextRequest) {
   const search = (searchParams.get('search') || '').trim().toLowerCase();
   const status = searchParams.get('status') || '';
 
-  const filtered = store.stores.filter((s) => {
+  const [stores, spo, sso, products, services] = await Promise.all([
+    prisma.store.findMany({ orderBy: { createdAt: 'desc' } }),
+    prisma.storeProductOffering.findMany({ select: { storeId: true, productId: true } }),
+    prisma.storeServiceOffering.findMany({ select: { storeId: true, serviceId: true } }),
+    prisma.product.findMany({ select: { id: true, name: true, isActive: true } }),
+    prisma.service.findMany({ select: { id: true, name: true, isActive: true } }),
+  ]);
+
+  const prodMap = new Map<string, string[]>();
+  for (const row of spo) {
+    const arr = prodMap.get(row.storeId) ?? [];
+    arr.push(row.productId);
+    prodMap.set(row.storeId, arr);
+  }
+  const srvMap = new Map<string, string[]>();
+  for (const row of sso) {
+    const arr = srvMap.get(row.storeId) ?? [];
+    arr.push(row.serviceId);
+    srvMap.set(row.storeId, arr);
+  }
+
+  const mappedStores = stores.map((s) =>
+    mapPrismaStoreToRecord(s, prodMap.get(s.id) ?? [], srvMap.get(s.id) ?? [])
+  );
+
+  const filtered = mappedStores.filter((s) => {
     if (status === 'ACTIVE' && s.status !== 'ACTIVE') return false;
     if (status === 'DRAFT' && s.status !== 'DRAFT') return false;
-    if (status === 'TEMPORARILY_DISABLED' && s.status !== 'TEMPORARILY_DISABLED') return false;
+    if (status === 'TEMPORARILY_CLOSED' && s.status !== 'TEMPORARILY_CLOSED') return false;
     if (status === 'INACTIVE' && s.status !== 'INACTIVE') return false;
     if (!search) return true;
     return (
@@ -92,8 +112,8 @@ export async function GET(req: NextRequest) {
   return NextResponse.json({
     ...paginateList(filtered, searchParams.get('page'), searchParams.get('pageSize')),
     catalogOptions: {
-      products: store.products.map((p) => ({ id: p.id, name: p.name, isActive: p.isActive })),
-      services: store.services.map((s) => ({ id: s.id, name: s.name, isActive: s.isActive })),
+      products: products.map((p) => ({ id: p.id, name: p.name, isActive: p.isActive })),
+      services: services.map((s) => ({ id: s.id, name: s.name, isActive: s.isActive })),
     },
   });
 }
@@ -139,82 +159,82 @@ export async function POST(req: NextRequest) {
     );
   }
 
-  const db = getStore();
   const normalizedCode = parsed.data.code.toUpperCase();
-  if (db.stores.some((s) => s.code.toUpperCase() === normalizedCode)) {
-    return NextResponse.json(
-      { error: `Store code "${normalizedCode}" already exists.` },
-      { status: 409 }
-    );
-  }
 
-  if (qrIdentifier) {
-    const qrConflict = findStoreByQrIdentifier(db.stores, qrIdentifier);
-    if (qrConflict) {
-      return NextResponse.json(
-        {
-          error: `QR identifier "${qrIdentifier}" is already assigned to ${qrConflict.name} (${qrConflict.code}).`,
-        },
-        { status: 409 }
-      );
-    }
-  }
-
-  const now = new Date().toISOString();
-  const created: StoreRecord = {
-    id: generateId('str'),
-    name: parsed.data.name,
-    code: normalizedCode,
-    branchIdentifier: parsed.data.branchIdentifier,
-    ownerContactName: parsed.data.ownerContactName,
-    phone: parsed.data.phone,
-    email: parsed.data.email,
-    address: parsed.data.address,
-    latitude: parsed.data.latitude,
-    longitude: parsed.data.longitude,
-    storeType: parsed.data.storeType,
-    registrationType: parsed.data.registrationType ?? null,
-    registrationNumber: parsed.data.registrationNumber ?? null,
-    description: parsed.data.description,
-    status: 'DRAFT',
-    statusReason: parsed.data.statusReason ?? null,
-    statusUpdatedAt: now,
-    statusUpdatedBy: auth.admin.id,
-    activatedAt: null,
-    activatedBy: null,
-    onboardedByAdminId: auth.admin.id,
-    qrIdentifier,
-    isActive: syncStoreIsActive('DRAFT'),
-    productIds: [],
-    serviceIds: [],
-    createdAt: now,
-    updatedAt: now,
-  };
-
-  db.stores.unshift(created);
   try {
-    await persistStore();
+    const created = await prisma.$transaction(async (tx) => {
+      const existingCode = await tx.store.findUnique({ where: { code: normalizedCode } });
+      if (existingCode) {
+        return { conflict: 409 as const, error: `Store code "${normalizedCode}" already exists.` };
+      }
+
+      if (qrIdentifier) {
+        const qrConflict = await tx.store.findUnique({ where: { qrIdentifier } });
+        if (qrConflict) {
+          return {
+            conflict: 409 as const,
+            error: `QR identifier "${qrIdentifier}" is already assigned to ${qrConflict.name} (${qrConflict.code}).`,
+          };
+        }
+      }
+
+      const now = new Date();
+      const row = await tx.store.create({
+        data: {
+          name: parsed.data.name,
+          code: normalizedCode,
+          branchArea: parsed.data.branchIdentifier,
+          ownerContactName: parsed.data.ownerContactName,
+          phone: parsed.data.phone,
+          email: parsed.data.email,
+          address: parsed.data.address,
+          latitude: parsed.data.latitude,
+          longitude: parsed.data.longitude,
+          storeType: parsed.data.storeType,
+          registrationType: parsed.data.registrationType ?? null,
+          registrationNumber: parsed.data.registrationNumber ?? null,
+          description: parsed.data.description,
+          status: 'DRAFT',
+          statusReason: parsed.data.statusReason ?? null,
+          statusUpdatedAt: now,
+          statusUpdatedBy: auth.admin.id,
+          onboardedByAdminId: auth.admin.id,
+          qrIdentifier,
+        },
+      });
+
+      const storeRecord = mapPrismaStoreToRecord(row);
+
+      await recordAuditLog(
+        {
+          actorAdminId: auth.admin.id,
+          actorName: auth.admin.name,
+          actorRole: auth.admin.role,
+          action: 'STORE_CREATED',
+          module: 'Stores',
+          recordId: storeRecord.code,
+          updatedValue: {
+            name: storeRecord.name,
+            code: storeRecord.code,
+            branchIdentifier: storeRecord.branchIdentifier,
+            status: storeRecord.status,
+            isActive: storeRecord.isActive,
+            qrIdentifier: storeRecord.qrIdentifier,
+          },
+        },
+        tx
+      );
+
+      return { store: storeRecord };
+    });
+
+    if ('conflict' in created) {
+      return NextResponse.json({ error: created.error }, { status: created.conflict });
+    }
+
+    return NextResponse.json({ store: created.store }, { status: 201 });
   } catch (error) {
     const mapped = mapPostgresError(error);
     return NextResponse.json({ error: mapped.error }, { status: mapped.httpStatus });
   }
-
-  await recordAuditLog({
-    actorAdminId: auth.admin.id,
-    actorName: auth.admin.name,
-    actorRole: auth.admin.role,
-    action: 'STORE_CREATED',
-    module: 'Stores',
-    recordId: created.code,
-    updatedValue: {
-      name: created.name,
-      code: created.code,
-      branchIdentifier: created.branchIdentifier,
-      status: created.status,
-      isActive: created.isActive,
-      qrIdentifier: created.qrIdentifier,
-    },
-  });
-
-  return NextResponse.json({ store: created }, { status: 201 });
 }

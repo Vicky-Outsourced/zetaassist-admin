@@ -1,4 +1,14 @@
 import type { ZetaDatabaseState } from '@/lib/db/seed-data';
+import type { Prisma } from '@/lib/generated/prisma';
+import {
+  mapPrismaProductOfferingToRecord,
+  mapPrismaProductToRecord,
+  mapPrismaServiceOfferingToRecord,
+  mapPrismaServiceToRecord,
+  mapPrismaStoreToRecord,
+  paiseToDecimalString,
+} from '@/lib/db/mappers';
+import type { PrismaTransactionClient } from '@/lib/db/prisma';
 import { generateId } from '@/lib/db/store';
 import {
   paiseToRupees,
@@ -854,4 +864,264 @@ export function ensureLocalStageCOfferingsBackfilled(state: ZetaDatabaseState): 
 
   trimOfferingHistorySnapshot(state);
   state.meta.stageCOfferingsBackfilled = true;
+}
+
+export async function loadOfferingsContextFromPrisma(
+  tx: PrismaTransactionClient,
+  storeId?: string
+): Promise<ZetaDatabaseState> {
+  const [stores, spo, sso, products, prodExts, prodCats, services, srvExts, srvCats] =
+    await Promise.all([
+      storeId ? tx.store.findMany({ where: { id: storeId } }) : tx.store.findMany(),
+      storeId
+        ? tx.storeProductOffering.findMany({ where: { storeId } })
+        : tx.storeProductOffering.findMany(),
+      storeId
+        ? tx.storeServiceOffering.findMany({ where: { storeId } })
+        : tx.storeServiceOffering.findMany(),
+      tx.product.findMany(),
+      tx.adminProductCatalogExt.findMany(),
+      tx.productCategory.findMany({ orderBy: { displayOrder: 'asc' } }),
+      tx.service.findMany(),
+      tx.adminServiceCatalogExt.findMany(),
+      tx.serviceCategory.findMany({ orderBy: { displayOrder: 'asc' } }),
+    ]);
+
+  const prodExtMap = new Map(prodExts.map((e) => [e.productId, e]));
+  const srvExtMap = new Map(srvExts.map((e) => [e.serviceId, e]));
+
+  return {
+    stores: stores.map((s) => mapPrismaStoreToRecord(s)),
+    storeProductOfferings: spo.map(mapPrismaProductOfferingToRecord),
+    storeServiceOfferings: sso.map(mapPrismaServiceOfferingToRecord),
+    products: products.map((p) => mapPrismaProductToRecord(p, prodExtMap.get(p.id))),
+    productCategories: prodCats.map((c) => ({
+      id: c.id,
+      name: c.name,
+      description: c.description ?? '',
+      imageUrl: '',
+      displayOrder: c.displayOrder,
+      isActive: c.isActive,
+      createdAt: c.createdAt.toISOString(),
+      updatedAt: c.updatedAt.toISOString(),
+    })),
+    services: services.map((s) => mapPrismaServiceToRecord(s, srvExtMap.get(s.id))),
+    serviceCategories: srvCats.map((c) => ({
+      id: c.id,
+      name: c.name,
+      description: c.description ?? '',
+      imageUrl: '',
+      displayOrder: c.displayOrder,
+      isActive: c.isActive,
+      createdAt: c.createdAt.toISOString(),
+      updatedAt: c.updatedAt.toISOString(),
+    })),
+    offeringAuditHistory: [],
+  } as unknown as ZetaDatabaseState;
+}
+
+export async function createStoreProductOfferingInPrisma(
+  tx: PrismaTransactionClient,
+  params: {
+    store: StoreRecord;
+    productId: string;
+    storeSellingPrice: string | number;
+    availabilityStatus: OfferingAvailabilityStatus;
+    storeAttributes?: Record<string, string>;
+    reason?: string | null;
+    actorAdminId: string;
+    actorName: string;
+  }
+) {
+  const ctx = await loadOfferingsContextFromPrisma(tx, params.store.id);
+  const created = createStoreProductOffering(ctx, params);
+
+  const row = await tx.storeProductOffering.create({
+    data: {
+      id: created.offering.id,
+      storeId: params.store.id,
+      productId: params.productId,
+      basePrice: paiseToDecimalString(created.offering.storeSellingPricePaise),
+      isAvailable: created.offering.availabilityStatus === 'AVAILABLE',
+      isActive: true,
+      availabilityStatus: created.offering.availabilityStatus,
+      storeAttributes: created.offering.storeAttributes as Prisma.InputJsonValue,
+    },
+  });
+
+  await tx.adminOfferingAuditHistory.create({
+    data: {
+      offeringType: 'PRODUCT',
+      offeringId: row.id,
+      storeId: params.store.id,
+      storeCode: params.store.code,
+      itemId: params.productId,
+      itemName: created.view.productName,
+      eventType: 'OFFERING_CREATED',
+      previousPrice: null,
+      newPrice: paiseToDecimalString(created.offering.storeSellingPricePaise),
+      previousAvailability: null,
+      newAvailability: created.offering.availabilityStatus,
+      reason: params.reason ?? null,
+      actorAdminId: params.actorAdminId,
+      actorName: params.actorName,
+    },
+  });
+
+  return created;
+}
+
+export async function updateStoreProductOfferingInPrisma(
+  tx: PrismaTransactionClient,
+  params: {
+    store: StoreRecord;
+    offeringId: string;
+    storeSellingPrice?: string | number;
+    availabilityStatus?: OfferingAvailabilityStatus;
+    storeAttributes?: Record<string, string>;
+    reason?: string | null;
+    actorAdminId: string;
+    actorName: string;
+  }
+) {
+  const ctx = await loadOfferingsContextFromPrisma(tx, params.store.id);
+  const updated = updateStoreProductOffering(ctx, params);
+
+  await tx.storeProductOffering.update({
+    where: { id: updated.offering.id },
+    data: {
+      basePrice: paiseToDecimalString(updated.offering.storeSellingPricePaise),
+      isAvailable: updated.offering.availabilityStatus === 'AVAILABLE',
+      availabilityStatus: updated.offering.availabilityStatus,
+      storeAttributes: updated.offering.storeAttributes as Prisma.InputJsonValue,
+    },
+  });
+
+  for (const h of ctx.offeringAuditHistory) {
+    await tx.adminOfferingAuditHistory.create({
+      data: {
+        offeringType: h.offeringType,
+        offeringId: h.offeringId,
+        storeId: h.storeId,
+        storeCode: h.storeCode,
+        itemId: h.itemId,
+        itemName: h.itemName,
+        eventType: h.eventType,
+        previousPrice: h.previousPricePaise !== null ? paiseToDecimalString(h.previousPricePaise) : null,
+        newPrice: h.newPricePaise !== null ? paiseToDecimalString(h.newPricePaise) : null,
+        previousAvailability: h.previousAvailability,
+        newAvailability: h.newAvailability,
+        reason: h.reason,
+        actorAdminId: h.actorAdminId,
+        actorName: h.actorName,
+      },
+    });
+  }
+
+  return updated;
+}
+
+export async function createStoreServiceOfferingInPrisma(
+  tx: PrismaTransactionClient,
+  params: {
+    store: StoreRecord;
+    serviceId: string;
+    storePrice: string | number;
+    availabilityStatus: OfferingAvailabilityStatus;
+    offeringNotes?: string;
+    serviceConfig?: Record<string, unknown>;
+    reason?: string | null;
+    actorAdminId: string;
+    actorName: string;
+  }
+) {
+  const ctx = await loadOfferingsContextFromPrisma(tx, params.store.id);
+  const created = createStoreServiceOffering(ctx, params);
+
+  const row = await tx.storeServiceOffering.create({
+    data: {
+      id: created.offering.id,
+      storeId: params.store.id,
+      serviceId: params.serviceId,
+      storePrice: paiseToDecimalString(created.offering.storePricePaise),
+      isAvailable: created.offering.availabilityStatus === 'AVAILABLE',
+      isActive: true,
+      availabilityStatus: created.offering.availabilityStatus,
+      offeringNotes: created.offering.offeringNotes,
+      serviceConfig: created.offering.serviceConfig as Prisma.InputJsonValue,
+    },
+  });
+
+  await tx.adminOfferingAuditHistory.create({
+    data: {
+      offeringType: 'SERVICE',
+      offeringId: row.id,
+      storeId: params.store.id,
+      storeCode: params.store.code,
+      itemId: params.serviceId,
+      itemName: created.view.serviceName,
+      eventType: 'OFFERING_CREATED',
+      previousPrice: null,
+      newPrice: paiseToDecimalString(created.offering.storePricePaise),
+      previousAvailability: null,
+      newAvailability: created.offering.availabilityStatus,
+      reason: params.reason ?? null,
+      actorAdminId: params.actorAdminId,
+      actorName: params.actorName,
+    },
+  });
+
+  return created;
+}
+
+export async function updateStoreServiceOfferingInPrisma(
+  tx: PrismaTransactionClient,
+  params: {
+    store: StoreRecord;
+    offeringId: string;
+    storePrice?: string | number;
+    availabilityStatus?: OfferingAvailabilityStatus;
+    offeringNotes?: string;
+    serviceConfig?: Record<string, unknown>;
+    reason?: string | null;
+    actorAdminId: string;
+    actorName: string;
+  }
+) {
+  const ctx = await loadOfferingsContextFromPrisma(tx, params.store.id);
+  const updated = updateStoreServiceOffering(ctx, params);
+
+  await tx.storeServiceOffering.update({
+    where: { id: updated.offering.id },
+    data: {
+      storePrice: paiseToDecimalString(updated.offering.storePricePaise),
+      isAvailable: updated.offering.availabilityStatus === 'AVAILABLE',
+      availabilityStatus: updated.offering.availabilityStatus,
+      offeringNotes: updated.offering.offeringNotes,
+      serviceConfig: updated.offering.serviceConfig as Prisma.InputJsonValue,
+    },
+  });
+
+  for (const h of ctx.offeringAuditHistory) {
+    await tx.adminOfferingAuditHistory.create({
+      data: {
+        offeringType: h.offeringType,
+        offeringId: h.offeringId,
+        storeId: h.storeId,
+        storeCode: h.storeCode,
+        itemId: h.itemId,
+        itemName: h.itemName,
+        eventType: h.eventType,
+        previousPrice: h.previousPricePaise !== null ? paiseToDecimalString(h.previousPricePaise) : null,
+        newPrice: h.newPricePaise !== null ? paiseToDecimalString(h.newPricePaise) : null,
+        previousAvailability: h.previousAvailability,
+        newAvailability: h.newAvailability,
+        reason: h.reason,
+        actorAdminId: h.actorAdminId,
+        actorName: h.actorName,
+      },
+    });
+  }
+
+  return updated;
 }

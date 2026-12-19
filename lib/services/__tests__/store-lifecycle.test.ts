@@ -9,7 +9,7 @@ describe('store-lifecycle helpers', () => {
   it('synchronizes isActive strictly with status === ACTIVE', () => {
     expect(syncStoreIsActive('ACTIVE')).toBe(true);
     expect(syncStoreIsActive('DRAFT')).toBe(false);
-    expect(syncStoreIsActive('TEMPORARILY_DISABLED')).toBe(false);
+    expect(syncStoreIsActive('TEMPORARILY_CLOSED')).toBe(false);
     expect(syncStoreIsActive('INACTIVE')).toBe(false);
   });
 
@@ -22,9 +22,9 @@ describe('store-lifecycle helpers', () => {
     expect(validateStageBStatusTransition('DRAFT', 'DRAFT').valid).toBe(true);
     expect(validateStageBStatusTransition('DRAFT', 'INACTIVE').valid).toBe(true);
     expect(validateStageBStatusTransition('DRAFT', 'ACTIVE').valid).toBe(false);
-    expect(validateStageBStatusTransition('DRAFT', 'TEMPORARILY_DISABLED').valid).toBe(false);
+    expect(validateStageBStatusTransition('DRAFT', 'TEMPORARILY_CLOSED').valid).toBe(false);
 
-    expect(validateStageBStatusTransition('ACTIVE', 'TEMPORARILY_DISABLED').valid).toBe(true);
+    expect(validateStageBStatusTransition('ACTIVE', 'TEMPORARILY_CLOSED').valid).toBe(true);
     expect(validateStageBStatusTransition('ACTIVE', 'INACTIVE').valid).toBe(true);
     expect(validateStageBStatusTransition('INACTIVE', 'ACTIVE').valid).toBe(true);
     expect(validateStageBStatusTransition('ACTIVE', 'DRAFT').valid).toBe(false);

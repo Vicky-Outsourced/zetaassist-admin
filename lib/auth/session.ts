@@ -1,13 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { generateSessionToken, hashSessionToken } from './crypto';
-import {
-  ensureStoreLoaded,
-  generateId,
-  getConfiguredEnvSuperAdmin,
-  getStore,
-  persistStore,
-} from '@/lib/db/store';
-import type { AdminUserRecord, PublicAdminUser } from '@/types';
+import { getConfiguredEnvSuperAdmin } from '@/lib/db/store';
+import { prisma } from '@/lib/db/prisma';
+import type { AdminRole, AdminUserRecord, PublicAdminUser } from '@/types';
 
 export const SESSION_COOKIE_NAME = 'zeta_admin_session';
 
@@ -34,10 +29,39 @@ export function getClientIp(req: NextRequest): string {
   return req.headers.get('x-real-ip') || 'unknown';
 }
 
-export function checkLoginRateLimit(key: string): { allowed: boolean; retryAfterSeconds: number } {
-  const store = getStore();
-  const maxAttempts = store.settings.maxLoginAttempts || 5;
-  const windowMs = (store.settings.rateLimitWindowMinutes || 15) * 60 * 1000;
+export async function getAdminSettingsPayload(): Promise<{
+  sessionExpiryHours: number;
+  maxLoginAttempts: number;
+  rateLimitWindowMinutes: number;
+  superAdminClaimed?: boolean;
+}> {
+  try {
+    const row = await prisma.adminSettings.findUnique({
+      where: { singletonKey: 'GLOBAL' },
+    });
+    const payload = (row?.payload ?? {}) as Record<string, unknown>;
+    return {
+      sessionExpiryHours: Number(payload.sessionExpiryHours) || 12,
+      maxLoginAttempts: Number(payload.maxLoginAttempts) || 5,
+      rateLimitWindowMinutes: Number(payload.rateLimitWindowMinutes) || 15,
+      superAdminClaimed: Boolean(payload.superAdminClaimed),
+    };
+  } catch {
+    return {
+      sessionExpiryHours: 12,
+      maxLoginAttempts: 5,
+      rateLimitWindowMinutes: 15,
+      superAdminClaimed: false,
+    };
+  }
+}
+
+export async function checkLoginRateLimit(
+  key: string
+): Promise<{ allowed: boolean; retryAfterSeconds: number }> {
+  const settings = await getAdminSettingsPayload();
+  const maxAttempts = settings.maxLoginAttempts || 5;
+  const windowMs = (settings.rateLimitWindowMinutes || 15) * 60 * 1000;
   const now = Date.now();
   const map = getRateLimitMap();
   const bucket = map.get(key) ?? { attempts: [] };
@@ -67,12 +91,72 @@ export function hasEnvSuperAdminConfigured(): boolean {
   return Boolean(getConfiguredEnvSuperAdmin());
 }
 
-export function isBootstrapRequired(): boolean {
-  const store = getStore();
+export async function syncEnvSuperAdminInDb(): Promise<void> {
+  const envAdmin = getConfiguredEnvSuperAdmin();
+  if (!envAdmin) return;
+  const existing = await prisma.adminUser.findFirst({
+    where: { email: envAdmin.email },
+  });
+  if (existing) {
+    if (
+      existing.passwordHash !== envAdmin.passwordHash ||
+      existing.role !== 'SUPER_ADMIN' ||
+      existing.status !== 'ACTIVE'
+    ) {
+      await prisma.adminUser.update({
+        where: { id: existing.id },
+        data: {
+          passwordHash: envAdmin.passwordHash,
+          role: 'SUPER_ADMIN',
+          status: 'ACTIVE',
+        },
+      });
+    }
+  } else {
+    await prisma.adminUser.create({
+      data: {
+        name: 'Super Admin',
+        email: envAdmin.email,
+        passwordHash: envAdmin.passwordHash,
+        role: 'SUPER_ADMIN',
+        status: 'ACTIVE',
+      },
+    });
+  }
+}
+
+export async function isBootstrapRequired(): Promise<boolean> {
   if (hasEnvSuperAdminConfigured()) return false;
-  if (store.meta.superAdminClaimed) return false;
-  const superAdmin = store.adminUsers.find((u) => u.role === 'SUPER_ADMIN' && u.passwordHash);
+  const settings = await getAdminSettingsPayload();
+  if (settings.superAdminClaimed) return false;
+  const superAdmin = await prisma.adminUser.findFirst({
+    where: { role: 'SUPER_ADMIN', passwordHash: { not: '' } },
+  });
   return !superAdmin;
+}
+
+export function toAdminUserRecord(u: {
+  id: string;
+  name: string;
+  email: string;
+  passwordHash: string;
+  role: string;
+  status: string;
+  lastLoginAt: Date | null;
+  createdAt: Date;
+  updatedAt: Date;
+}): AdminUserRecord {
+  return {
+    id: u.id,
+    name: u.name,
+    email: u.email,
+    passwordHash: u.passwordHash,
+    role: u.role as AdminRole,
+    status: u.status as 'ACTIVE' | 'INACTIVE',
+    lastLoginAt: u.lastLoginAt ? u.lastLoginAt.toISOString() : null,
+    createdAt: u.createdAt.toISOString(),
+    updatedAt: u.updatedAt.toISOString(),
+  };
 }
 
 export function toPublicAdmin(user: AdminUserRecord): PublicAdminUser {
@@ -86,52 +170,44 @@ export async function createAdminSession(adminUserId: string): Promise<{
   expiresAt: string;
   maxAgeSeconds: number;
 }> {
-  const store = getStore();
-  const hours = Math.max(1, store.settings.sessionExpiryHours || 12);
+  const settings = await getAdminSettingsPayload();
+  const hours = Math.max(1, settings.sessionExpiryHours || 12);
   const maxAgeSeconds = hours * 3600;
-  const expiresAt = new Date(Date.now() + maxAgeSeconds * 1000).toISOString();
+  const expiresAtDate = new Date(Date.now() + maxAgeSeconds * 1000);
   const rawToken = generateSessionToken();
   const tokenHash = hashSessionToken(rawToken);
 
-  const nowMs = Date.now();
-  store.adminSessions = store.adminSessions.filter(
-    (s) => !s.revokedAt && new Date(s.expiresAt).getTime() > nowMs
-  );
+  await prisma.$transaction([
+    prisma.adminSession.deleteMany({
+      where: {
+        OR: [{ revokedAt: { not: null } }, { expiresAt: { lte: new Date() } }],
+      },
+    }),
+    prisma.adminSession.create({
+      data: {
+        adminUserId,
+        tokenHash,
+        expiresAt: expiresAtDate,
+      },
+    }),
+  ]);
 
-  store.adminSessions.push({
-    id: generateId('ses'),
-    adminUserId,
-    tokenHash,
-    expiresAt,
-    revokedAt: null,
-    createdAt: new Date().toISOString(),
-  });
-  await persistStore();
-
-  return { rawToken, expiresAt, maxAgeSeconds };
+  return { rawToken, expiresAt: expiresAtDate.toISOString(), maxAgeSeconds };
 }
 
 export async function revokeSessionByRawToken(rawToken: string): Promise<void> {
-  const store = getStore();
   const tokenHash = hashSessionToken(rawToken);
-  const now = new Date().toISOString();
-  for (const session of store.adminSessions) {
-    if (session.tokenHash === tokenHash && !session.revokedAt) {
-      session.revokedAt = now;
-    }
-  }
-  await persistStore();
+  await prisma.adminSession.updateMany({
+    where: { tokenHash, revokedAt: null },
+    data: { revokedAt: new Date() },
+  });
 }
 
 export async function revokeAllSessionsForAdmin(adminUserId: string): Promise<void> {
-  const store = getStore();
-  const now = new Date().toISOString();
-  for (const session of store.adminSessions) {
-    if (session.adminUserId === adminUserId && !session.revokedAt) {
-      session.revokedAt = now;
-    }
-  }
-  await persistStore();
+  await prisma.adminSession.updateMany({
+    where: { adminUserId, revokedAt: null },
+    data: { revokedAt: new Date() },
+  });
 }
 
 export function attachSessionCookie(
@@ -220,8 +296,6 @@ export async function requireAdmin(
   req: NextRequest,
   options?: { requireSuperAdmin?: boolean }
 ): Promise<AuthSuccess | AuthFailure> {
-  await ensureStoreLoaded();
-
   const { token, source } = extractTokenFromRequest(req);
   if (!token || !source) {
     return {
@@ -237,11 +311,12 @@ export async function requireAdmin(
     };
   }
 
-  const store = getStore();
   const tokenHash = hashSessionToken(token);
-  const session = store.adminSessions.find((s) => s.tokenHash === tokenHash);
+  const session = await prisma.adminSession.findUnique({
+    where: { tokenHash },
+  });
 
-  if (!session || session.revokedAt || new Date(session.expiresAt).getTime() <= Date.now()) {
+  if (!session || session.revokedAt || session.expiresAt.getTime() <= Date.now()) {
     return {
       ok: false,
       response: NextResponse.json(
@@ -251,14 +326,18 @@ export async function requireAdmin(
     };
   }
 
-  const admin = store.adminUsers.find((u) => u.id === session.adminUserId);
-  if (!admin || admin.status !== 'ACTIVE') {
+  const adminRow = await prisma.adminUser.findUnique({
+    where: { id: session.adminUserId },
+  });
+  if (!adminRow || adminRow.status !== 'ACTIVE') {
     await revokeAllSessionsForAdmin(session.adminUserId);
     return {
       ok: false,
       response: NextResponse.json({ error: 'Administrative account is inactive.' }, { status: 403 }),
     };
   }
+
+  const admin = toAdminUserRecord(adminRow);
 
   if (options?.requireSuperAdmin && admin.role !== 'SUPER_ADMIN') {
     return {

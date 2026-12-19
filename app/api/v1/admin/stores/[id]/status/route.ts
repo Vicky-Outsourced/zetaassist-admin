@@ -1,16 +1,16 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { requireAdmin } from '@/lib/auth/session';
-import { mapPostgresError, persistStore } from '@/lib/db/store';
-import { appendAuditLogEntry } from '@/lib/services/audit';
-import {
-  syncStoreIsActive,
-  validateOperationalStatusTransition,
-} from '@/lib/services/store-lifecycle';
+import { mapPrismaStoreToRecord } from '@/lib/db/mappers';
+import { mapPostgresError } from '@/lib/db/store';
+import { recordAuditLog } from '@/lib/services/audit';
+import { validateOperationalStatusTransition } from '@/lib/services/store-lifecycle';
 import {
   evaluateStoreActivationPrerequisites,
+  loadStoreActivationContextFromPrisma,
   runWithStoreTermsCriticalSection,
 } from '@/lib/services/store-terms';
 import { storeOperationalStatusSchema } from '@/lib/validations/schemas';
+import type { StoreLifecycleStatus } from '@/types';
 
 export async function PATCH(
   req: NextRequest,
@@ -37,12 +37,13 @@ export async function PATCH(
   }
 
   try {
-    const outcome = await runWithStoreTermsCriticalSection(async (db) => {
-      const target = db.stores.find((s) => s.id === id);
-      if (!target) {
+    const outcome = await runWithStoreTermsCriticalSection(async (tx) => {
+      const targetRow = await tx.store.findUnique({ where: { id } });
+      if (!targetRow) {
         return { status: 404 as const, body: { error: 'Store not found.' } };
       }
 
+      const target = mapPrismaStoreToRecord(targetRow);
       const transition = validateOperationalStatusTransition(
         target.status,
         parsed.data.status
@@ -51,8 +52,10 @@ export async function PATCH(
         return { status: 422 as const, body: { error: transition.error } };
       }
 
+      const ctx = await loadStoreActivationContextFromPrisma(tx, target.id);
+
       if (parsed.data.status === 'ACTIVE' && target.status !== 'ACTIVE') {
-        const evaluation = evaluateStoreActivationPrerequisites(db, target, {
+        const evaluation = evaluateStoreActivationPrerequisites(ctx, target, {
           mode: 'OPERATIONAL_REACTIVATE',
         });
         if (!evaluation.readyForActivation) {
@@ -70,46 +73,51 @@ export async function PATCH(
         }
       }
 
-      const now = new Date().toISOString();
+      const now = new Date();
       const prevState = {
         status: target.status,
         isActive: target.isActive,
         statusReason: target.statusReason,
       };
 
-      target.status = parsed.data.status;
-      target.isActive = syncStoreIsActive(parsed.data.status);
-      target.statusReason = parsed.data.reason;
-      target.statusUpdatedAt = now;
-      target.statusUpdatedBy = auth.admin.id;
-      target.updatedAt = now;
-
-      appendAuditLogEntry({
-        actorAdminId: auth.admin.id,
-        actorName: auth.admin.name,
-        actorRole: auth.admin.role,
-        action: 'STORE_STATUS_CHANGED',
-        module: 'Stores',
-        recordId: target.code,
-        previousValue: prevState,
-        updatedValue: {
-          status: target.status,
-          isActive: target.isActive,
-          statusReason: target.statusReason,
+      const updatedRow = await tx.store.update({
+        where: { id: target.id },
+        data: {
+          status: parsed.data.status as StoreLifecycleStatus,
+          statusReason: parsed.data.reason,
+          statusUpdatedAt: now,
+          statusUpdatedBy: auth.admin.id,
         },
-        remarks: parsed.data.reason,
       });
+      const updated = mapPrismaStoreToRecord(updatedRow);
 
-      await persistStore();
+      await recordAuditLog(
+        {
+          actorAdminId: auth.admin.id,
+          actorName: auth.admin.name,
+          actorRole: auth.admin.role,
+          action: 'STORE_STATUS_CHANGED',
+          module: 'Stores',
+          recordId: updated.code,
+          previousValue: prevState,
+          updatedValue: {
+            status: updated.status,
+            isActive: updated.isActive,
+            statusReason: updated.statusReason,
+          },
+          remarks: parsed.data.reason,
+        },
+        tx
+      );
 
-      const evaluation = evaluateStoreActivationPrerequisites(db, target, {
+      const evaluation = evaluateStoreActivationPrerequisites(ctx, updated, {
         mode: 'OPERATIONAL_REACTIVATE',
       });
 
       return {
         status: 200 as const,
         body: {
-          store: target,
+          store: updated,
           evaluation,
         },
       };

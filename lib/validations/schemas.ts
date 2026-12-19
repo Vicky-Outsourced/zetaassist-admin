@@ -124,7 +124,16 @@ export const recurringActionSchema = z.discriminatedUnion('action', [
 ]);
 
 export const customRequestActionSchema = z.object({
-  status: z.enum(['SUBMITTED', 'UNDER_REVIEW', 'QUOTED', 'APPROVED', 'COMPLETED', 'REJECTED']).optional(),
+  status: z
+    .enum([
+      'PENDING_CONFIRMATION',
+      'CONFIRMED',
+      'IN_PROGRESS',
+      'COMPLETED',
+      'DECLINED',
+      'CANCELLED',
+    ])
+    .optional(),
   proposedPrice: z.number().nonnegative().nullable().optional(),
   rejectionReason: z.string().trim().max(400).nullable().optional(),
   internalNotes: z.string().trim().max(1000).optional(),
@@ -173,7 +182,7 @@ export const storeSchema = z.object({
     (val) => (typeof val === 'string' && val.trim() === '' ? null : val),
     storeQrIdentifierSchema.nullable().optional()
   ),
-  status: z.enum(['DRAFT', 'ACTIVE', 'TEMPORARILY_DISABLED', 'INACTIVE']).optional(),
+  status: z.enum(['DRAFT', 'ACTIVE', 'TEMPORARILY_CLOSED', 'INACTIVE']).optional(),
   statusReason: optionalTrimmedString(300),
   isActive: z.boolean().optional(),
   onboarding: z.boolean().optional(),
@@ -352,7 +361,7 @@ export const settingsSchema = z.object({
 export const storeLifecycleStatusSchema = z.enum([
   'DRAFT',
   'ACTIVE',
-  'TEMPORARILY_DISABLED',
+  'TEMPORARILY_CLOSED',
   'INACTIVE',
 ]);
 
@@ -537,8 +546,8 @@ export const storeOnboardingActivateSchema = z.object({
 });
 
 export const storeOperationalStatusSchema = z.object({
-  status: z.enum(['ACTIVE', 'TEMPORARILY_DISABLED', 'INACTIVE'], {
-    error: 'Operational status must be ACTIVE, TEMPORARILY_DISABLED, or INACTIVE.',
+  status: z.enum(['ACTIVE', 'TEMPORARILY_CLOSED', 'INACTIVE'], {
+    error: 'Operational status must be ACTIVE, TEMPORARILY_CLOSED, or INACTIVE.',
   }),
   reason: z
     .string()

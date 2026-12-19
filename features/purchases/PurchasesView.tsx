@@ -71,7 +71,8 @@ export function PurchasesView() {
   const [date, setDate] = useState('');
   const [pendingOnly, setPendingOnly] = useState(searchParams.get('pending') === 'true');
   const [cancellationOnly, setCancellationOnly] = useState(
-    searchParams.get('cancellation') === 'REQUESTED'
+    searchParams.get('cancellation') === 'PENDING' ||
+      searchParams.get('cancellation') === 'REQUESTED'
   );
   const [page, setPage] = useState(1);
 
@@ -114,7 +115,7 @@ export function PurchasesView() {
         search,
         ...(date ? { date } : {}),
         ...(pendingOnly ? { pending: 'true' } : {}),
-        ...(cancellationOnly ? { cancellation: 'REQUESTED' } : {}),
+        ...(cancellationOnly ? { cancellation: 'PENDING' } : {}),
       });
       const res = await apiFetch<PurchasesResponse>(`/api/v1/admin/purchases?${qs.toString()}`);
       setData(res);
@@ -466,14 +467,14 @@ export function PurchasesView() {
             {detail.fulfilmentStatus !== 'DELIVERED' && detail.fulfilmentStatus !== 'CANCELLED' && (
               <div
                 className={`p-4 border rounded-md space-y-3 ${
-                  detail.cancellationRequest === 'REQUESTED'
+                  detail.cancellationRequest === 'PENDING'
                     ? 'bg-amber-50 border-amber-200'
                     : 'bg-slate-50 border-slate-200'
                 }`}
               >
                 <div className="flex items-center justify-between">
                   <span className="text-xs font-semibold text-slate-900">
-                    {detail.cancellationRequest === 'REQUESTED'
+                    {detail.cancellationRequest === 'PENDING'
                       ? 'Pending Customer Cancellation Request'
                       : 'Purchase Cancellation'}
                   </span>
@@ -511,7 +512,7 @@ export function PurchasesView() {
                   >
                     Confirm Purchase Cancellation
                   </DangerButton>
-                  {detail.cancellationRequest === 'REQUESTED' && (
+                  {detail.cancellationRequest === 'PENDING' && (
                     <SecondaryButton
                       disabled={busy || cancelReason.trim().length < 3}
                       onClick={() =>

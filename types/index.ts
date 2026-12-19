@@ -3,14 +3,14 @@ export type AdminRole = 'SUPER_ADMIN' | 'OPERATIONS_MANAGER';
 export type AccountStatus = 'ACTIVE' | 'INACTIVE';
 
 export type BookingStatus =
-  | 'PENDING'
+  | 'PENDING_CONFIRMATION'
   | 'CONFIRMED'
   | 'IN_PROGRESS'
   | 'COMPLETED'
-  | 'REJECTED'
+  | 'DECLINED'
   | 'CANCELLED';
 
-export type CancellationRequestStatus = 'NONE' | 'REQUESTED' | 'APPROVED' | 'REJECTED';
+export type CancellationRequestStatus = 'NONE' | 'PENDING' | 'APPROVED' | 'DECLINED';
 
 export type PaymentStatus =
   | 'PENDING'
@@ -45,12 +45,12 @@ export type RecurringRequestType =
   | 'CANCEL_REQUESTED';
 
 export type CustomRequestStatus =
-  | 'SUBMITTED'
-  | 'UNDER_REVIEW'
-  | 'QUOTED'
-  | 'APPROVED'
+  | 'PENDING_CONFIRMATION'
+  | 'CONFIRMED'
+  | 'IN_PROGRESS'
   | 'COMPLETED'
-  | 'REJECTED';
+  | 'DECLINED'
+  | 'CANCELLED';
 
 export type ServiceConfirmationMode = 'INSTANT' | 'MANUAL_REVIEW';
 
@@ -485,7 +485,7 @@ export interface DashboardSummary {
 export type StoreLifecycleStatus =
   | 'DRAFT'
   | 'ACTIVE'
-  | 'TEMPORARILY_DISABLED'
+  | 'TEMPORARILY_CLOSED'
   | 'INACTIVE';
 
 export type OfferingAvailabilityStatus =

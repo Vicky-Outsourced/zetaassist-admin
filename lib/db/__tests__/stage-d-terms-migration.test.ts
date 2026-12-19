@@ -1,42 +1,48 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest';
-import type { Pool } from 'pg';
-import { ensureAdminTables } from '@/lib/db/postgres';
-import { createInitialSeedState } from '@/lib/db/seed-data';
+import { describe, expect, it } from 'vitest';
+import {
+  mapPrismaTermsAcceptanceToRecord,
+  mapPrismaTermsVersionToRecord,
+} from '@/lib/db/mappers';
+import { computeTermsContentChecksum } from '@/lib/services/store-terms';
 
-describe('postgres Stage D store terms & acceptances schema migration', () => {
-  beforeEach(() => {
-    delete globalThis.__zetaAdminTablesReady;
-    delete globalThis.__zetaAdminTablesPromise;
-  });
+describe('Stage D Prisma store terms mappers', () => {
+  it('maps AdminStoreTermsVersion and AdminStoreTermsAcceptance rows cleanly', () => {
+    const checksum = computeTermsContentChecksum('# Store Terms\r\nLine 2');
+    const ver = mapPrismaTermsVersionToRecord({
+      id: 'tv-1',
+      versionCode: 'v1.0',
+      title: 'Standard Partner Terms',
+      contentMarkdown: '# Store Terms\nLine 2',
+      contentChecksum: checksum,
+      effectiveDate: new Date('2026-12-15T00:00:00.000Z'),
+      isActive: true,
+      createdByAdminId: 'adm-1',
+      createdByAdminName: 'Super Admin',
+      createdAt: new Date('2026-12-15T00:00:00.000Z'),
+      updatedAt: new Date('2026-12-15T00:00:00.000Z'),
+    });
 
-  it('creates admin_store_terms_versions with single-active partial unique index and immutable admin_store_terms_acceptances', async () => {
-    const queries: string[] = [];
-    const pool = {
-      query: vi.fn(async (sql: string) => {
-        queries.push(sql);
-        if (sql.includes('AS remaining')) {
-          return { rows: [{ remaining: 0 }] };
-        }
-        return { rows: [] };
-      }),
-    } as unknown as Pool;
+    expect(ver.versionCode).toBe('v1.0');
+    expect(ver.isActive).toBe(true);
+    expect(ver.contentChecksum).toBe(checksum);
 
-    await ensureAdminTables(pool);
+    const acc = mapPrismaTermsAcceptanceToRecord({
+      id: 'ta-1',
+      storeId: 'str-1',
+      termsVersionId: 'tv-1',
+      termsVersionCodeSnapshot: 'v1.0',
+      termsChecksumSnapshot: checksum,
+      authorizedPersonName: 'Karthik Rao',
+      authorizedPersonRole: 'Owner',
+      acceptedManually: true,
+      acceptanceMethod: 'MANUAL_ADMIN_ASSISTED',
+      acceptedAt: new Date('2026-12-15T00:00:00.000Z'),
+      recordedByAdminId: 'adm-1',
+      recordedByAdminName: 'Super Admin',
+      remarks: 'Signed in person',
+    });
 
-    const stageDSql = queries[5] ?? '';
-    expect(stageDSql).toContain('CREATE TABLE IF NOT EXISTS public.admin_store_terms_versions');
-    expect(stageDSql).toContain('uq_admin_store_terms_single_active');
-    expect(stageDSql).toContain('WHERE is_active = TRUE');
-    expect(stageDSql).toContain('CREATE TABLE IF NOT EXISTS public.admin_store_terms_acceptances');
-    expect(stageDSql).toContain('CHECK (accepted_manually = TRUE)');
-    expect(stageDSql).toContain('idx_admin_store_terms_acc_store');
-  });
-
-  it('starts seed state with zero synthetic Terms versions and zero synthetic Store acceptance rows', () => {
-    const seed = createInitialSeedState();
-    expect(seed.storeTermsVersions).toEqual([]);
-    expect(seed.storeTermsAcceptances).toEqual([]);
-    expect(seed.stores.every((s) => s.status !== 'DRAFT')).toBe(true);
-    expect(seed.stores.some((s) => s.status === 'ACTIVE')).toBe(true);
+    expect(acc.storeId).toBe('str-1');
+    expect(acc.termsVersionId).toBe('tv-1');
   });
 });

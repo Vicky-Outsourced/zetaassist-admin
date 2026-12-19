@@ -1,43 +1,64 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { Prisma } from '@/lib/generated/prisma';
 import { requireAdmin } from '@/lib/auth/session';
-import { generateId, getStore, mapPostgresError, paginateList, persistStore } from '@/lib/db/store';
+import { mapPrismaServiceToRecord, paiseToDecimalString } from '@/lib/db/mappers';
+import { prisma } from '@/lib/db/prisma';
+import { mapPostgresError, paginateList } from '@/lib/db/store';
 import { recordAuditLog } from '@/lib/services/audit';
-import { syncV1StoreAssignmentsToOfferings } from '@/lib/services/offerings';
+import { parseRupeesToPaise } from '@/lib/services/pricing';
 import { serviceSchema } from '@/lib/validations/schemas';
-import type { ServiceRecord } from '@/types';
 
 export async function GET(req: NextRequest) {
   const auth = await requireAdmin(req);
   if (!auth.ok) return auth.response;
 
-  const db = getStore();
   const { searchParams } = new URL(req.url);
   const search = (searchParams.get('search') || '').trim().toLowerCase();
   const categoryId = searchParams.get('categoryId') || '';
   const status = searchParams.get('status') || '';
 
-  const offeringCountByService = new Map<string, number>();
-  for (const off of db.storeServiceOfferings) {
-    offeringCountByService.set(off.serviceId, (offeringCountByService.get(off.serviceId) ?? 0) + 1);
+  const [services, exts, cats, stores, offerings, metas] = await Promise.all([
+    prisma.service.findMany({ orderBy: { createdAt: 'desc' } }),
+    prisma.adminServiceCatalogExt.findMany(),
+    prisma.serviceCategory.findMany({ orderBy: { displayOrder: 'asc' } }),
+    prisma.store.findMany({ orderBy: { code: 'asc' } }),
+    prisma.storeServiceOffering.findMany(),
+    prisma.adminEntityMeta.findMany({ where: { entityType: 'SERVICE' } }),
+  ]);
+
+  const extMap = new Map(exts.map((e) => [e.serviceId, e]));
+  const catMap = new Map(cats.map((c) => [c.id, c]));
+  const storeMap = new Map(stores.map((s) => [s.id, s]));
+  const metaMap = new Map(metas.map((m) => [m.entityId, m.payload as Record<string, unknown>]));
+
+  const offeringsByService = new Map<string, typeof offerings>();
+  for (const o of offerings) {
+    const arr = offeringsByService.get(o.serviceId) ?? [];
+    arr.push(o);
+    offeringsByService.set(o.serviceId, arr);
   }
 
-  const enriched = db.services
+  const enriched = services
     .map((s) => {
-      const cat = db.serviceCategories.find((c) => c.id === s.categoryId);
-      const assignedStores = db.stores.filter((st) => st.serviceIds.includes(s.id));
-      const imageUrls =
-        Array.isArray(s.imageUrls) && s.imageUrls.length > 0
-          ? s.imageUrls
-          : s.imageUrl
-            ? [s.imageUrl]
-            : [];
+      const rec = mapPrismaServiceToRecord(s, extMap.get(s.id), metaMap.get(s.id));
+      const cat = catMap.get(s.categoryId);
+      const srvOffers = offeringsByService.get(s.id) ?? [];
+      const assignedStores = srvOffers
+        .map((o) => storeMap.get(o.storeId))
+        .filter((st): st is NonNullable<typeof st> => Boolean(st));
+      const meta = metaMap.get(s.id);
+      const imageUrls = Array.isArray(meta?.imageUrls)
+        ? (meta.imageUrls as string[])
+        : rec.imageUrl
+          ? [rec.imageUrl]
+          : [];
       return {
-        ...s,
+        ...rec,
         imageUrls,
         categoryName: cat?.name || 'Uncategorized',
         storeIds: assignedStores.map((st) => st.id),
         storeNames: assignedStores.map((st) => st.code),
-        offeringCount: offeringCountByService.get(s.id) ?? assignedStores.length,
+        offeringCount: srvOffers.length,
       };
     })
     .filter((s) => {
@@ -55,8 +76,13 @@ export async function GET(req: NextRequest) {
   return NextResponse.json({
     ...paginateList(enriched, searchParams.get('page'), searchParams.get('pageSize')),
     options: {
-      categories: db.serviceCategories.map((c) => ({ id: c.id, name: c.name, isActive: c.isActive })),
-      stores: db.stores.map((s) => ({ id: s.id, name: s.name, code: s.code, isActive: s.isActive })),
+      categories: cats.map((c) => ({ id: c.id, name: c.name, isActive: c.isActive })),
+      stores: stores.map((s) => ({
+        id: s.id,
+        name: s.name,
+        code: s.code,
+        isActive: s.status === 'ACTIVE',
+      })),
     },
   });
 }
@@ -80,75 +106,98 @@ export async function POST(req: NextRequest) {
     );
   }
 
-  const db = getStore();
-  if (!db.serviceCategories.some((c) => c.id === parsed.data.categoryId)) {
-    return NextResponse.json({ error: 'Selected service category does not exist.' }, { status: 400 });
-  }
-
-  const now = new Date().toISOString();
   const { storeIds, imageUrls, ...srvData } = parsed.data;
-  const normalizedImages =
-    Array.isArray(imageUrls) && imageUrls.length > 0
-      ? Array.from(new Set(imageUrls.map((u) => u.trim()).filter(Boolean)))
-      : srvData.imageUrl
-        ? [srvData.imageUrl]
-        : [];
-  const primaryImage = normalizedImages[0] ?? null;
+  try {
+    const created = await prisma.$transaction(async (tx) => {
+      const cat = await tx.serviceCategory.findUnique({ where: { id: srvData.categoryId } });
+      if (!cat) return { status: 400 as const, error: 'Selected service category does not exist.' };
 
-  const created: ServiceRecord = {
-    id: generateId('srv'),
-    ...srvData,
-    imageUrl: primaryImage,
-    imageUrls: normalizedImages,
-    scope: srvData.scope ?? '',
-    inclusions: srvData.inclusions ?? [],
-    exclusions: srvData.exclusions ?? [],
-    conditions: srvData.conditions ?? null,
-    attributes: srvData.attributes ?? {},
-    createdAt: now,
-    updatedAt: now,
-  };
+      const normalizedImages =
+        Array.isArray(imageUrls) && imageUrls.length > 0
+          ? Array.from(new Set(imageUrls.map((u) => u.trim()).filter(Boolean)))
+          : srvData.imageUrl
+            ? [srvData.imageUrl]
+            : [];
 
-  db.services.unshift(created);
+      const row = await tx.service.create({
+        data: {
+          categoryId: srvData.categoryId,
+          name: srvData.name,
+          description: srvData.description,
+          serviceCharge: String(srvData.price),
+          estimatedDuration: `${srvData.durationMinutes} mins`,
+          inclusions: srvData.inclusions ?? [],
+          requirements: srvData.conditions ?? null,
+          isFeatured: false,
+          isActive: srvData.isActive,
+        },
+      });
 
-  if (storeIds && storeIds.length > 0) {
-    const idSet = new Set(storeIds);
-    for (const st of db.stores) {
-      if (idSet.has(st.id)) {
-        const nextSvcIds = Array.from(new Set([...st.serviceIds, created.id]));
-        syncV1StoreAssignmentsToOfferings(db, st, {
-          nextServiceIds: nextSvcIds,
+      const ext = await tx.adminServiceCatalogExt.create({
+        data: {
+          serviceId: row.id,
+          scope: srvData.scope ?? '',
+          inclusions: (srvData.inclusions ?? []) as Prisma.InputJsonValue,
+          exclusions: (srvData.exclusions ?? []) as Prisma.InputJsonValue,
+          conditions: srvData.conditions ?? null,
+          attributes: (srvData.attributes ?? {}) as Prisma.InputJsonValue,
+        },
+      });
+
+      const metaPayload = {
+        confirmationMode: srvData.confirmationMode,
+        imageUrl: normalizedImages[0] ?? '',
+        imageUrls: normalizedImages,
+      };
+      await tx.adminEntityMeta.create({
+        data: {
+          entityType: 'SERVICE',
+          entityId: row.id,
+          payload: metaPayload as Prisma.InputJsonValue,
+        },
+      });
+
+      if (Array.isArray(storeIds) && storeIds.length > 0) {
+        const pricePaise = parseRupeesToPaise(srvData.price, { allowZero: false });
+        for (const sid of Array.from(new Set(storeIds))) {
+          await tx.storeServiceOffering.upsert({
+            where: { storeId_serviceId: { storeId: sid, serviceId: row.id } },
+            create: {
+              storeId: sid,
+              serviceId: row.id,
+              storePrice: paiseToDecimalString(pricePaise),
+              isAvailable: true,
+              isActive: true,
+              availabilityStatus: 'AVAILABLE',
+            },
+            update: {},
+          });
+        }
+      }
+
+      const rec = mapPrismaServiceToRecord(row, ext, metaPayload);
+      await recordAuditLog(
+        {
           actorAdminId: auth.admin.id,
           actorName: auth.admin.name,
-        });
-      }
-    }
-  }
+          actorRole: auth.admin.role,
+          action: 'SERVICE_CREATED',
+          module: 'Services',
+          recordId: rec.id,
+          updatedValue: { name: rec.name, price: rec.price, isActive: rec.isActive },
+        },
+        tx
+      );
 
-  try {
-    await persistStore();
+      return { status: 201 as const, service: rec };
+    });
+
+    if ('error' in created) {
+      return NextResponse.json({ error: created.error }, { status: created.status });
+    }
+    return NextResponse.json({ service: created.service }, { status: 201 });
   } catch (error) {
     const mapped = mapPostgresError(error);
     return NextResponse.json({ error: mapped.error }, { status: mapped.httpStatus });
   }
-
-  await recordAuditLog({
-    actorAdminId: auth.admin.id,
-    actorName: auth.admin.name,
-    actorRole: auth.admin.role,
-    action: 'SERVICE_CREATED',
-    module: 'Services',
-    recordId: created.id,
-    updatedValue: {
-      name: created.name,
-      price: created.price,
-      durationMinutes: created.durationMinutes,
-      confirmationMode: created.confirmationMode,
-      scope: created.scope,
-      isActive: created.isActive,
-    },
-  });
-
-  return NextResponse.json({ service: created }, { status: 201 });
 }
-

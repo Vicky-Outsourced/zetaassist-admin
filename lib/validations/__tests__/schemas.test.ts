@@ -9,7 +9,7 @@ import {
 
 describe('Stage A Zod validation primitives', () => {
   it('validates Store lifecycle status enum values', () => {
-    for (const valid of ['DRAFT', 'ACTIVE', 'TEMPORARILY_DISABLED', 'INACTIVE']) {
+    for (const valid of ['DRAFT', 'ACTIVE', 'TEMPORARILY_CLOSED', 'INACTIVE']) {
       expect(storeLifecycleStatusSchema.safeParse(valid).success).toBe(true);
     }
     expect(storeLifecycleStatusSchema.safeParse('DELETED').success).toBe(false);

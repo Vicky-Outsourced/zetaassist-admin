@@ -1,7 +1,11 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { requireAdmin } from '@/lib/auth/session';
-import { getStore } from '@/lib/db/store';
-import { ensureOrderSourcingInitialized } from '@/lib/services/order-sourcing';
+import { prisma } from '@/lib/db/store';
+import {
+  mapPrismaPriceApprovalToRecord,
+  mapPrismaPurchaseItemSourceToRecord,
+  mapPrismaPurchaseToRecord,
+} from '@/lib/db/mappers';
 import { applyPurchaseAction, BusinessRuleError } from '@/lib/services/operations';
 import { purchaseActionSchema } from '@/lib/validations/schemas';
 
@@ -13,18 +17,38 @@ export async function GET(
   if (!auth.ok) return auth.response;
 
   const { id } = await context.params;
-  const store = getStore();
-  ensureOrderSourcingInitialized(store, { emitHistory: false });
-
-  const p = store.purchases.find((item) => item.id === id);
-  if (!p) {
+  const raw = await prisma.purchase.findUnique({
+    where: { id },
+    include: {
+      customer: true,
+      store: true,
+      cancellationRequests: { orderBy: { createdAt: 'desc' }, take: 1 },
+    },
+  });
+  if (!raw) {
     return NextResponse.json({ error: 'Purchase not found.' }, { status: 404 });
   }
-  const customer = store.customers.find((c) => c.id === p.customerId);
-  const itemSources = store.purchaseItemSources.filter((s) => s.purchaseId === p.id);
-  const priceApprovals = store.orderPriceApprovals.filter(
-    (a) => a.entityType === 'PURCHASE_ITEM' && a.purchaseId === p.id
+
+  const [metaRow, rec, rawSources, rawApprovals] = await Promise.all([
+    prisma.adminEntityMeta.findUnique({
+      where: { entityType_entityId: { entityType: 'PURCHASE', entityId: raw.id } },
+    }),
+    prisma.adminPurchasePaymentReconciliation.findUnique({ where: { purchaseId: raw.id } }),
+    prisma.adminPurchaseItemSource.findMany({ where: { purchaseId: raw.id } }),
+    prisma.storePriceApproval.findMany({
+      where: { purchaseId: raw.id },
+      orderBy: { createdAt: 'desc' },
+    }),
+  ]);
+
+  const p = mapPrismaPurchaseToRecord(
+    raw,
+    (metaRow?.payload ?? {}) as Record<string, unknown>,
+    rec
   );
+  const itemSources = rawSources.map(mapPrismaPurchaseItemSourceToRecord);
+  const priceApprovals = rawApprovals.map(mapPrismaPriceApprovalToRecord);
+
   return NextResponse.json({
     purchase: {
       ...p,
@@ -32,9 +56,9 @@ export async function GET(
       revisedAcceptedTotalAmount: p.revisedAcceptedTotalAmount ?? p.totalAmount,
       itemSources,
       priceApprovals,
-      customerName: customer?.name || 'Unknown Customer',
-      customerMobile: customer?.mobile || '',
-      customerEmail: customer?.email || null,
+      customerName: raw.customer?.name || 'Unknown Customer',
+      customerMobile: raw.customer?.mobile || '',
+      customerEmail: raw.customer?.email || null,
     },
     itemSources,
     priceApprovals,

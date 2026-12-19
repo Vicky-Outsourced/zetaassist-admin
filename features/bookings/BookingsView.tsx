@@ -64,7 +64,8 @@ export function BookingsView() {
   const [storeId, setStoreId] = useState('ALL');
   const [date, setDate] = useState('');
   const [cancellationOnly, setCancellationOnly] = useState(
-    searchParams.get('cancellation') === 'REQUESTED'
+    searchParams.get('cancellation') === 'PENDING' ||
+      searchParams.get('cancellation') === 'REQUESTED'
   );
   const [page, setPage] = useState(1);
 
@@ -94,7 +95,7 @@ export function BookingsView() {
         storeId,
         search,
         ...(date ? { date } : {}),
-        ...(cancellationOnly ? { cancellation: 'REQUESTED' } : {}),
+        ...(cancellationOnly ? { cancellation: 'PENDING' } : {}),
       });
       const res = await apiFetch<BookingsResponse>(`/api/v1/admin/bookings?${qs.toString()}`);
       setData(res);
@@ -176,11 +177,11 @@ export function BookingsView() {
           }}
           options={[
             { value: 'ALL', label: 'All Statuses' },
-            { value: 'PENDING', label: 'Pending' },
+            { value: 'PENDING_CONFIRMATION', label: 'Pending Confirmation' },
             { value: 'CONFIRMED', label: 'Confirmed' },
             { value: 'IN_PROGRESS', label: 'In Progress' },
             { value: 'COMPLETED', label: 'Completed' },
-            { value: 'REJECTED', label: 'Rejected' },
+            { value: 'DECLINED', label: 'Declined' },
             { value: 'CANCELLED', label: 'Cancelled' },
           ]}
         />
@@ -375,7 +376,7 @@ export function BookingsView() {
             />
 
             {/* Pending Cancellation Request Review */}
-            {detail.cancellationRequest === 'REQUESTED' && (
+            {detail.cancellationRequest === 'PENDING' && (
               <div className="p-4 bg-amber-50 border border-amber-200 rounded-md space-y-3">
                 <div className="text-xs font-semibold text-amber-900">
                   Customer Cancellation Request Pending Review
@@ -424,7 +425,7 @@ export function BookingsView() {
             )}
 
             {/* Status Transitions */}
-            {detail.status === 'PENDING' && (
+            {detail.status === 'PENDING_CONFIRMATION' && (
               <div className="space-y-3 pb-5 border-b border-slate-200">
                 <h3 className="text-xs font-semibold text-slate-800">Confirmation Decision</h3>
                 <div className="flex flex-wrap items-center gap-2.5">
@@ -502,7 +503,7 @@ export function BookingsView() {
             )}
 
             {/* Reschedule Section */}
-            {!['COMPLETED', 'REJECTED', 'CANCELLED'].includes(detail.status) && (
+            {!['COMPLETED', 'DECLINED', 'CANCELLED'].includes(detail.status) && (
               <div className="space-y-3 pb-5 border-b border-slate-200">
                 <h3 className="text-xs font-semibold text-slate-800">
                   Reschedule Booking (Preserves Previous Slot)

@@ -1,13 +1,13 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { requireAdmin } from '@/lib/auth/session';
-import { getStore, paginateList } from '@/lib/db/store';
-import { ensureOrderSourcingInitialized } from '@/lib/services/order-sourcing';
+import { paginateList } from '@/lib/db/store';
+import { ensureOrderSourcingInitialized, loadSourcingContext } from '@/lib/services/order-sourcing';
 
 export async function GET(req: NextRequest) {
   const auth = await requireAdmin(req);
   if (!auth.ok) return auth.response;
 
-  const db = getStore();
+  const db = await loadSourcingContext();
   ensureOrderSourcingInitialized(db, { emitHistory: false });
 
   const { searchParams } = new URL(req.url);

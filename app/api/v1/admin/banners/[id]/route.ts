@@ -1,8 +1,9 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { requireAdmin } from '@/lib/auth/session';
-import { getStore, persistStore } from '@/lib/db/store';
+import { prisma } from '@/lib/db/prisma';
 import { recordAuditLog } from '@/lib/services/audit';
 import { bannerSchema } from '@/lib/validations/schemas';
+import type { BannerRecord, PublicationStatus } from '@/types';
 
 export async function PATCH(
   req: NextRequest,
@@ -12,8 +13,7 @@ export async function PATCH(
   if (!auth.ok) return auth.response;
 
   const { id } = await context.params;
-  const db = getStore();
-  const target = db.banners.find((b) => b.id === id);
+  const target = await prisma.promotionalBanner.findUnique({ where: { id } });
   if (!target) {
     return NextResponse.json({ error: 'Banner not found.' }, { status: 404 });
   }
@@ -25,12 +25,15 @@ export async function PATCH(
     return NextResponse.json({ error: 'Invalid request body.' }, { status: 400 });
   }
 
-  const prev = { title: target.title, status: target.status, displayOrder: target.displayOrder };
-  const now = new Date().toISOString();
+  const prevStatus: PublicationStatus = target.isActive ? 'PUBLISHED' : 'DRAFT';
+  const prev = { title: target.title, status: prevStatus, displayOrder: target.displayOrder };
 
+  let updatedRow = target;
   if (Object.keys(body).length === 1 && (body.status === 'DRAFT' || body.status === 'PUBLISHED')) {
-    target.status = body.status;
-    target.updatedAt = now;
+    updatedRow = await prisma.promotionalBanner.update({
+      where: { id },
+      data: { isActive: body.status === 'PUBLISHED' },
+    });
   } else {
     const parsed = bannerSchema.safeParse(body);
     if (!parsed.success) {
@@ -45,10 +48,58 @@ export async function PATCH(
         { status: 400 }
       );
     }
-    Object.assign(target, parsed.data, { updatedAt: now });
+    updatedRow = await prisma.$transaction(async (tx) => {
+      const row = await tx.promotionalBanner.update({
+        where: { id },
+        data: {
+          title: parsed.data.title,
+          ctaLabel: parsed.data.destination,
+          displayOrder: parsed.data.displayOrder,
+          isActive: parsed.data.status === 'PUBLISHED',
+        },
+      });
+      await tx.adminEntityMeta.upsert({
+        where: { entityType_entityId: { entityType: 'PROMOTIONAL_BANNER', entityId: id } },
+        create: {
+          entityType: 'PROMOTIONAL_BANNER',
+          entityId: id,
+          payload: {
+            imageUrl: parsed.data.imageUrl,
+            destination: parsed.data.destination,
+            startDate: parsed.data.startDate,
+            endDate: parsed.data.endDate,
+          },
+        },
+        update: {
+          payload: {
+            imageUrl: parsed.data.imageUrl,
+            destination: parsed.data.destination,
+            startDate: parsed.data.startDate,
+            endDate: parsed.data.endDate,
+          },
+        },
+      });
+      return row;
+    });
   }
 
-  await persistStore();
+  const meta = await prisma.adminEntityMeta.findUnique({
+    where: { entityType_entityId: { entityType: 'PROMOTIONAL_BANNER', entityId: id } },
+  });
+  const mp = (meta?.payload ?? {}) as Record<string, unknown>;
+  const banner: BannerRecord = {
+    id: updatedRow.id,
+    title: updatedRow.title,
+    description: updatedRow.description ?? '',
+    imageUrl: typeof mp.imageUrl === 'string' ? mp.imageUrl : '',
+    destination: typeof mp.destination === 'string' ? mp.destination : updatedRow.ctaLabel ?? '',
+    displayOrder: updatedRow.displayOrder,
+    startDate: typeof mp.startDate === 'string' ? mp.startDate : updatedRow.createdAt.toISOString().slice(0, 10),
+    endDate: typeof mp.endDate === 'string' ? mp.endDate : '2099-12-31',
+    status: updatedRow.isActive ? 'PUBLISHED' : 'DRAFT',
+    createdAt: updatedRow.createdAt.toISOString(),
+    updatedAt: updatedRow.updatedAt.toISOString(),
+  };
 
   await recordAuditLog({
     actorAdminId: auth.admin.id,
@@ -56,12 +107,12 @@ export async function PATCH(
     actorRole: auth.admin.role,
     action: 'BANNER_UPDATED',
     module: 'Banners',
-    recordId: target.id,
+    recordId: banner.id,
     previousValue: prev,
-    updatedValue: { title: target.title, status: target.status, displayOrder: target.displayOrder },
+    updatedValue: { title: banner.title, status: banner.status, displayOrder: banner.displayOrder },
   });
 
-  return NextResponse.json({ banner: target });
+  return NextResponse.json({ banner });
 }
 
 export async function DELETE(
@@ -72,23 +123,28 @@ export async function DELETE(
   if (!auth.ok) return auth.response;
 
   const { id } = await context.params;
-  const db = getStore();
-  const idx = db.banners.findIndex((b) => b.id === id);
-  if (idx === -1) {
+  const target = await prisma.promotionalBanner.findUnique({ where: { id } });
+  if (!target) {
     return NextResponse.json({ error: 'Banner not found.' }, { status: 404 });
   }
 
-  const [removed] = db.banners.splice(idx, 1);
-  await persistStore();
-
-  await recordAuditLog({
-    actorAdminId: auth.admin.id,
-    actorName: auth.admin.name,
-    actorRole: auth.admin.role,
-    action: 'BANNER_DELETED',
-    module: 'Banners',
-    recordId: removed.id,
-    previousValue: { title: removed.title, status: removed.status },
+  await prisma.$transaction(async (tx) => {
+    await tx.promotionalBanner.delete({ where: { id } });
+    await tx.adminEntityMeta.deleteMany({
+      where: { entityType: 'PROMOTIONAL_BANNER', entityId: id },
+    });
+    await recordAuditLog(
+      {
+        actorAdminId: auth.admin.id,
+        actorName: auth.admin.name,
+        actorRole: auth.admin.role,
+        action: 'BANNER_DELETED',
+        module: 'Banners',
+        recordId: target.id,
+        previousValue: { title: target.title },
+      },
+      tx
+    );
   });
 
   return NextResponse.json({ success: true });

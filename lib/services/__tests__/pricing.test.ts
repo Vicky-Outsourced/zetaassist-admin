@@ -285,7 +285,7 @@ describe('pricing service — cheapest eligible product offering selection', () 
       makeCandidate({
         offeringId: 'off_temp_disabled_store',
         storeId: 'str_temp',
-        storeStatus: 'TEMPORARILY_DISABLED',
+        storeStatus: 'TEMPORARILY_CLOSED',
         storeBaseUnitRupees: '55.00',
       }),
       makeCandidate({
