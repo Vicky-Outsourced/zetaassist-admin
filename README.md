@@ -98,12 +98,12 @@ The ZetaAssist Admin Panel is a standalone Next.js full-stack application (front
    cp .env.example .env.local
    ```
    Populate `DATABASE_URL`, `ADMIN_SUPER_EMAIL`, `ADMIN_SUPER_PASSWORD_HASH`, and `SESSION_SECRET`.
-3. **Start the development server (port 3001):**
+3. **Start the development server (port 3000):**
    ```bash
    npm run dev
    ```
 4. **Sign in:**
-   Navigate to `http://localhost:3001/login` and sign in with your configured `ADMIN_SUPER_EMAIL` and password.
+   Navigate to `http://localhost:3000/login` and sign in with your configured `ADMIN_SUPER_EMAIL` and password.
 
 ---
 
@@ -172,7 +172,7 @@ The application builds as a self-contained Next.js standalone server (`next.conf
    ```bash
    npm run build
    ```
-3. Start the production server on port 3001:
+3. Start the production server on port 3000:
    ```bash
    npm run start
    ```

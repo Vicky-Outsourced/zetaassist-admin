@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { Prisma } from '@/lib/generated/prisma';
 import { requireAdmin } from '@/lib/auth/session';
+import { loadEntityMetaMap } from '@/lib/db/entity-meta';
 import {
   mapPrismaProductOfferingToRecord,
   mapPrismaProductToRecord,
@@ -26,13 +27,14 @@ export async function GET(req: NextRequest) {
   const mrpApplicable = searchParams.get('mrpApplicable') || '';
   const brand = (searchParams.get('brand') || '').trim().toLowerCase();
 
-  const [products, exts, cats, stores, offerings, metas] = await Promise.all([
+  const [products, exts, cats, stores, offerings, metas, offeringMetas] = await Promise.all([
     prisma.product.findMany({ orderBy: { createdAt: 'desc' } }),
     prisma.adminProductCatalogExt.findMany(),
     prisma.productCategory.findMany({ orderBy: { displayOrder: 'asc' } }),
     prisma.store.findMany({ orderBy: { code: 'asc' } }),
     prisma.storeProductOffering.findMany(),
     prisma.adminEntityMeta.findMany({ where: { entityType: 'PRODUCT' } }),
+    loadEntityMetaMap(prisma, 'STORE_PRODUCT_OFFERING'),
   ]);
 
   const extMap = new Map(exts.map((e) => [e.productId, e]));
@@ -40,7 +42,9 @@ export async function GET(req: NextRequest) {
   const storeMap = new Map(stores.map((s) => [s.id, s]));
   const metaMap = new Map(metas.map((m) => [m.entityId, m.payload as Record<string, unknown>]));
 
-  const mappedOfferings = offerings.map(mapPrismaProductOfferingToRecord);
+  const mappedOfferings = offerings.map((o) =>
+    mapPrismaProductOfferingToRecord(o, offeringMetas.get(o.id))
+  );
   const offeringsByProduct = new Map<string, typeof mappedOfferings>();
   for (const o of mappedOfferings) {
     const arr = offeringsByProduct.get(o.productId) ?? [];
@@ -215,7 +219,6 @@ export async function POST(req: NextRequest) {
               basePrice: paiseToDecimalString(basePaise),
               isAvailable: true,
               isActive: true,
-              availabilityStatus: 'AVAILABLE',
             },
             update: {},
           });

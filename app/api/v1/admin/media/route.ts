@@ -31,8 +31,8 @@ export async function GET(req: NextRequest) {
       sizeBytes: a.sizeBytes,
       checksum: blob?.checksum ?? a.storageKey,
       url: blob?.dataUrl ?? '',
-      uploadedById: blob?.uploadedBy ?? 'system',
-      uploadedByName: blob?.uploadedBy ?? 'System',
+      uploadedById: blob?.uploadedById ?? 'system',
+      uploadedByName: blob?.uploadedByName ?? 'System',
       createdAt: a.createdAt.toISOString(),
     };
   });
@@ -91,7 +91,7 @@ export async function POST(req: NextRequest) {
             sizeBytes: existingAsset.sizeBytes,
             checksum: existingBlob.checksum,
             dataUrl: existingBlob.dataUrl,
-            uploadedBy: existingBlob.uploadedBy,
+            uploadedBy: existingBlob.uploadedByName,
             createdAt: existingAsset.createdAt.toISOString(),
           },
           deduplicated: true,
@@ -117,7 +117,8 @@ export async function POST(req: NextRequest) {
           fileAssetId: fa.id,
           checksum,
           dataUrl,
-          uploadedBy: auth.admin.name,
+          uploadedById: auth.admin.id,
+          uploadedByName: auth.admin.name,
         },
       });
 
@@ -128,8 +129,8 @@ export async function POST(req: NextRequest) {
         sizeBytes: fa.sizeBytes,
         checksum: blob.checksum,
         url: blob.dataUrl,
-        uploadedById: auth.admin.id,
-        uploadedByName: blob.uploadedBy,
+        uploadedById: blob.uploadedById,
+        uploadedByName: blob.uploadedByName,
         createdAt: fa.createdAt.toISOString(),
       };
 

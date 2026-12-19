@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { requireAdmin } from '@/lib/auth/session';
+import { loadEntityMeta, mergeEntityMeta } from '@/lib/db/entity-meta';
 import {
   mapPrismaStoreToRecord,
   mapPrismaTermsAcceptanceToRecord,
@@ -44,7 +45,8 @@ export async function POST(req: NextRequest) {
         };
       }
 
-      const store = mapPrismaStoreToRecord(storeRow);
+      const existingMeta = await loadEntityMeta(tx, 'STORE', storeRow.id);
+      const store = mapPrismaStoreToRecord(storeRow, [], [], existingMeta);
 
       if (store.status !== 'DRAFT') {
         return {
@@ -55,7 +57,9 @@ export async function POST(req: NextRequest) {
         };
       }
 
-      const ctx = await loadStoreActivationContextFromPrisma(tx, store.id);
+      const ctx = await loadStoreActivationContextFromPrisma(tx, store.id, {
+        preloadedStoreMeta: existingMeta,
+      });
       const evaluation = evaluateStoreActivationPrerequisites(ctx, store, {
         mode: 'ONBOARDING_ACTIVATE',
         candidateAcceptance: {
@@ -110,14 +114,22 @@ export async function POST(req: NextRequest) {
         where: { id: store.id },
         data: {
           status: 'ACTIVE',
-          statusReason: 'Onboarding Step 5 activation completed',
-          statusUpdatedAt: now,
-          statusUpdatedBy: auth.admin.id,
-          activatedAt: now,
-          activatedBy: auth.admin.id,
         },
       });
-      const updatedStore = mapPrismaStoreToRecord(updatedRow);
+      const nextMeta = await mergeEntityMeta(
+        tx,
+        'STORE',
+        store.id,
+        {
+          statusReason: 'Onboarding Step 5 activation completed',
+          statusUpdatedAt: now.toISOString(),
+          statusUpdatedBy: auth.admin.id,
+          activatedAt: now.toISOString(),
+          activatedBy: auth.admin.id,
+        },
+        existingMeta
+      );
+      const updatedStore = mapPrismaStoreToRecord(updatedRow, [], [], nextMeta);
 
       await recordAuditLog(
         {
@@ -143,7 +155,11 @@ export async function POST(req: NextRequest) {
         tx
       );
 
-      const postContext = await loadStoreActivationContextFromPrisma(tx, updatedStore.id);
+      const postContext = {
+        ...ctx,
+        stores: ctx.stores.map((s) => (s.id === updatedStore.id ? updatedStore : s)),
+        storeTermsAcceptances: [acceptance, ...ctx.storeTermsAcceptances],
+      };
       const postEvaluation = evaluateStoreActivationPrerequisites(postContext, updatedStore, {
         mode: 'OPERATIONAL_REACTIVATE',
       });

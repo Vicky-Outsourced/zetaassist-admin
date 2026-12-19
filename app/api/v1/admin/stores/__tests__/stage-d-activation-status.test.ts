@@ -30,6 +30,7 @@ const state = {
   services: [] as Array<Record<string, unknown>>,
   termsVersions: [] as Array<Record<string, unknown>>,
   termsAcceptances: [] as Array<Record<string, unknown>>,
+  entityMetas: new Map<string, Record<string, unknown>>(),
 };
 
 const mocks = vi.hoisted(() => ({
@@ -134,7 +135,39 @@ function buildClient() {
     fAQ: { findMany: vi.fn(async () => []) },
     supportConfiguration: { findUnique: vi.fn(async () => null) },
     adminSettings: { findUnique: vi.fn(async () => null) },
-    adminEntityMeta: { findMany: vi.fn(async () => []) },
+    adminEntityMeta: {
+      findMany: vi.fn(async ({ where }: { where?: { entityType?: string } } = {}) =>
+        Array.from(state.entityMetas.entries())
+          .filter(([k]) => !where?.entityType || k.startsWith(`${where.entityType}:`))
+          .map(([k, payload]) => {
+            const [entityType, entityId] = k.split(':');
+            return { entityType, entityId, payload, updatedAt: new Date() };
+          })
+      ),
+      findUnique: vi.fn(async ({ where }: { where: { entityType_entityId: { entityType: string; entityId: string } } }) => {
+        const key = `${where.entityType_entityId.entityType}:${where.entityType_entityId.entityId}`;
+        const payload = state.entityMetas.get(key);
+        return payload
+          ? {
+              entityType: where.entityType_entityId.entityType,
+              entityId: where.entityType_entityId.entityId,
+              payload,
+              updatedAt: new Date(),
+            }
+          : null;
+      }),
+      upsert: vi.fn(async ({ where, create, update }: { where: { entityType_entityId: { entityType: string; entityId: string } }; create: { payload: Record<string, unknown> }; update: { payload: Record<string, unknown> } }) => {
+        const key = `${where.entityType_entityId.entityType}:${where.entityType_entityId.entityId}`;
+        const payload = state.entityMetas.has(key) ? update.payload : create.payload;
+        state.entityMetas.set(key, payload);
+        return {
+          entityType: where.entityType_entityId.entityType,
+          entityId: where.entityType_entityId.entityId,
+          payload,
+          updatedAt: new Date(),
+        };
+      }),
+    },
     adminProductCatalogExt: { findMany: vi.fn(async () => []) },
     adminServiceCatalogExt: { findMany: vi.fn(async () => []) },
     adminStoreTermsVersion: {
@@ -231,6 +264,7 @@ describe('Stage D Store Onboarding Activation, QR Gate, and TEMPORARILY_CLOSED T
     state.serviceOfferings = [];
     state.termsVersions = [];
     state.termsAcceptances = [];
+    state.entityMetas.clear();
     mocks.requireAdmin.mockReset();
     mocks.requireAdmin.mockResolvedValue(adminAuthSuccess());
   });

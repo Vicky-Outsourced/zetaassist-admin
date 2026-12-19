@@ -129,7 +129,10 @@ export async function POST(
         tx
       );
 
-      const postCtx = await loadStoreActivationContextFromPrisma(tx, store.id);
+      const postCtx = {
+        ...ctx,
+        storeTermsAcceptances: [acceptance, ...ctx.storeTermsAcceptances],
+      };
       const compliance = classifyStoreTermsCompliance(postCtx, store);
 
       return {

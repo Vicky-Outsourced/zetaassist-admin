@@ -4,12 +4,15 @@ import { prisma } from '@/lib/db/prisma';
 import { mapPostgresError } from '@/lib/db/store';
 import { recordAuditLog } from '@/lib/services/audit';
 import {
+  OFFERING_TX_OPTIONS,
   OfferingDomainError,
   buildProductOfferingView,
   buildServiceOfferingView,
   createStoreProductOfferingInPrisma,
   createStoreServiceOfferingInPrisma,
   loadOfferingsContextFromPrisma,
+  loadSingleProductOfferingContextFromPrisma,
+  loadSingleServiceOfferingContextFromPrisma,
 } from '@/lib/services/offerings';
 import { PricingValidationError, paiseToRupeesNumber } from '@/lib/services/pricing';
 import {
@@ -110,7 +113,9 @@ export async function POST(
 
     try {
       const result = await prisma.$transaction(async (tx) => {
-        const ctx = await loadOfferingsContextFromPrisma(tx, id);
+        const ctx = await loadSingleServiceOfferingContextFromPrisma(tx, id, {
+          serviceId: parsed.data.serviceId,
+        });
         const store = ctx.stores.find((s) => s.id === id);
         if (!store) throw new OfferingDomainError('Store not found.', 404);
 
@@ -124,6 +129,7 @@ export async function POST(
           reason: parsed.data.reason ?? null,
           actorAdminId: auth.admin.id,
           actorName: auth.admin.name,
+          existingCtx: ctx,
         });
 
         await recordAuditLog(
@@ -146,7 +152,7 @@ export async function POST(
           tx
         );
         return created;
-      });
+      }, OFFERING_TX_OPTIONS);
 
       return NextResponse.json({ offering: result.view }, { status: 201 });
     } catch (error) {
@@ -171,7 +177,9 @@ export async function POST(
 
   try {
     const result = await prisma.$transaction(async (tx) => {
-      const ctx = await loadOfferingsContextFromPrisma(tx, id);
+      const ctx = await loadSingleProductOfferingContextFromPrisma(tx, id, {
+        productId: parsed.data.productId,
+      });
       const store = ctx.stores.find((s) => s.id === id);
       if (!store) throw new OfferingDomainError('Store not found.', 404);
 
@@ -184,6 +192,7 @@ export async function POST(
         reason: parsed.data.reason ?? null,
         actorAdminId: auth.admin.id,
         actorName: auth.admin.name,
+        existingCtx: ctx,
       });
 
       await recordAuditLog(
@@ -206,7 +215,7 @@ export async function POST(
         tx
       );
       return created;
-    });
+    }, OFFERING_TX_OPTIONS);
 
     return NextResponse.json({ offering: result.view }, { status: 201 });
   } catch (error) {

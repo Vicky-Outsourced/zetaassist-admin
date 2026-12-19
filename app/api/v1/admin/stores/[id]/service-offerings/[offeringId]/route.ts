@@ -4,8 +4,9 @@ import { prisma } from '@/lib/db/prisma';
 import { mapPostgresError } from '@/lib/db/store';
 import { recordAuditLog } from '@/lib/services/audit';
 import {
+  OFFERING_TX_OPTIONS,
   OfferingDomainError,
-  loadOfferingsContextFromPrisma,
+  loadSingleServiceOfferingContextFromPrisma,
   updateStoreServiceOfferingInPrisma,
 } from '@/lib/services/offerings';
 import { PricingValidationError, paiseToRupeesNumber } from '@/lib/services/pricing';
@@ -36,7 +37,7 @@ export async function PATCH(
 
   try {
     const result = await prisma.$transaction(async (tx) => {
-      const ctx = await loadOfferingsContextFromPrisma(tx, id);
+      const ctx = await loadSingleServiceOfferingContextFromPrisma(tx, id, { offeringId });
       const store = ctx.stores.find((s) => s.id === id);
       if (!store) throw new OfferingDomainError('Store not found.', 404);
 
@@ -50,6 +51,7 @@ export async function PATCH(
         reason: parsed.data.reason ?? null,
         actorAdminId: auth.admin.id,
         actorName: auth.admin.name,
+        existingCtx: ctx,
       });
 
       await recordAuditLog(
@@ -76,7 +78,7 @@ export async function PATCH(
         tx
       );
       return updated;
-    });
+    }, OFFERING_TX_OPTIONS);
 
     return NextResponse.json({ offering: result.view });
   } catch (error) {

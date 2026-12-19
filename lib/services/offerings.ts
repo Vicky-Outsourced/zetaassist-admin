@@ -1,5 +1,4 @@
 import type { ZetaDatabaseState } from '@/lib/db/seed-data';
-import type { Prisma } from '@/lib/generated/prisma';
 import {
   mapPrismaProductOfferingToRecord,
   mapPrismaProductToRecord,
@@ -8,6 +7,8 @@ import {
   mapPrismaStoreToRecord,
   paiseToDecimalString,
 } from '@/lib/db/mappers';
+import type { Prisma } from '@/lib/generated/prisma';
+import { loadEntityMeta, loadEntityMetaMap, mergeEntityMeta } from '@/lib/db/entity-meta';
 import type { PrismaTransactionClient } from '@/lib/db/prisma';
 import { generateId } from '@/lib/db/store';
 import {
@@ -35,6 +36,7 @@ export const OFFERING_HISTORY_SNAPSHOT_LIMIT = 1000;
 export const SYSTEM_MIGRATION_ACTOR_ID = 'SYSTEM_MIGRATION';
 export const SYSTEM_MIGRATION_ACTOR_NAME = 'System Backfill';
 export const STAGE_C_BACKFILL_MARKER_KEY = 'stage_c_legacy_offering_backfill_v1';
+export const OFFERING_TX_OPTIONS = { maxWait: 10_000, timeout: 30_000 } as const;
 
 export class OfferingDomainError extends Error {
   httpStatus: number;
@@ -868,32 +870,80 @@ export function ensureLocalStageCOfferingsBackfilled(state: ZetaDatabaseState): 
 
 export async function loadOfferingsContextFromPrisma(
   tx: PrismaTransactionClient,
-  storeId?: string
+  storeId?: string,
+  options?: { scope?: 'ALL' | 'PRODUCTS' | 'SERVICES' }
 ): Promise<ZetaDatabaseState> {
-  const [stores, spo, sso, products, prodExts, prodCats, services, srvExts, srvCats] =
-    await Promise.all([
-      storeId ? tx.store.findMany({ where: { id: storeId } }) : tx.store.findMany(),
-      storeId
+  const scope = options?.scope ?? 'ALL';
+  const loadProducts = scope === 'ALL' || scope === 'PRODUCTS';
+  const loadServices = scope === 'ALL' || scope === 'SERVICES';
+
+  const [
+    stores,
+    spo,
+    sso,
+    products,
+    prodExts,
+    prodCats,
+    services,
+    srvExts,
+    srvCats,
+  ] = await Promise.all([
+    storeId ? tx.store.findMany({ where: { id: storeId } }) : tx.store.findMany(),
+    loadProducts
+      ? storeId
         ? tx.storeProductOffering.findMany({ where: { storeId } })
-        : tx.storeProductOffering.findMany(),
-      storeId
+        : tx.storeProductOffering.findMany()
+      : Promise.resolve([]),
+    loadServices
+      ? storeId
         ? tx.storeServiceOffering.findMany({ where: { storeId } })
-        : tx.storeServiceOffering.findMany(),
-      tx.product.findMany(),
-      tx.adminProductCatalogExt.findMany(),
-      tx.productCategory.findMany({ orderBy: { displayOrder: 'asc' } }),
-      tx.service.findMany(),
-      tx.adminServiceCatalogExt.findMany(),
-      tx.serviceCategory.findMany({ orderBy: { displayOrder: 'asc' } }),
-    ]);
+        : tx.storeServiceOffering.findMany()
+      : Promise.resolve([]),
+    loadProducts ? tx.product.findMany() : Promise.resolve([]),
+    loadProducts ? tx.adminProductCatalogExt.findMany() : Promise.resolve([]),
+    loadProducts
+      ? tx.productCategory.findMany({ orderBy: { displayOrder: 'asc' } })
+      : Promise.resolve([]),
+    loadServices ? tx.service.findMany() : Promise.resolve([]),
+    loadServices ? tx.adminServiceCatalogExt.findMany() : Promise.resolve([]),
+    loadServices
+      ? tx.serviceCategory.findMany({ orderBy: { displayOrder: 'asc' } })
+      : Promise.resolve([]),
+  ]);
+
+  const [storeMetas, prodOfferingMetas, srvOfferingMetas] = await Promise.all([
+    loadEntityMetaMap(
+      tx,
+      'STORE',
+      stores.map((s) => s.id)
+    ),
+    loadProducts
+      ? loadEntityMetaMap(
+          tx,
+          'STORE_PRODUCT_OFFERING',
+          spo.map((o) => o.id)
+        )
+      : Promise.resolve(new Map<string, Record<string, unknown>>()),
+    loadServices
+      ? loadEntityMetaMap(
+          tx,
+          'STORE_SERVICE_OFFERING',
+          sso.map((o) => o.id)
+        )
+      : Promise.resolve(new Map<string, Record<string, unknown>>()),
+  ]);
 
   const prodExtMap = new Map(prodExts.map((e) => [e.productId, e]));
   const srvExtMap = new Map(srvExts.map((e) => [e.serviceId, e]));
 
   return {
-    stores: stores.map((s) => mapPrismaStoreToRecord(s)),
-    storeProductOfferings: spo.map(mapPrismaProductOfferingToRecord),
-    storeServiceOfferings: sso.map(mapPrismaServiceOfferingToRecord),
+    stores: stores.map((s) => mapPrismaStoreToRecord(s, [], [], storeMetas.get(s.id))),
+    storeProductOfferings: spo.map((o) =>
+      mapPrismaProductOfferingToRecord(o, prodOfferingMetas.get(o.id))
+    ),
+    storeServiceOfferings: sso.map((o) =>
+      mapPrismaServiceOfferingToRecord(o, srvOfferingMetas.get(o.id))
+    ),
     products: products.map((p) => mapPrismaProductToRecord(p, prodExtMap.get(p.id))),
     productCategories: prodCats.map((c) => ({
       id: c.id,
@@ -920,6 +970,150 @@ export async function loadOfferingsContextFromPrisma(
   } as unknown as ZetaDatabaseState;
 }
 
+export async function loadSingleProductOfferingContextFromPrisma(
+  tx: PrismaTransactionClient,
+  storeId: string,
+  target: { productId?: string; offeringId?: string }
+): Promise<ZetaDatabaseState> {
+  const storeRow = await tx.store.findUnique({ where: { id: storeId } });
+  const store = storeRow ? mapPrismaStoreToRecord(storeRow, [], [], null) : null;
+  if (!store) {
+    return {
+      stores: [],
+      storeProductOfferings: [],
+      storeServiceOfferings: [],
+      products: [],
+      productCategories: [],
+      services: [],
+      serviceCategories: [],
+      offeringAuditHistory: [],
+    } as unknown as ZetaDatabaseState;
+  }
+
+  let offeringRow = null;
+  if (target.offeringId) {
+    offeringRow = await tx.storeProductOffering.findUnique({
+      where: { id: target.offeringId },
+    });
+  } else if (target.productId) {
+    offeringRow = await tx.storeProductOffering.findUnique({
+      where: { storeId_productId: { storeId, productId: target.productId } },
+    });
+  }
+
+  const productId = offeringRow?.productId ?? target.productId;
+  const productRow = productId
+    ? await tx.product.findUnique({ where: { id: productId } })
+    : null;
+  const [extRow, catRow, offeringMeta] = productRow
+    ? await Promise.all([
+        tx.adminProductCatalogExt.findUnique({ where: { productId: productRow.id } }),
+        tx.productCategory.findUnique({ where: { id: productRow.categoryId } }),
+        offeringRow
+          ? loadEntityMeta(tx, 'STORE_PRODUCT_OFFERING', offeringRow.id)
+          : Promise.resolve(null),
+      ])
+    : [null, null, null];
+
+  return {
+    stores: [store],
+    storeProductOfferings: offeringRow
+      ? [mapPrismaProductOfferingToRecord(offeringRow, offeringMeta)]
+      : [],
+    storeServiceOfferings: [],
+    products: productRow ? [mapPrismaProductToRecord(productRow, extRow)] : [],
+    productCategories: catRow
+      ? [
+          {
+            id: catRow.id,
+            name: catRow.name,
+            description: catRow.description ?? '',
+            imageUrl: '',
+            displayOrder: catRow.displayOrder,
+            isActive: catRow.isActive,
+            createdAt: catRow.createdAt.toISOString(),
+            updatedAt: catRow.updatedAt.toISOString(),
+          },
+        ]
+      : [],
+    services: [],
+    serviceCategories: [],
+    offeringAuditHistory: [],
+  } as unknown as ZetaDatabaseState;
+}
+
+export async function loadSingleServiceOfferingContextFromPrisma(
+  tx: PrismaTransactionClient,
+  storeId: string,
+  target: { serviceId?: string; offeringId?: string }
+): Promise<ZetaDatabaseState> {
+  const storeRow = await tx.store.findUnique({ where: { id: storeId } });
+  const store = storeRow ? mapPrismaStoreToRecord(storeRow, [], [], null) : null;
+  if (!store) {
+    return {
+      stores: [],
+      storeProductOfferings: [],
+      storeServiceOfferings: [],
+      products: [],
+      productCategories: [],
+      services: [],
+      serviceCategories: [],
+      offeringAuditHistory: [],
+    } as unknown as ZetaDatabaseState;
+  }
+
+  let offeringRow = null;
+  if (target.offeringId) {
+    offeringRow = await tx.storeServiceOffering.findUnique({
+      where: { id: target.offeringId },
+    });
+  } else if (target.serviceId) {
+    offeringRow = await tx.storeServiceOffering.findUnique({
+      where: { storeId_serviceId: { storeId, serviceId: target.serviceId } },
+    });
+  }
+
+  const serviceId = offeringRow?.serviceId ?? target.serviceId;
+  const serviceRow = serviceId
+    ? await tx.service.findUnique({ where: { id: serviceId } })
+    : null;
+  const [extRow, catRow, offeringMeta] = serviceRow
+    ? await Promise.all([
+        tx.adminServiceCatalogExt.findUnique({ where: { serviceId: serviceRow.id } }),
+        tx.serviceCategory.findUnique({ where: { id: serviceRow.categoryId } }),
+        offeringRow
+          ? loadEntityMeta(tx, 'STORE_SERVICE_OFFERING', offeringRow.id)
+          : Promise.resolve(null),
+      ])
+    : [null, null, null];
+
+  return {
+    stores: [store],
+    storeProductOfferings: [],
+    storeServiceOfferings: offeringRow
+      ? [mapPrismaServiceOfferingToRecord(offeringRow, offeringMeta)]
+      : [],
+    products: [],
+    productCategories: [],
+    services: serviceRow ? [mapPrismaServiceToRecord(serviceRow, extRow)] : [],
+    serviceCategories: catRow
+      ? [
+          {
+            id: catRow.id,
+            name: catRow.name,
+            description: catRow.description ?? '',
+            imageUrl: '',
+            displayOrder: catRow.displayOrder,
+            isActive: catRow.isActive,
+            createdAt: catRow.createdAt.toISOString(),
+            updatedAt: catRow.updatedAt.toISOString(),
+          },
+        ]
+      : [],
+    offeringAuditHistory: [],
+  } as unknown as ZetaDatabaseState;
+}
+
 export async function createStoreProductOfferingInPrisma(
   tx: PrismaTransactionClient,
   params: {
@@ -931,9 +1125,14 @@ export async function createStoreProductOfferingInPrisma(
     reason?: string | null;
     actorAdminId: string;
     actorName: string;
+    existingCtx?: ZetaDatabaseState;
   }
 ) {
-  const ctx = await loadOfferingsContextFromPrisma(tx, params.store.id);
+  const ctx =
+    params.existingCtx ??
+    (await loadSingleProductOfferingContextFromPrisma(tx, params.store.id, {
+      productId: params.productId,
+    }));
   const created = createStoreProductOffering(ctx, params);
 
   const row = await tx.storeProductOffering.create({
@@ -944,8 +1143,23 @@ export async function createStoreProductOfferingInPrisma(
       basePrice: paiseToDecimalString(created.offering.storeSellingPricePaise),
       isAvailable: created.offering.availabilityStatus === 'AVAILABLE',
       isActive: true,
-      availabilityStatus: created.offering.availabilityStatus,
-      storeAttributes: created.offering.storeAttributes as Prisma.InputJsonValue,
+    },
+  });
+  const metaPayload = {
+    availabilityStatus: created.offering.availabilityStatus,
+    storeAttributes: created.offering.storeAttributes,
+  };
+  await tx.adminEntityMeta.upsert({
+    where: {
+      entityType_entityId: { entityType: 'STORE_PRODUCT_OFFERING', entityId: row.id },
+    },
+    create: {
+      entityType: 'STORE_PRODUCT_OFFERING',
+      entityId: row.id,
+      payload: metaPayload as Prisma.InputJsonValue,
+    },
+    update: {
+      payload: metaPayload as Prisma.InputJsonValue,
     },
   });
 
@@ -958,8 +1172,8 @@ export async function createStoreProductOfferingInPrisma(
       itemId: params.productId,
       itemName: created.view.productName,
       eventType: 'OFFERING_CREATED',
-      previousPrice: null,
-      newPrice: paiseToDecimalString(created.offering.storeSellingPricePaise),
+      previousPricePaise: null,
+      newPricePaise: BigInt(Math.round(created.offering.storeSellingPricePaise)),
       previousAvailability: null,
       newAvailability: created.offering.availabilityStatus,
       reason: params.reason ?? null,
@@ -982,9 +1196,14 @@ export async function updateStoreProductOfferingInPrisma(
     reason?: string | null;
     actorAdminId: string;
     actorName: string;
+    existingCtx?: ZetaDatabaseState;
   }
 ) {
-  const ctx = await loadOfferingsContextFromPrisma(tx, params.store.id);
+  const ctx =
+    params.existingCtx ??
+    (await loadSingleProductOfferingContextFromPrisma(tx, params.store.id, {
+      offeringId: params.offeringId,
+    }));
   const updated = updateStoreProductOffering(ctx, params);
 
   await tx.storeProductOffering.update({
@@ -992,9 +1211,11 @@ export async function updateStoreProductOfferingInPrisma(
     data: {
       basePrice: paiseToDecimalString(updated.offering.storeSellingPricePaise),
       isAvailable: updated.offering.availabilityStatus === 'AVAILABLE',
-      availabilityStatus: updated.offering.availabilityStatus,
-      storeAttributes: updated.offering.storeAttributes as Prisma.InputJsonValue,
     },
+  });
+  await mergeEntityMeta(tx, 'STORE_PRODUCT_OFFERING', updated.offering.id, {
+    availabilityStatus: updated.offering.availabilityStatus,
+    storeAttributes: updated.offering.storeAttributes,
   });
 
   for (const h of ctx.offeringAuditHistory) {
@@ -1007,8 +1228,8 @@ export async function updateStoreProductOfferingInPrisma(
         itemId: h.itemId,
         itemName: h.itemName,
         eventType: h.eventType,
-        previousPrice: h.previousPricePaise !== null ? paiseToDecimalString(h.previousPricePaise) : null,
-        newPrice: h.newPricePaise !== null ? paiseToDecimalString(h.newPricePaise) : null,
+        previousPricePaise: h.previousPricePaise !== null ? BigInt(Math.round(h.previousPricePaise)) : null,
+        newPricePaise: h.newPricePaise !== null ? BigInt(Math.round(h.newPricePaise)) : null,
         previousAvailability: h.previousAvailability,
         newAvailability: h.newAvailability,
         reason: h.reason,
@@ -1033,9 +1254,14 @@ export async function createStoreServiceOfferingInPrisma(
     reason?: string | null;
     actorAdminId: string;
     actorName: string;
+    existingCtx?: ZetaDatabaseState;
   }
 ) {
-  const ctx = await loadOfferingsContextFromPrisma(tx, params.store.id);
+  const ctx =
+    params.existingCtx ??
+    (await loadSingleServiceOfferingContextFromPrisma(tx, params.store.id, {
+      serviceId: params.serviceId,
+    }));
   const created = createStoreServiceOffering(ctx, params);
 
   const row = await tx.storeServiceOffering.create({
@@ -1046,9 +1272,24 @@ export async function createStoreServiceOfferingInPrisma(
       storePrice: paiseToDecimalString(created.offering.storePricePaise),
       isAvailable: created.offering.availabilityStatus === 'AVAILABLE',
       isActive: true,
-      availabilityStatus: created.offering.availabilityStatus,
-      offeringNotes: created.offering.offeringNotes,
-      serviceConfig: created.offering.serviceConfig as Prisma.InputJsonValue,
+    },
+  });
+  const metaPayload = {
+    availabilityStatus: created.offering.availabilityStatus,
+    offeringNotes: created.offering.offeringNotes,
+    serviceConfig: created.offering.serviceConfig,
+  };
+  await tx.adminEntityMeta.upsert({
+    where: {
+      entityType_entityId: { entityType: 'STORE_SERVICE_OFFERING', entityId: row.id },
+    },
+    create: {
+      entityType: 'STORE_SERVICE_OFFERING',
+      entityId: row.id,
+      payload: metaPayload as Prisma.InputJsonValue,
+    },
+    update: {
+      payload: metaPayload as Prisma.InputJsonValue,
     },
   });
 
@@ -1061,8 +1302,8 @@ export async function createStoreServiceOfferingInPrisma(
       itemId: params.serviceId,
       itemName: created.view.serviceName,
       eventType: 'OFFERING_CREATED',
-      previousPrice: null,
-      newPrice: paiseToDecimalString(created.offering.storePricePaise),
+      previousPricePaise: null,
+      newPricePaise: BigInt(Math.round(created.offering.storePricePaise)),
       previousAvailability: null,
       newAvailability: created.offering.availabilityStatus,
       reason: params.reason ?? null,
@@ -1086,9 +1327,14 @@ export async function updateStoreServiceOfferingInPrisma(
     reason?: string | null;
     actorAdminId: string;
     actorName: string;
+    existingCtx?: ZetaDatabaseState;
   }
 ) {
-  const ctx = await loadOfferingsContextFromPrisma(tx, params.store.id);
+  const ctx =
+    params.existingCtx ??
+    (await loadSingleServiceOfferingContextFromPrisma(tx, params.store.id, {
+      offeringId: params.offeringId,
+    }));
   const updated = updateStoreServiceOffering(ctx, params);
 
   await tx.storeServiceOffering.update({
@@ -1096,10 +1342,12 @@ export async function updateStoreServiceOfferingInPrisma(
     data: {
       storePrice: paiseToDecimalString(updated.offering.storePricePaise),
       isAvailable: updated.offering.availabilityStatus === 'AVAILABLE',
-      availabilityStatus: updated.offering.availabilityStatus,
-      offeringNotes: updated.offering.offeringNotes,
-      serviceConfig: updated.offering.serviceConfig as Prisma.InputJsonValue,
     },
+  });
+  await mergeEntityMeta(tx, 'STORE_SERVICE_OFFERING', updated.offering.id, {
+    availabilityStatus: updated.offering.availabilityStatus,
+    offeringNotes: updated.offering.offeringNotes,
+    serviceConfig: updated.offering.serviceConfig,
   });
 
   for (const h of ctx.offeringAuditHistory) {
@@ -1112,8 +1360,8 @@ export async function updateStoreServiceOfferingInPrisma(
         itemId: h.itemId,
         itemName: h.itemName,
         eventType: h.eventType,
-        previousPrice: h.previousPricePaise !== null ? paiseToDecimalString(h.previousPricePaise) : null,
-        newPrice: h.newPricePaise !== null ? paiseToDecimalString(h.newPricePaise) : null,
+        previousPricePaise: h.previousPricePaise !== null ? BigInt(Math.round(h.previousPricePaise)) : null,
+        newPricePaise: h.newPricePaise !== null ? BigInt(Math.round(h.newPricePaise)) : null,
         previousAvailability: h.previousAvailability,
         newAvailability: h.newAvailability,
         reason: h.reason,

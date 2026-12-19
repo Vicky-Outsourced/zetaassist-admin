@@ -132,7 +132,6 @@ export async function PATCH(
                 storePrice: paiseToDecimalString(pricePaise),
                 isAvailable: true,
                 isActive: true,
-                availabilityStatus: 'AVAILABLE',
               },
               update: {},
             });

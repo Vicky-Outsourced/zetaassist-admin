@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { requireAdmin } from '@/lib/auth/session';
+import { loadEntityMetaMap, mergeEntityMeta } from '@/lib/db/entity-meta';
 import { mapPrismaStoreToRecord } from '@/lib/db/mappers';
 import { prisma } from '@/lib/db/prisma';
 import { mapPostgresError, paginateList } from '@/lib/db/store';
@@ -68,12 +69,13 @@ export async function GET(req: NextRequest) {
   const search = (searchParams.get('search') || '').trim().toLowerCase();
   const status = searchParams.get('status') || '';
 
-  const [stores, spo, sso, products, services] = await Promise.all([
+  const [stores, spo, sso, products, services, storeMetas] = await Promise.all([
     prisma.store.findMany({ orderBy: { createdAt: 'desc' } }),
     prisma.storeProductOffering.findMany({ select: { storeId: true, productId: true } }),
     prisma.storeServiceOffering.findMany({ select: { storeId: true, serviceId: true } }),
     prisma.product.findMany({ select: { id: true, name: true, isActive: true } }),
     prisma.service.findMany({ select: { id: true, name: true, isActive: true } }),
+    loadEntityMetaMap(prisma, 'STORE'),
   ]);
 
   const prodMap = new Map<string, string[]>();
@@ -90,7 +92,12 @@ export async function GET(req: NextRequest) {
   }
 
   const mappedStores = stores.map((s) =>
-    mapPrismaStoreToRecord(s, prodMap.get(s.id) ?? [], srvMap.get(s.id) ?? [])
+    mapPrismaStoreToRecord(
+      s,
+      prodMap.get(s.id) ?? [],
+      srvMap.get(s.id) ?? [],
+      storeMetas.get(s.id)
+    )
   );
 
   const filtered = mappedStores.filter((s) => {
@@ -184,26 +191,29 @@ export async function POST(req: NextRequest) {
           name: parsed.data.name,
           code: normalizedCode,
           branchArea: parsed.data.branchIdentifier,
-          ownerContactName: parsed.data.ownerContactName,
-          phone: parsed.data.phone,
-          email: parsed.data.email,
-          address: parsed.data.address,
-          latitude: parsed.data.latitude,
-          longitude: parsed.data.longitude,
-          storeType: parsed.data.storeType,
-          registrationType: parsed.data.registrationType ?? null,
-          registrationNumber: parsed.data.registrationNumber ?? null,
-          description: parsed.data.description,
           status: 'DRAFT',
-          statusReason: parsed.data.statusReason ?? null,
-          statusUpdatedAt: now,
-          statusUpdatedBy: auth.admin.id,
-          onboardedByAdminId: auth.admin.id,
-          qrIdentifier,
+          qrIdentifier: qrIdentifier ?? `draft-${normalizedCode.toLowerCase()}`,
         },
       });
 
-      const storeRecord = mapPrismaStoreToRecord(row);
+      const metaPayload = await mergeEntityMeta(tx, 'STORE', row.id, {
+        ownerContactName: parsed.data.ownerContactName,
+        phone: parsed.data.phone,
+        email: parsed.data.email,
+        address: parsed.data.address,
+        latitude: parsed.data.latitude,
+        longitude: parsed.data.longitude,
+        storeType: parsed.data.storeType,
+        registrationType: parsed.data.registrationType ?? null,
+        registrationNumber: parsed.data.registrationNumber ?? null,
+        description: parsed.data.description,
+        statusReason: parsed.data.statusReason ?? null,
+        statusUpdatedAt: now.toISOString(),
+        statusUpdatedBy: auth.admin.id,
+        onboardedByAdminId: auth.admin.id,
+      });
+
+      const storeRecord = mapPrismaStoreToRecord(row, [], [], metaPayload);
 
       await recordAuditLog(
         {

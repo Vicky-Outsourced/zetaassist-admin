@@ -168,7 +168,6 @@ export async function POST(req: NextRequest) {
               storePrice: paiseToDecimalString(pricePaise),
               isAvailable: true,
               isActive: true,
-              availabilityStatus: 'AVAILABLE',
             },
             update: {},
           });

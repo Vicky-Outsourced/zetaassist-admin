@@ -58,6 +58,16 @@ export function decimalToPaiseOrNull(val: unknown): number | null {
   return parseRupeesToPaise(String(val), { allowZero: true });
 }
 
+export function bigIntToPaise(val: bigint | number | null | undefined): number {
+  if (val === null || val === undefined) return 0;
+  return Number(val);
+}
+
+export function bigIntToPaiseOrNull(val: bigint | number | null | undefined): number | null {
+  if (val === null || val === undefined) return null;
+  return Number(val);
+}
+
 export function decimalToRupees(val: unknown): number {
   if (val === null || val === undefined) return 0;
   return Number(val);
@@ -78,51 +88,75 @@ export function mapPrismaStoreToRecord(
     branchArea: string;
     qrIdentifier: string | null;
     status: string;
-    ownerContactName: string | null;
-    phone: string | null;
-    email: string | null;
-    address: string | null;
-    latitude: unknown;
-    longitude: unknown;
-    storeType: string | null;
-    registrationType: string | null;
-    registrationNumber: string | null;
-    description: string | null;
-    statusReason: string | null;
-    statusUpdatedAt: Date | null;
-    statusUpdatedBy: string | null;
-    activatedAt: Date | null;
-    activatedBy: string | null;
-    onboardedByAdminId: string | null;
+    ownerContactName?: string | null;
+    phone?: string | null;
+    email?: string | null;
+    address?: string | null;
+    latitude?: unknown;
+    longitude?: unknown;
+    storeType?: string | null;
+    registrationType?: string | null;
+    registrationNumber?: string | null;
+    description?: string | null;
+    statusReason?: string | null;
+    statusUpdatedAt?: Date | null;
+    statusUpdatedBy?: string | null;
+    activatedAt?: Date | null;
+    activatedBy?: string | null;
+    onboardedByAdminId?: string | null;
     createdAt: Date;
     updatedAt: Date;
   },
   productIds: string[] = [],
-  serviceIds: string[] = []
+  serviceIds: string[] = [],
+  metaPayload?: Record<string, unknown> | null
 ): StoreRecord {
   const status = s.status as StoreLifecycleStatus;
+  const meta = metaPayload ?? {};
+  const str = (key: string, fallback?: string | null) =>
+    typeof meta[key] === 'string' ? (meta[key] as string) : fallback ?? '';
+  const nullableStr = (key: string, fallback?: string | null) =>
+    typeof meta[key] === 'string'
+      ? (meta[key] as string)
+      : meta[key] === null
+        ? null
+        : fallback ?? null;
+  const num = (key: string, fallback?: unknown) => {
+    if (typeof meta[key] === 'number' && Number.isFinite(meta[key] as number)) {
+      return meta[key] as number;
+    }
+    if (fallback !== null && fallback !== undefined) return Number(fallback);
+    return 0;
+  };
+  const iso = (key: string, fallback?: Date | null) =>
+    typeof meta[key] === 'string'
+      ? (meta[key] as string)
+      : fallback
+        ? fallback.toISOString()
+        : null;
+
   return {
     id: s.id,
     name: s.name,
     code: s.code,
     branchIdentifier: s.branchArea,
-    ownerContactName: s.ownerContactName ?? '',
-    phone: s.phone ?? '',
-    email: s.email ?? '',
-    address: s.address ?? '',
-    latitude: s.latitude !== null && s.latitude !== undefined ? Number(s.latitude) : 0,
-    longitude: s.longitude !== null && s.longitude !== undefined ? Number(s.longitude) : 0,
-    storeType: s.storeType ?? '',
-    registrationType: s.registrationType ?? null,
-    registrationNumber: s.registrationNumber ?? null,
-    description: s.description ?? '',
+    ownerContactName: str('ownerContactName', s.ownerContactName),
+    phone: str('phone', s.phone),
+    email: str('email', s.email),
+    address: str('address', s.address),
+    latitude: num('latitude', s.latitude),
+    longitude: num('longitude', s.longitude),
+    storeType: str('storeType', s.storeType),
+    registrationType: nullableStr('registrationType', s.registrationType),
+    registrationNumber: nullableStr('registrationNumber', s.registrationNumber),
+    description: str('description', s.description),
     status,
-    statusReason: s.statusReason ?? null,
-    statusUpdatedAt: s.statusUpdatedAt ? s.statusUpdatedAt.toISOString() : null,
-    statusUpdatedBy: s.statusUpdatedBy ?? null,
-    activatedAt: s.activatedAt ? s.activatedAt.toISOString() : null,
-    activatedBy: s.activatedBy ?? null,
-    onboardedByAdminId: s.onboardedByAdminId ?? null,
+    statusReason: nullableStr('statusReason', s.statusReason),
+    statusUpdatedAt: iso('statusUpdatedAt', s.statusUpdatedAt),
+    statusUpdatedBy: nullableStr('statusUpdatedBy', s.statusUpdatedBy),
+    activatedAt: iso('activatedAt', s.activatedAt),
+    activatedBy: nullableStr('activatedBy', s.activatedBy),
+    onboardedByAdminId: nullableStr('onboardedByAdminId', s.onboardedByAdminId),
     qrIdentifier: s.qrIdentifier ?? null,
     isActive: status === 'ACTIVE',
     productIds,
@@ -132,22 +166,33 @@ export function mapPrismaStoreToRecord(
   };
 }
 
-export function mapPrismaProductOfferingToRecord(o: {
-  id: string;
-  storeId: string;
-  productId: string;
-  basePrice: unknown;
-  isAvailable: boolean;
-  isActive: boolean;
-  availabilityStatus: string | null;
-  storeAttributes: unknown;
-  createdAt: Date;
-  updatedAt: Date;
-}): StoreProductOfferingRecord {
+export function mapPrismaProductOfferingToRecord(
+  o: {
+    id: string;
+    storeId: string;
+    productId: string;
+    basePrice: unknown;
+    isAvailable: boolean;
+    isActive: boolean;
+    availabilityStatus?: string | null;
+    storeAttributes?: unknown;
+    createdAt: Date;
+    updatedAt: Date;
+  },
+  metaPayload?: Record<string, unknown> | null
+): StoreProductOfferingRecord {
+  const meta = metaPayload ?? {};
   const avail: OfferingAvailabilityStatus =
-    (o.availabilityStatus as OfferingAvailabilityStatus | null) ??
+    (typeof meta.availabilityStatus === 'string'
+      ? (meta.availabilityStatus as OfferingAvailabilityStatus)
+      : null) ??
+    (o.availabilityStatus as OfferingAvailabilityStatus | null | undefined) ??
     (o.isAvailable && o.isActive ? 'AVAILABLE' : 'UNAVAILABLE');
   const paise = decimalToPaise(o.basePrice);
+  const storeAttrs =
+    meta.storeAttributes && typeof meta.storeAttributes === 'object'
+      ? (meta.storeAttributes as Record<string, string>)
+      : ((o.storeAttributes ?? {}) as Record<string, string>) || {};
   return {
     id: o.id,
     storeId: o.storeId,
@@ -155,29 +200,42 @@ export function mapPrismaProductOfferingToRecord(o: {
     storeSellingPrice: paiseToRupeesNumber(paise),
     storeSellingPricePaise: paise,
     availabilityStatus: avail,
-    storeAttributes: ((o.storeAttributes ?? {}) as Record<string, string>) || {},
+    storeAttributes: storeAttrs,
     createdAt: o.createdAt.toISOString(),
     updatedAt: o.updatedAt.toISOString(),
   };
 }
 
-export function mapPrismaServiceOfferingToRecord(o: {
-  id: string;
-  storeId: string;
-  serviceId: string;
-  storePrice: unknown;
-  isAvailable: boolean;
-  isActive: boolean;
-  availabilityStatus: string | null;
-  offeringNotes: string;
-  serviceConfig: unknown;
-  createdAt: Date;
-  updatedAt: Date;
-}): StoreServiceOfferingRecord {
+export function mapPrismaServiceOfferingToRecord(
+  o: {
+    id: string;
+    storeId: string;
+    serviceId: string;
+    storePrice: unknown;
+    isAvailable: boolean;
+    isActive: boolean;
+    availabilityStatus?: string | null;
+    offeringNotes?: string;
+    serviceConfig?: unknown;
+    createdAt: Date;
+    updatedAt: Date;
+  },
+  metaPayload?: Record<string, unknown> | null
+): StoreServiceOfferingRecord {
+  const meta = metaPayload ?? {};
   const avail: OfferingAvailabilityStatus =
-    (o.availabilityStatus as OfferingAvailabilityStatus | null) ??
+    (typeof meta.availabilityStatus === 'string'
+      ? (meta.availabilityStatus as OfferingAvailabilityStatus)
+      : null) ??
+    (o.availabilityStatus as OfferingAvailabilityStatus | null | undefined) ??
     (o.isAvailable && o.isActive ? 'AVAILABLE' : 'UNAVAILABLE');
   const paise = decimalToPaise(o.storePrice);
+  const offeringNotes =
+    typeof meta.offeringNotes === 'string' ? meta.offeringNotes : o.offeringNotes ?? '';
+  const serviceConfig =
+    meta.serviceConfig && typeof meta.serviceConfig === 'object'
+      ? (meta.serviceConfig as Record<string, unknown>)
+      : ((o.serviceConfig ?? {}) as Record<string, unknown>) || {};
   return {
     id: o.id,
     storeId: o.storeId,
@@ -185,8 +243,8 @@ export function mapPrismaServiceOfferingToRecord(o: {
     storePrice: paiseToRupeesNumber(paise),
     storePricePaise: paise,
     availabilityStatus: avail,
-    offeringNotes: o.offeringNotes ?? '',
-    serviceConfig: ((o.serviceConfig ?? {}) as Record<string, unknown>) || {},
+    offeringNotes,
+    serviceConfig,
     createdAt: o.createdAt.toISOString(),
     updatedAt: o.updatedAt.toISOString(),
   };
@@ -371,8 +429,10 @@ export function mapPrismaOfferingAuditToRecord(h: {
   itemId: string;
   itemName: string;
   eventType: string;
-  previousPrice: unknown;
-  newPrice: unknown;
+  previousPricePaise?: bigint | number | null;
+  newPricePaise?: bigint | number | null;
+  previousPrice?: unknown;
+  newPrice?: unknown;
   previousAvailability: string | null;
   newAvailability: string | null;
   reason: string | null;
@@ -389,8 +449,14 @@ export function mapPrismaOfferingAuditToRecord(h: {
     itemId: h.itemId,
     itemName: h.itemName,
     eventType: h.eventType as OfferingAuditEventType,
-    previousPricePaise: decimalToPaiseOrNull(h.previousPrice),
-    newPricePaise: decimalToPaiseOrNull(h.newPrice),
+    previousPricePaise:
+      h.previousPricePaise !== undefined
+        ? bigIntToPaiseOrNull(h.previousPricePaise)
+        : decimalToPaiseOrNull(h.previousPrice),
+    newPricePaise:
+      h.newPricePaise !== undefined
+        ? bigIntToPaiseOrNull(h.newPricePaise)
+        : decimalToPaiseOrNull(h.newPrice),
     previousAvailability: (h.previousAvailability as OfferingAvailabilityStatus | null) ?? null,
     newAvailability: (h.newAvailability as OfferingAvailabilityStatus | null) ?? null,
     reason: h.reason,
@@ -400,45 +466,49 @@ export function mapPrismaOfferingAuditToRecord(h: {
   };
 }
 
-export function mapPrismaPriceApprovalToRecord(a: {
-  id: string;
-  scope: string;
-  purchaseId: string | null;
-  purchaseItemRef: string | null;
-  bookingId: string | null;
-  orderReference: string | null;
-  proposedStoreProductOfferingId: string | null;
-  proposedStoreServiceOfferingId: string | null;
-  originalStoreId: string | null;
-  originalStoreCode: string | null;
-  originalStoreNameSnapshot: string | null;
-  originalOfferingId: string | null;
-  proposedStoreId: string;
-  proposedStoreCode: string | null;
-  proposedStoreNameSnapshot: string;
-  originalPrice: unknown;
-  proposedPrice: unknown;
-  priceDifference: unknown;
-  quantity: unknown;
-  orderTotalBefore: unknown;
-  orderTotalAfter: unknown;
-  isConnectedStore: boolean | null;
-  pricingContextStatus: string | null;
-  reason: string;
-  status: string;
-  customerApprovalMethod: string | null;
-  customerApprovalReference: string | null;
-  decisionNotes: string | null;
-  customerNote: string | null;
-  requestedByAdminId: string | null;
-  requestedByAdminName: string | null;
-  requestedAt: Date | null;
-  decidedByAdminId: string | null;
-  decidedByAdminName: string | null;
-  decidedAt: Date | null;
-  createdAt: Date;
-  updatedAt: Date;
-}): OrderPriceApprovalRecord {
+export function mapPrismaPriceApprovalToRecord(
+  a: {
+    id: string;
+    scope: string;
+    purchaseId: string | null;
+    purchaseItemRef?: string | null;
+    bookingId: string | null;
+    orderReference?: string | null;
+    proposedStoreProductOfferingId: string | null;
+    proposedStoreServiceOfferingId: string | null;
+    originalStoreId: string | null;
+    originalStoreCode?: string | null;
+    originalStoreNameSnapshot: string | null;
+    originalOfferingId?: string | null;
+    proposedStoreId: string;
+    proposedStoreCode?: string | null;
+    proposedStoreNameSnapshot: string;
+    originalPrice: unknown;
+    proposedPrice: unknown;
+    priceDifference: unknown;
+    quantity: unknown;
+    orderTotalBefore?: unknown;
+    orderTotalAfter?: unknown;
+    isConnectedStore?: boolean | null;
+    pricingContextStatus?: string | null;
+    reason: string;
+    status: string;
+    customerApprovalMethod?: string | null;
+    customerApprovalReference?: string | null;
+    decisionNotes?: string | null;
+    customerNote: string | null;
+    requestedByAdminId?: string | null;
+    requestedByAdminName?: string | null;
+    requestedAt?: Date | null;
+    decidedByAdminId?: string | null;
+    decidedByAdminName?: string | null;
+    decidedAt: Date | null;
+    createdAt: Date;
+    updatedAt: Date;
+  },
+  metaPayload?: Record<string, unknown> | null
+): OrderPriceApprovalRecord {
+  const meta = metaPayload ?? {};
   const entityType: SourcingEntityType = a.scope === 'BOOKING' ? 'BOOKING' : 'PURCHASE_ITEM';
   const statusMap: Record<string, OrderPriceApprovalStatus> = {
     PENDING: 'PENDING_APPROVAL',
@@ -446,96 +516,123 @@ export function mapPrismaPriceApprovalToRecord(a: {
     REJECTED: 'REJECTED',
     SUPERSEDED: 'CANCELLED',
   };
+  const s = (k: string, f?: string | null) => (typeof meta[k] === 'string' ? (meta[k] as string) : f ?? null);
+  const n = (k: string, f?: unknown) =>
+    typeof meta[k] === 'number' && Number.isFinite(meta[k] as number)
+      ? (meta[k] as number)
+      : decimalToPaise(f);
   return {
     id: a.id,
     entityType,
     purchaseId: a.purchaseId,
-    purchaseItemRef: a.purchaseItemRef,
+    purchaseItemRef: s('purchaseItemRef', a.purchaseItemRef),
     bookingId: a.bookingId,
-    orderReference: a.orderReference ?? a.purchaseId ?? a.bookingId ?? '',
-    productId: null,
-    serviceId: null,
-    itemName: a.proposedStoreNameSnapshot,
+    orderReference: s('orderReference', a.orderReference) ?? a.purchaseId ?? a.bookingId ?? '',
+    productId: s('productId', null),
+    serviceId: s('serviceId', null),
+    itemName: s('itemName', a.proposedStoreNameSnapshot) ?? a.proposedStoreNameSnapshot,
     quantity: a.quantity !== null && a.quantity !== undefined ? Number(a.quantity) : 1,
     status: statusMap[a.status] ?? 'PENDING_APPROVAL',
     previousStoreId: a.originalStoreId,
-    previousStoreCode: a.originalStoreCode,
+    previousStoreCode: s('originalStoreCode', a.originalStoreCode),
     previousStoreName: a.originalStoreNameSnapshot,
-    previousOfferingId: a.originalOfferingId,
+    previousOfferingId: s('originalOfferingId', a.originalOfferingId),
     targetStoreId: a.proposedStoreId,
-    targetStoreCode: a.proposedStoreCode ?? '',
+    targetStoreCode: s('proposedStoreCode', a.proposedStoreCode) ?? '',
     targetStoreName: a.proposedStoreNameSnapshot,
     targetOfferingId:
       a.proposedStoreProductOfferingId ?? a.proposedStoreServiceOfferingId ?? '',
     acceptedUnitPricePaise: decimalToPaise(a.originalPrice),
     proposedUnitPricePaise: decimalToPaise(a.proposedPrice),
-    acceptedTotalPaise: decimalToPaise(a.originalPrice),
-    proposedTotalPaise: decimalToPaise(a.proposedPrice),
+    acceptedTotalPaise: n('acceptedTotalPaise', a.originalPrice),
+    proposedTotalPaise: n('proposedTotalPaise', a.proposedPrice),
     deltaPaise: decimalToPaise(a.priceDifference),
-    orderTotalBeforePaise: decimalToPaise(a.orderTotalBefore),
-    orderTotalAfterPaise: decimalToPaise(a.orderTotalAfter),
-    isConnectedStore: a.isConnectedStore ?? false,
-    pricingContextStatus: (a.pricingContextStatus as SourcingPricingContextStatus) ?? 'UNKNOWN_DEFERRED',
+    orderTotalBeforePaise: n('orderTotalBeforePaise', a.orderTotalBefore),
+    orderTotalAfterPaise: n('orderTotalAfterPaise', a.orderTotalAfter),
+    isConnectedStore:
+      typeof meta.isConnectedStore === 'boolean'
+        ? meta.isConnectedStore
+        : a.isConnectedStore ?? false,
+    pricingContextStatus:
+      ((s('pricingContextStatus', a.pricingContextStatus) as SourcingPricingContextStatus | null) ??
+        'UNKNOWN_DEFERRED'),
     reason: a.reason,
-    customerApprovalMethod: (a.customerApprovalMethod as OrderPriceApprovalRecord['customerApprovalMethod']) ?? null,
-    customerApprovalReference: a.customerApprovalReference,
-    decisionNotes: a.decisionNotes ?? a.customerNote,
-    requestedByAdminId: a.requestedByAdminId ?? '',
-    requestedByAdminName: a.requestedByAdminName ?? 'System',
-    requestedAt: (a.requestedAt ?? a.createdAt).toISOString(),
-    decidedByAdminId: a.decidedByAdminId,
-    decidedByAdminName: a.decidedByAdminName,
+    customerApprovalMethod:
+      (s('customerApprovalMethod', a.customerApprovalMethod) as OrderPriceApprovalRecord['customerApprovalMethod']) ??
+      null,
+    customerApprovalReference: s('customerApprovalReference', a.customerApprovalReference),
+    decisionNotes: s('decisionNotes', a.decisionNotes) ?? a.customerNote,
+    requestedByAdminId: s('requestedByAdminId', a.requestedByAdminId) ?? '',
+    requestedByAdminName: s('requestedByAdminName', a.requestedByAdminName) ?? 'System',
+    requestedAt: s('requestedAt', null) ?? (a.requestedAt ?? a.createdAt).toISOString(),
+    decidedByAdminId: s('decidedByAdminId', a.decidedByAdminId),
+    decidedByAdminName: s('decidedByAdminName', a.decidedByAdminName),
     decidedAt: a.decidedAt ? a.decidedAt.toISOString() : null,
     createdAt: a.createdAt.toISOString(),
     updatedAt: a.updatedAt.toISOString(),
   };
 }
 
-export function mapPrismaSourceChangeToHistoryRecord(h: {
-  id: string;
-  purchaseId: string | null;
-  purchaseItemRef: string | null;
-  bookingId: string | null;
-  orderReference: string | null;
-  eventType: string | null;
-  changeType: string | null;
-  previousStoreId: string | null;
-  previousStoreCode: string | null;
-  newStoreId: string;
-  newStoreCode: string | null;
-  previousStoreProductOfferingId: string | null;
-  newStoreProductOfferingId: string | null;
-  previousStoreServiceOfferingId: string | null;
-  newStoreServiceOfferingId: string | null;
-  previousPrice: unknown;
-  newPrice: unknown;
-  quantity: unknown;
-  orderTotalBefore: unknown;
-  orderTotalAfter: unknown;
-  isConnectedStore: boolean | null;
-  pricingContextStatus: string | null;
-  approvalId: string | null;
-  reason: string | null;
-  actorAdminId: string | null;
-  actorName: string | null;
-  createdAt: Date;
-}): OrderSourcingHistoryRecord {
+export function mapPrismaSourceChangeToHistoryRecord(
+  h: {
+    id: string;
+    purchaseId: string | null;
+    purchaseItemRef?: string | null;
+    bookingId: string | null;
+    orderReference?: string | null;
+    eventType?: string | null;
+    changeType: string | null;
+    previousStoreId: string | null;
+    previousStoreCode?: string | null;
+    newStoreId: string;
+    newStoreCode?: string | null;
+    previousStoreProductOfferingId: string | null;
+    newStoreProductOfferingId: string | null;
+    previousStoreServiceOfferingId: string | null;
+    newStoreServiceOfferingId: string | null;
+    previousPrice: unknown;
+    newPrice: unknown;
+    quantity?: unknown;
+    orderTotalBefore?: unknown;
+    orderTotalAfter?: unknown;
+    isConnectedStore?: boolean | null;
+    pricingContextStatus?: string | null;
+    approvalId?: string | null;
+    reason: string | null;
+    actorAdminId?: string | null;
+    actorName?: string | null;
+    createdAt: Date;
+  },
+  metaPayload?: Record<string, unknown> | null
+): OrderSourcingHistoryRecord {
+  const meta = metaPayload ?? {};
+  const s = (k: string, f?: string | null) => (typeof meta[k] === 'string' ? (meta[k] as string) : f ?? null);
+  const n = (k: string, f?: unknown) =>
+    typeof meta[k] === 'number' && Number.isFinite(meta[k] as number)
+      ? (meta[k] as number)
+      : decimalToPaise(f);
   const isBooking = Boolean(h.bookingId && !h.purchaseId);
-  const qty = h.quantity !== null && h.quantity !== undefined ? Number(h.quantity) : 1;
+  const qty =
+    typeof meta.quantity === 'number' && Number.isFinite(meta.quantity)
+      ? meta.quantity
+      : h.quantity !== null && h.quantity !== undefined
+        ? Number(h.quantity)
+        : 1;
   const prevPaise = decimalToPaise(h.previousPrice);
   const newPaise = decimalToPaise(h.newPrice);
   return {
     id: h.id,
     entityType: isBooking ? 'BOOKING' : 'PURCHASE_ITEM',
     purchaseId: h.purchaseId,
-    purchaseItemRef: h.purchaseItemRef,
+    purchaseItemRef: s('purchaseItemRef', h.purchaseItemRef),
     bookingId: h.bookingId,
-    orderReference: h.orderReference ?? h.purchaseId ?? h.bookingId ?? '',
-    eventType: (h.eventType as OrderSourcingHistoryEventType) ?? 'SOURCE_SWITCHED',
+    orderReference: s('orderReference', h.orderReference) ?? h.purchaseId ?? h.bookingId ?? '',
+    eventType:
+      ((s('eventType', h.eventType) as OrderSourcingHistoryEventType | null) ?? 'SOURCE_SWITCHED'),
     previousStoreId: h.previousStoreId,
-    previousStoreCode: h.previousStoreCode,
+    previousStoreCode: s('previousStoreCode', h.previousStoreCode),
     newStoreId: h.newStoreId,
-    newStoreCode: h.newStoreCode,
+    newStoreCode: s('newStoreCode', h.newStoreCode),
     previousOfferingId: h.previousStoreProductOfferingId ?? h.previousStoreServiceOfferingId,
     newOfferingId: h.newStoreProductOfferingId ?? h.newStoreServiceOfferingId,
     acceptedUnitPricePaise: prevPaise,
@@ -543,14 +640,19 @@ export function mapPrismaSourceChangeToHistoryRecord(h: {
     currentUnitPricePaise: newPaise,
     currentLineTotalPaise: newPaise * qty,
     quantity: qty,
-    orderTotalBeforePaise: decimalToPaise(h.orderTotalBefore),
-    orderTotalAfterPaise: decimalToPaise(h.orderTotalAfter),
-    isConnectedStore: h.isConnectedStore ?? false,
-    pricingContextStatus: (h.pricingContextStatus as SourcingPricingContextStatus) ?? 'UNKNOWN_DEFERRED',
-    approvalId: h.approvalId,
+    orderTotalBeforePaise: n('orderTotalBeforePaise', h.orderTotalBefore),
+    orderTotalAfterPaise: n('orderTotalAfterPaise', h.orderTotalAfter),
+    isConnectedStore:
+      typeof meta.isConnectedStore === 'boolean'
+        ? meta.isConnectedStore
+        : h.isConnectedStore ?? false,
+    pricingContextStatus:
+      ((s('pricingContextStatus', h.pricingContextStatus) as SourcingPricingContextStatus | null) ??
+        'UNKNOWN_DEFERRED'),
+    approvalId: s('approvalId', h.approvalId),
     reason: h.reason,
-    actorAdminId: h.actorAdminId ?? 'system',
-    actorName: h.actorName ?? 'System',
+    actorAdminId: s('actorAdminId', h.actorAdminId) ?? 'system',
+    actorName: s('actorName', h.actorName) ?? 'System',
     createdAt: h.createdAt.toISOString(),
   };
 }
@@ -653,10 +755,14 @@ export function mapPrismaPurchaseItemSourceToRecord(s: {
   currentStoreCode: string | null;
   currentStoreName: string | null;
   currentOfferingId: string | null;
-  acceptedUnitPrice: unknown;
-  acceptedLineTotal: unknown;
-  currentUnitPrice: unknown;
-  currentLineTotal: unknown;
+  acceptedUnitPricePaise?: bigint | number;
+  acceptedLineTotalPaise?: bigint | number;
+  currentUnitPricePaise?: bigint | number;
+  currentLineTotalPaise?: bigint | number;
+  acceptedUnitPrice?: unknown;
+  acceptedLineTotal?: unknown;
+  currentUnitPrice?: unknown;
+  currentLineTotal?: unknown;
   pendingApprovalId: string | null;
   lastPricingContextStatus: string;
   isConnectedStoreContext: boolean;
@@ -685,10 +791,22 @@ export function mapPrismaPurchaseItemSourceToRecord(s: {
     currentStoreCode: s.currentStoreCode,
     currentStoreName: s.currentStoreName,
     currentOfferingId: s.currentOfferingId,
-    acceptedUnitPricePaise: decimalToPaise(s.acceptedUnitPrice),
-    acceptedLineTotalPaise: decimalToPaise(s.acceptedLineTotal),
-    currentUnitPricePaise: decimalToPaise(s.currentUnitPrice),
-    currentLineTotalPaise: decimalToPaise(s.currentLineTotal),
+    acceptedUnitPricePaise:
+      s.acceptedUnitPricePaise !== undefined
+        ? bigIntToPaise(s.acceptedUnitPricePaise)
+        : decimalToPaise(s.acceptedUnitPrice),
+    acceptedLineTotalPaise:
+      s.acceptedLineTotalPaise !== undefined
+        ? bigIntToPaise(s.acceptedLineTotalPaise)
+        : decimalToPaise(s.acceptedLineTotal),
+    currentUnitPricePaise:
+      s.currentUnitPricePaise !== undefined
+        ? bigIntToPaise(s.currentUnitPricePaise)
+        : decimalToPaise(s.currentUnitPrice),
+    currentLineTotalPaise:
+      s.currentLineTotalPaise !== undefined
+        ? bigIntToPaise(s.currentLineTotalPaise)
+        : decimalToPaise(s.currentLineTotal),
     pendingApprovalId: s.pendingApprovalId,
     lastPricingContextStatus: s.lastPricingContextStatus as SourcingPricingContextStatus,
     isConnectedStoreContext: s.isConnectedStoreContext,
@@ -703,15 +821,24 @@ export function mapPrismaPurchaseItemSourceToRecord(s: {
 
 export function mapPrismaPaymentReconciliationToRecord(r: {
   status: string;
-  originalTotal: unknown;
-  revisedAcceptedTotal: unknown;
-  collectedAmount: unknown;
-  overpaymentDelta: unknown;
-  settledOverpayment: unknown;
-  reconciledOverpayment: unknown;
-  remainingUnreconciled: unknown;
-  effectiveNetCollected: unknown;
-  additionalAmountDue: unknown;
+  originalTotalPaise?: bigint | number;
+  revisedAcceptedTotalPaise?: bigint | number;
+  collectedAmountPaise?: bigint | number;
+  overpaymentDeltaPaise?: bigint | number;
+  settledOverpaymentPaise?: bigint | number;
+  reconciledOverpaymentPaise?: bigint | number;
+  remainingUnreconciledPaise?: bigint | number;
+  effectiveNetCollectedPaise?: bigint | number;
+  additionalAmountDuePaise?: bigint | number;
+  originalTotal?: unknown;
+  revisedAcceptedTotal?: unknown;
+  collectedAmount?: unknown;
+  overpaymentDelta?: unknown;
+  settledOverpayment?: unknown;
+  reconciledOverpayment?: unknown;
+  remainingUnreconciled?: unknown;
+  effectiveNetCollected?: unknown;
+  additionalAmountDue?: unknown;
   reconciledVia: string | null;
   reconciliationReference: string | null;
   reconciliationNotes: string | null;
@@ -723,17 +850,19 @@ export function mapPrismaPaymentReconciliationToRecord(r: {
   reconciledByAdminName: string | null;
   history: unknown;
 }): PurchasePaymentReconciliation {
+  const money = (b: bigint | number | undefined, d: unknown) =>
+    b !== undefined ? bigIntToPaise(b) : decimalToPaise(d);
   return {
     status: r.status as PurchaseReconciliationStatus,
-    originalTotalPaise: decimalToPaise(r.originalTotal),
-    revisedAcceptedTotalPaise: decimalToPaise(r.revisedAcceptedTotal),
-    collectedAmountPaise: decimalToPaise(r.collectedAmount),
-    overpaymentDeltaPaise: decimalToPaise(r.overpaymentDelta),
-    settledOverpaymentPaise: decimalToPaise(r.settledOverpayment),
-    reconciledOverpaymentPaise: decimalToPaise(r.reconciledOverpayment),
-    remainingUnreconciledPaise: decimalToPaise(r.remainingUnreconciled),
-    effectiveNetCollectedPaise: decimalToPaise(r.effectiveNetCollected),
-    additionalAmountDuePaise: decimalToPaise(r.additionalAmountDue),
+    originalTotalPaise: money(r.originalTotalPaise, r.originalTotal),
+    revisedAcceptedTotalPaise: money(r.revisedAcceptedTotalPaise, r.revisedAcceptedTotal),
+    collectedAmountPaise: money(r.collectedAmountPaise, r.collectedAmount),
+    overpaymentDeltaPaise: money(r.overpaymentDeltaPaise, r.overpaymentDelta),
+    settledOverpaymentPaise: money(r.settledOverpaymentPaise, r.settledOverpayment),
+    reconciledOverpaymentPaise: money(r.reconciledOverpaymentPaise, r.reconciledOverpayment),
+    remainingUnreconciledPaise: money(r.remainingUnreconciledPaise, r.remainingUnreconciled),
+    effectiveNetCollectedPaise: money(r.effectiveNetCollectedPaise, r.effectiveNetCollected),
+    additionalAmountDuePaise: money(r.additionalAmountDuePaise, r.additionalAmountDue),
     reconciledVia: (r.reconciledVia as 'MANUAL_SETTLEMENT' | 'RECORD_REFUND' | null) ?? null,
     reconciliationReference: r.reconciliationReference,
     reconciliationNotes: r.reconciliationNotes,

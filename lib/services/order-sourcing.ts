@@ -60,6 +60,8 @@ export class OrderSourcingDomainError extends Error {
  * Serializes concurrent Stage E sourcing, approval, reconciliation, and refund-reconciliation
  * operations inside a Prisma transaction against PostgreSQL.
  */
+export const ORDER_SOURCING_TX_OPTIONS = { maxWait: 10_000, timeout: 30_000 } as const;
+
 export async function runWithOrderSourcingCriticalSection<T>(
   operation: (db: ZetaDatabaseState) => Promise<T>
 ): Promise<T> {
@@ -69,7 +71,7 @@ export async function runWithOrderSourcingCriticalSection<T>(
     const result = await operation(db);
     await syncSourcingStateToPrisma(tx, before, db);
     return result;
-  });
+  }, ORDER_SOURCING_TX_OPTIONS);
 }
 
 export function trimOrderSourcingHistorySnapshot(

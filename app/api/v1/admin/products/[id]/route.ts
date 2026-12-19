@@ -1,11 +1,11 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { Prisma } from '@/lib/generated/prisma';
 import { requireAdmin } from '@/lib/auth/session';
+import { loadEntityMetaMap } from '@/lib/db/entity-meta';
 import {
   mapPrismaProductOfferingToRecord,
   mapPrismaProductToRecord,
   paiseToDecimalString,
-  paiseToRupeesNumber,
 } from '@/lib/db/mappers';
 import { prisma } from '@/lib/db/prisma';
 import { mapPostgresError } from '@/lib/db/store';
@@ -154,7 +154,6 @@ export async function PATCH(
                 basePrice: paiseToDecimalString(basePaise),
                 isAvailable: true,
                 isActive: true,
-                availabilityStatus: 'AVAILABLE',
               },
               update: {},
             });
@@ -164,8 +163,15 @@ export async function PATCH(
 
       const updatedRec = mapPrismaProductToRecord(updatedRow, updatedExt, nextMeta);
       const allOfferings = await tx.storeProductOffering.findMany({ where: { productId: id } });
+      const offeringMetas = await loadEntityMetaMap(
+        tx,
+        'STORE_PRODUCT_OFFERING',
+        allOfferings.map((o) => o.id)
+      );
       const fakeCtx = {
-        storeProductOfferings: allOfferings.map(mapPrismaProductOfferingToRecord),
+        storeProductOfferings: allOfferings.map((o) =>
+          mapPrismaProductOfferingToRecord(o, offeringMetas.get(o.id))
+        ),
       } as unknown as ZetaDatabaseState;
       const mrpBlockedOfferingCount = countMrpBlockedOfferingsForProduct(fakeCtx, updatedRec);
 

@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { requireAdmin } from '@/lib/auth/session';
+import { loadEntityMeta, mergeEntityMeta } from '@/lib/db/entity-meta';
 import { mapPrismaStoreToRecord } from '@/lib/db/mappers';
 import { mapPostgresError } from '@/lib/db/store';
 import { recordAuditLog } from '@/lib/services/audit';
@@ -43,7 +44,8 @@ export async function PATCH(
         return { status: 404 as const, body: { error: 'Store not found.' } };
       }
 
-      const target = mapPrismaStoreToRecord(targetRow);
+      const existingMeta = await loadEntityMeta(tx, 'STORE', targetRow.id);
+      const target = mapPrismaStoreToRecord(targetRow, [], [], existingMeta);
       const transition = validateOperationalStatusTransition(
         target.status,
         parsed.data.status
@@ -52,7 +54,9 @@ export async function PATCH(
         return { status: 422 as const, body: { error: transition.error } };
       }
 
-      const ctx = await loadStoreActivationContextFromPrisma(tx, target.id);
+      const ctx = await loadStoreActivationContextFromPrisma(tx, target.id, {
+        preloadedStoreMeta: existingMeta,
+      });
 
       if (parsed.data.status === 'ACTIVE' && target.status !== 'ACTIVE') {
         const evaluation = evaluateStoreActivationPrerequisites(ctx, target, {
@@ -84,12 +88,20 @@ export async function PATCH(
         where: { id: target.id },
         data: {
           status: parsed.data.status as StoreLifecycleStatus,
-          statusReason: parsed.data.reason,
-          statusUpdatedAt: now,
-          statusUpdatedBy: auth.admin.id,
         },
       });
-      const updated = mapPrismaStoreToRecord(updatedRow);
+      const nextMeta = await mergeEntityMeta(
+        tx,
+        'STORE',
+        target.id,
+        {
+          statusReason: parsed.data.reason,
+          statusUpdatedAt: now.toISOString(),
+          statusUpdatedBy: auth.admin.id,
+        },
+        existingMeta
+      );
+      const updated = mapPrismaStoreToRecord(updatedRow, [], [], nextMeta);
 
       await recordAuditLog(
         {

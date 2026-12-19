@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { requireAdmin } from '@/lib/auth/session';
+import { loadEntityMetaMap } from '@/lib/db/entity-meta';
 import { prisma, paginateList } from '@/lib/db/store';
 import { mapPrismaBookingToRecord, mapPrismaPriceApprovalToRecord } from '@/lib/db/mappers';
 
@@ -36,12 +37,18 @@ export async function GET(req: NextRequest) {
   ]);
 
   const metaMap = new Map(metas.map((m) => [m.entityId, (m.payload ?? {}) as Record<string, unknown>]));
+  const approvalIds = bookings
+    .map((b) => b.storePriceApprovals[0]?.id)
+    .filter((aid): aid is string => Boolean(aid));
+  const approvalMetas = await loadEntityMetaMap(prisma, 'STORE_PRICE_APPROVAL', approvalIds);
 
   const enriched = bookings
     .map((raw) => {
       const b = mapPrismaBookingToRecord(raw, metaMap.get(raw.id));
       const pendingRaw = raw.storePriceApprovals[0] ?? null;
-      const pendingApproval = pendingRaw ? mapPrismaPriceApprovalToRecord(pendingRaw) : null;
+      const pendingApproval = pendingRaw
+        ? mapPrismaPriceApprovalToRecord(pendingRaw, approvalMetas.get(pendingRaw.id))
+        : null;
       return {
         ...b,
         customerName: raw.customer?.name || 'Unknown Customer',

@@ -62,6 +62,7 @@ const state = {
       updatedAt: new Date('2026-12-01T00:00:00.000Z'),
     },
   ],
+  entityMetas: new Map<string, Record<string, unknown>>(),
 };
 
 const mocks = vi.hoisted(() => ({
@@ -143,6 +144,39 @@ function buildTx() {
     productCategory: { findMany: vi.fn(async () => []) },
     service: { findMany: vi.fn(async () => []) },
     serviceCategory: { findMany: vi.fn(async () => []) },
+    adminEntityMeta: {
+      findMany: vi.fn(async ({ where }: { where?: { entityType?: string } } = {}) =>
+        Array.from(state.entityMetas.entries())
+          .filter(([k]) => !where?.entityType || k.startsWith(`${where.entityType}:`))
+          .map(([k, payload]) => {
+            const [entityType, entityId] = k.split(':');
+            return { entityType, entityId, payload, updatedAt: new Date() };
+          })
+      ),
+      findUnique: vi.fn(async ({ where }: { where: { entityType_entityId: { entityType: string; entityId: string } } }) => {
+        const key = `${where.entityType_entityId.entityType}:${where.entityType_entityId.entityId}`;
+        const payload = state.entityMetas.get(key);
+        return payload
+          ? {
+              entityType: where.entityType_entityId.entityType,
+              entityId: where.entityType_entityId.entityId,
+              payload,
+              updatedAt: new Date(),
+            }
+          : null;
+      }),
+      upsert: vi.fn(async ({ where, create, update }: { where: { entityType_entityId: { entityType: string; entityId: string } }; create: { payload: Record<string, unknown> }; update: { payload: Record<string, unknown> } }) => {
+        const key = `${where.entityType_entityId.entityType}:${where.entityType_entityId.entityId}`;
+        const payload = state.entityMetas.has(key) ? update.payload : create.payload;
+        state.entityMetas.set(key, payload);
+        return {
+          entityType: where.entityType_entityId.entityType,
+          entityId: where.entityType_entityId.entityId,
+          payload,
+          updatedAt: new Date(),
+        };
+      }),
+    },
     adminProductCatalogExt: { findMany: vi.fn(async () => []) },
     adminServiceCatalogExt: { findMany: vi.fn(async () => []) },
     adminAuditLog: {
@@ -197,6 +231,7 @@ describe('Stage D Store Terms & Acceptances API routes', () => {
   beforeEach(() => {
     state.versions = [];
     state.acceptances = [];
+    state.entityMetas.clear();
     mocks.requireAdmin.mockReset();
     mocks.requireAdmin.mockResolvedValue(adminAuthSuccess());
   });

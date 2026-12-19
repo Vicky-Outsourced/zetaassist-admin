@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { requireAdmin } from '@/lib/auth/session';
+import { loadEntityMetaMap } from '@/lib/db/entity-meta';
 import { prisma } from '@/lib/db/store';
 import {
   mapPrismaPriceApprovalToRecord,
@@ -46,8 +47,15 @@ export async function GET(
     (metaRow?.payload ?? {}) as Record<string, unknown>,
     rec
   );
+  const approvalMetas = await loadEntityMetaMap(
+    prisma,
+    'STORE_PRICE_APPROVAL',
+    rawApprovals.map((a) => a.id)
+  );
   const itemSources = rawSources.map(mapPrismaPurchaseItemSourceToRecord);
-  const priceApprovals = rawApprovals.map(mapPrismaPriceApprovalToRecord);
+  const priceApprovals = rawApprovals.map((a) =>
+    mapPrismaPriceApprovalToRecord(a, approvalMetas.get(a.id))
+  );
 
   return NextResponse.json({
     purchase: {

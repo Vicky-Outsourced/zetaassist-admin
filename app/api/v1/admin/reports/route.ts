@@ -107,8 +107,8 @@ export async function GET(req: NextRequest) {
           const revised =
             typeof meta?.revisedAcceptedTotalAmount === 'number'
               ? meta.revisedAcceptedTotalAmount
-              : rec?.revisedAcceptedTotal != null
-              ? Number(rec.revisedAcceptedTotal)
+              : rec?.revisedAcceptedTotalPaise != null
+              ? Number(rec.revisedAcceptedTotalPaise) / 100
               : totalAmount;
           const paymentStatus = typeof meta?.paymentStatus === 'string' ? meta.paymentStatus : 'UNPAID';
           const fulfilmentStatus = typeof meta?.fulfilmentStatus === 'string' ? meta.fulfilmentStatus : p.status;
@@ -171,8 +171,8 @@ export async function GET(req: NextRequest) {
           const revised =
             typeof meta?.revisedAcceptedTotalAmount === 'number'
               ? meta.revisedAcceptedTotalAmount
-              : rec?.revisedAcceptedTotal != null
-              ? Number(rec.revisedAcceptedTotal)
+              : rec?.revisedAcceptedTotalPaise != null
+              ? Number(rec.revisedAcceptedTotalPaise) / 100
               : totalAmount;
           return {
             reference: p.reference,

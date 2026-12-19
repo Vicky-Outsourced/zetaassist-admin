@@ -6846,7 +6846,6 @@ export namespace Prisma {
     proposedStorePriceApprovals: number
     previousStoreSourceChanges: number
     newStoreSourceChanges: number
-    termsAcceptances: number
   }
 
   export type StoreCountOutputTypeSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
@@ -6861,7 +6860,6 @@ export namespace Prisma {
     proposedStorePriceApprovals?: boolean | StoreCountOutputTypeCountProposedStorePriceApprovalsArgs
     previousStoreSourceChanges?: boolean | StoreCountOutputTypeCountPreviousStoreSourceChangesArgs
     newStoreSourceChanges?: boolean | StoreCountOutputTypeCountNewStoreSourceChangesArgs
-    termsAcceptances?: boolean | StoreCountOutputTypeCountTermsAcceptancesArgs
   }
 
   // Custom InputTypes
@@ -6950,13 +6948,6 @@ export namespace Prisma {
    */
   export type StoreCountOutputTypeCountNewStoreSourceChangesArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     where?: StoreSourceChangeWhereInput
-  }
-
-  /**
-   * StoreCountOutputType without action
-   */
-  export type StoreCountOutputTypeCountTermsAcceptancesArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    where?: AdminStoreTermsAcceptanceWhereInput
   }
 
 
@@ -41899,20 +41890,8 @@ export namespace Prisma {
 
   export type AggregateStore = {
     _count: StoreCountAggregateOutputType | null
-    _avg: StoreAvgAggregateOutputType | null
-    _sum: StoreSumAggregateOutputType | null
     _min: StoreMinAggregateOutputType | null
     _max: StoreMaxAggregateOutputType | null
-  }
-
-  export type StoreAvgAggregateOutputType = {
-    latitude: Decimal | null
-    longitude: Decimal | null
-  }
-
-  export type StoreSumAggregateOutputType = {
-    latitude: Decimal | null
-    longitude: Decimal | null
   }
 
   export type StoreMinAggregateOutputType = {
@@ -41922,22 +41901,6 @@ export namespace Prisma {
     branchArea: string | null
     qrIdentifier: string | null
     status: $Enums.StoreStatus | null
-    ownerContactName: string | null
-    phone: string | null
-    email: string | null
-    address: string | null
-    latitude: Decimal | null
-    longitude: Decimal | null
-    storeType: string | null
-    registrationType: string | null
-    registrationNumber: string | null
-    description: string | null
-    statusReason: string | null
-    statusUpdatedAt: Date | null
-    statusUpdatedBy: string | null
-    activatedAt: Date | null
-    activatedBy: string | null
-    onboardedByAdminId: string | null
     createdAt: Date | null
     updatedAt: Date | null
   }
@@ -41949,22 +41912,6 @@ export namespace Prisma {
     branchArea: string | null
     qrIdentifier: string | null
     status: $Enums.StoreStatus | null
-    ownerContactName: string | null
-    phone: string | null
-    email: string | null
-    address: string | null
-    latitude: Decimal | null
-    longitude: Decimal | null
-    storeType: string | null
-    registrationType: string | null
-    registrationNumber: string | null
-    description: string | null
-    statusReason: string | null
-    statusUpdatedAt: Date | null
-    statusUpdatedBy: string | null
-    activatedAt: Date | null
-    activatedBy: string | null
-    onboardedByAdminId: string | null
     createdAt: Date | null
     updatedAt: Date | null
   }
@@ -41976,37 +41923,11 @@ export namespace Prisma {
     branchArea: number
     qrIdentifier: number
     status: number
-    ownerContactName: number
-    phone: number
-    email: number
-    address: number
-    latitude: number
-    longitude: number
-    storeType: number
-    registrationType: number
-    registrationNumber: number
-    description: number
-    statusReason: number
-    statusUpdatedAt: number
-    statusUpdatedBy: number
-    activatedAt: number
-    activatedBy: number
-    onboardedByAdminId: number
     createdAt: number
     updatedAt: number
     _all: number
   }
 
-
-  export type StoreAvgAggregateInputType = {
-    latitude?: true
-    longitude?: true
-  }
-
-  export type StoreSumAggregateInputType = {
-    latitude?: true
-    longitude?: true
-  }
 
   export type StoreMinAggregateInputType = {
     id?: true
@@ -42015,22 +41936,6 @@ export namespace Prisma {
     branchArea?: true
     qrIdentifier?: true
     status?: true
-    ownerContactName?: true
-    phone?: true
-    email?: true
-    address?: true
-    latitude?: true
-    longitude?: true
-    storeType?: true
-    registrationType?: true
-    registrationNumber?: true
-    description?: true
-    statusReason?: true
-    statusUpdatedAt?: true
-    statusUpdatedBy?: true
-    activatedAt?: true
-    activatedBy?: true
-    onboardedByAdminId?: true
     createdAt?: true
     updatedAt?: true
   }
@@ -42042,22 +41947,6 @@ export namespace Prisma {
     branchArea?: true
     qrIdentifier?: true
     status?: true
-    ownerContactName?: true
-    phone?: true
-    email?: true
-    address?: true
-    latitude?: true
-    longitude?: true
-    storeType?: true
-    registrationType?: true
-    registrationNumber?: true
-    description?: true
-    statusReason?: true
-    statusUpdatedAt?: true
-    statusUpdatedBy?: true
-    activatedAt?: true
-    activatedBy?: true
-    onboardedByAdminId?: true
     createdAt?: true
     updatedAt?: true
   }
@@ -42069,22 +41958,6 @@ export namespace Prisma {
     branchArea?: true
     qrIdentifier?: true
     status?: true
-    ownerContactName?: true
-    phone?: true
-    email?: true
-    address?: true
-    latitude?: true
-    longitude?: true
-    storeType?: true
-    registrationType?: true
-    registrationNumber?: true
-    description?: true
-    statusReason?: true
-    statusUpdatedAt?: true
-    statusUpdatedBy?: true
-    activatedAt?: true
-    activatedBy?: true
-    onboardedByAdminId?: true
     createdAt?: true
     updatedAt?: true
     _all?: true
@@ -42128,18 +42001,6 @@ export namespace Prisma {
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
      * 
-     * Select which fields to average
-    **/
-    _avg?: StoreAvgAggregateInputType
-    /**
-     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
-     * 
-     * Select which fields to sum
-    **/
-    _sum?: StoreSumAggregateInputType
-    /**
-     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
-     * 
      * Select which fields to find the minimum value
     **/
     _min?: StoreMinAggregateInputType
@@ -42170,8 +42031,6 @@ export namespace Prisma {
     take?: number
     skip?: number
     _count?: StoreCountAggregateInputType | true
-    _avg?: StoreAvgAggregateInputType
-    _sum?: StoreSumAggregateInputType
     _min?: StoreMinAggregateInputType
     _max?: StoreMaxAggregateInputType
   }
@@ -42181,29 +42040,11 @@ export namespace Prisma {
     code: string
     name: string
     branchArea: string
-    qrIdentifier: string | null
+    qrIdentifier: string
     status: $Enums.StoreStatus
-    ownerContactName: string | null
-    phone: string | null
-    email: string | null
-    address: string | null
-    latitude: Decimal | null
-    longitude: Decimal | null
-    storeType: string | null
-    registrationType: string | null
-    registrationNumber: string | null
-    description: string | null
-    statusReason: string | null
-    statusUpdatedAt: Date | null
-    statusUpdatedBy: string | null
-    activatedAt: Date | null
-    activatedBy: string | null
-    onboardedByAdminId: string | null
     createdAt: Date
     updatedAt: Date
     _count: StoreCountAggregateOutputType | null
-    _avg: StoreAvgAggregateOutputType | null
-    _sum: StoreSumAggregateOutputType | null
     _min: StoreMinAggregateOutputType | null
     _max: StoreMaxAggregateOutputType | null
   }
@@ -42229,22 +42070,6 @@ export namespace Prisma {
     branchArea?: boolean
     qrIdentifier?: boolean
     status?: boolean
-    ownerContactName?: boolean
-    phone?: boolean
-    email?: boolean
-    address?: boolean
-    latitude?: boolean
-    longitude?: boolean
-    storeType?: boolean
-    registrationType?: boolean
-    registrationNumber?: boolean
-    description?: boolean
-    statusReason?: boolean
-    statusUpdatedAt?: boolean
-    statusUpdatedBy?: boolean
-    activatedAt?: boolean
-    activatedBy?: boolean
-    onboardedByAdminId?: boolean
     createdAt?: boolean
     updatedAt?: boolean
     memberships?: boolean | Store$membershipsArgs<ExtArgs>
@@ -42258,7 +42083,6 @@ export namespace Prisma {
     proposedStorePriceApprovals?: boolean | Store$proposedStorePriceApprovalsArgs<ExtArgs>
     previousStoreSourceChanges?: boolean | Store$previousStoreSourceChangesArgs<ExtArgs>
     newStoreSourceChanges?: boolean | Store$newStoreSourceChangesArgs<ExtArgs>
-    termsAcceptances?: boolean | Store$termsAcceptancesArgs<ExtArgs>
     _count?: boolean | StoreCountOutputTypeDefaultArgs<ExtArgs>
   }, ExtArgs["result"]["store"]>
 
@@ -42269,22 +42093,6 @@ export namespace Prisma {
     branchArea?: boolean
     qrIdentifier?: boolean
     status?: boolean
-    ownerContactName?: boolean
-    phone?: boolean
-    email?: boolean
-    address?: boolean
-    latitude?: boolean
-    longitude?: boolean
-    storeType?: boolean
-    registrationType?: boolean
-    registrationNumber?: boolean
-    description?: boolean
-    statusReason?: boolean
-    statusUpdatedAt?: boolean
-    statusUpdatedBy?: boolean
-    activatedAt?: boolean
-    activatedBy?: boolean
-    onboardedByAdminId?: boolean
     createdAt?: boolean
     updatedAt?: boolean
   }, ExtArgs["result"]["store"]>
@@ -42296,22 +42104,6 @@ export namespace Prisma {
     branchArea?: boolean
     qrIdentifier?: boolean
     status?: boolean
-    ownerContactName?: boolean
-    phone?: boolean
-    email?: boolean
-    address?: boolean
-    latitude?: boolean
-    longitude?: boolean
-    storeType?: boolean
-    registrationType?: boolean
-    registrationNumber?: boolean
-    description?: boolean
-    statusReason?: boolean
-    statusUpdatedAt?: boolean
-    statusUpdatedBy?: boolean
-    activatedAt?: boolean
-    activatedBy?: boolean
-    onboardedByAdminId?: boolean
     createdAt?: boolean
     updatedAt?: boolean
   }, ExtArgs["result"]["store"]>
@@ -42323,27 +42115,11 @@ export namespace Prisma {
     branchArea?: boolean
     qrIdentifier?: boolean
     status?: boolean
-    ownerContactName?: boolean
-    phone?: boolean
-    email?: boolean
-    address?: boolean
-    latitude?: boolean
-    longitude?: boolean
-    storeType?: boolean
-    registrationType?: boolean
-    registrationNumber?: boolean
-    description?: boolean
-    statusReason?: boolean
-    statusUpdatedAt?: boolean
-    statusUpdatedBy?: boolean
-    activatedAt?: boolean
-    activatedBy?: boolean
-    onboardedByAdminId?: boolean
     createdAt?: boolean
     updatedAt?: boolean
   }
 
-  export type StoreOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "code" | "name" | "branchArea" | "qrIdentifier" | "status" | "ownerContactName" | "phone" | "email" | "address" | "latitude" | "longitude" | "storeType" | "registrationType" | "registrationNumber" | "description" | "statusReason" | "statusUpdatedAt" | "statusUpdatedBy" | "activatedAt" | "activatedBy" | "onboardedByAdminId" | "createdAt" | "updatedAt", ExtArgs["result"]["store"]>
+  export type StoreOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "code" | "name" | "branchArea" | "qrIdentifier" | "status" | "createdAt" | "updatedAt", ExtArgs["result"]["store"]>
   export type StoreInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     memberships?: boolean | Store$membershipsArgs<ExtArgs>
     productOfferings?: boolean | Store$productOfferingsArgs<ExtArgs>
@@ -42356,7 +42132,6 @@ export namespace Prisma {
     proposedStorePriceApprovals?: boolean | Store$proposedStorePriceApprovalsArgs<ExtArgs>
     previousStoreSourceChanges?: boolean | Store$previousStoreSourceChangesArgs<ExtArgs>
     newStoreSourceChanges?: boolean | Store$newStoreSourceChangesArgs<ExtArgs>
-    termsAcceptances?: boolean | Store$termsAcceptancesArgs<ExtArgs>
     _count?: boolean | StoreCountOutputTypeDefaultArgs<ExtArgs>
   }
   export type StoreIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {}
@@ -42376,31 +42151,14 @@ export namespace Prisma {
       proposedStorePriceApprovals: Prisma.$StorePriceApprovalPayload<ExtArgs>[]
       previousStoreSourceChanges: Prisma.$StoreSourceChangePayload<ExtArgs>[]
       newStoreSourceChanges: Prisma.$StoreSourceChangePayload<ExtArgs>[]
-      termsAcceptances: Prisma.$AdminStoreTermsAcceptancePayload<ExtArgs>[]
     }
     scalars: $Extensions.GetPayloadResult<{
       id: string
       code: string
       name: string
       branchArea: string
-      qrIdentifier: string | null
+      qrIdentifier: string
       status: $Enums.StoreStatus
-      ownerContactName: string | null
-      phone: string | null
-      email: string | null
-      address: string | null
-      latitude: Prisma.Decimal | null
-      longitude: Prisma.Decimal | null
-      storeType: string | null
-      registrationType: string | null
-      registrationNumber: string | null
-      description: string | null
-      statusReason: string | null
-      statusUpdatedAt: Date | null
-      statusUpdatedBy: string | null
-      activatedAt: Date | null
-      activatedBy: string | null
-      onboardedByAdminId: string | null
       createdAt: Date
       updatedAt: Date
     }, ExtArgs["result"]["store"]>
@@ -42808,7 +42566,6 @@ export namespace Prisma {
     proposedStorePriceApprovals<T extends Store$proposedStorePriceApprovalsArgs<ExtArgs> = {}>(args?: Subset<T, Store$proposedStorePriceApprovalsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$StorePriceApprovalPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     previousStoreSourceChanges<T extends Store$previousStoreSourceChangesArgs<ExtArgs> = {}>(args?: Subset<T, Store$previousStoreSourceChangesArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$StoreSourceChangePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     newStoreSourceChanges<T extends Store$newStoreSourceChangesArgs<ExtArgs> = {}>(args?: Subset<T, Store$newStoreSourceChangesArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$StoreSourceChangePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
-    termsAcceptances<T extends Store$termsAcceptancesArgs<ExtArgs> = {}>(args?: Subset<T, Store$termsAcceptancesArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$AdminStoreTermsAcceptancePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     /**
      * Attaches callbacks for the resolution and/or rejection of the Promise.
      * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -42844,22 +42601,6 @@ export namespace Prisma {
     readonly branchArea: FieldRef<"Store", 'String'>
     readonly qrIdentifier: FieldRef<"Store", 'String'>
     readonly status: FieldRef<"Store", 'StoreStatus'>
-    readonly ownerContactName: FieldRef<"Store", 'String'>
-    readonly phone: FieldRef<"Store", 'String'>
-    readonly email: FieldRef<"Store", 'String'>
-    readonly address: FieldRef<"Store", 'String'>
-    readonly latitude: FieldRef<"Store", 'Decimal'>
-    readonly longitude: FieldRef<"Store", 'Decimal'>
-    readonly storeType: FieldRef<"Store", 'String'>
-    readonly registrationType: FieldRef<"Store", 'String'>
-    readonly registrationNumber: FieldRef<"Store", 'String'>
-    readonly description: FieldRef<"Store", 'String'>
-    readonly statusReason: FieldRef<"Store", 'String'>
-    readonly statusUpdatedAt: FieldRef<"Store", 'DateTime'>
-    readonly statusUpdatedBy: FieldRef<"Store", 'String'>
-    readonly activatedAt: FieldRef<"Store", 'DateTime'>
-    readonly activatedBy: FieldRef<"Store", 'String'>
-    readonly onboardedByAdminId: FieldRef<"Store", 'String'>
     readonly createdAt: FieldRef<"Store", 'DateTime'>
     readonly updatedAt: FieldRef<"Store", 'DateTime'>
   }
@@ -43516,30 +43257,6 @@ export namespace Prisma {
     take?: number
     skip?: number
     distinct?: StoreSourceChangeScalarFieldEnum | StoreSourceChangeScalarFieldEnum[]
-  }
-
-  /**
-   * Store.termsAcceptances
-   */
-  export type Store$termsAcceptancesArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    /**
-     * Select specific fields to fetch from the AdminStoreTermsAcceptance
-     */
-    select?: AdminStoreTermsAcceptanceSelect<ExtArgs> | null
-    /**
-     * Omit specific fields from the AdminStoreTermsAcceptance
-     */
-    omit?: AdminStoreTermsAcceptanceOmit<ExtArgs> | null
-    /**
-     * Choose, which related nodes to fetch as well
-     */
-    include?: AdminStoreTermsAcceptanceInclude<ExtArgs> | null
-    where?: AdminStoreTermsAcceptanceWhereInput
-    orderBy?: AdminStoreTermsAcceptanceOrderByWithRelationInput | AdminStoreTermsAcceptanceOrderByWithRelationInput[]
-    cursor?: AdminStoreTermsAcceptanceWhereUniqueInput
-    take?: number
-    skip?: number
-    distinct?: AdminStoreTermsAcceptanceScalarFieldEnum | AdminStoreTermsAcceptanceScalarFieldEnum[]
   }
 
   /**
@@ -47990,7 +47707,6 @@ export namespace Prisma {
     basePrice: Decimal | null
     isAvailable: boolean | null
     isActive: boolean | null
-    availabilityStatus: $Enums.OfferingAvailabilityStatus | null
     createdAt: Date | null
     updatedAt: Date | null
   }
@@ -48002,7 +47718,6 @@ export namespace Prisma {
     basePrice: Decimal | null
     isAvailable: boolean | null
     isActive: boolean | null
-    availabilityStatus: $Enums.OfferingAvailabilityStatus | null
     createdAt: Date | null
     updatedAt: Date | null
   }
@@ -48014,8 +47729,6 @@ export namespace Prisma {
     basePrice: number
     isAvailable: number
     isActive: number
-    availabilityStatus: number
-    storeAttributes: number
     createdAt: number
     updatedAt: number
     _all: number
@@ -48037,7 +47750,6 @@ export namespace Prisma {
     basePrice?: true
     isAvailable?: true
     isActive?: true
-    availabilityStatus?: true
     createdAt?: true
     updatedAt?: true
   }
@@ -48049,7 +47761,6 @@ export namespace Prisma {
     basePrice?: true
     isAvailable?: true
     isActive?: true
-    availabilityStatus?: true
     createdAt?: true
     updatedAt?: true
   }
@@ -48061,8 +47772,6 @@ export namespace Prisma {
     basePrice?: true
     isAvailable?: true
     isActive?: true
-    availabilityStatus?: true
-    storeAttributes?: true
     createdAt?: true
     updatedAt?: true
     _all?: true
@@ -48161,8 +47870,6 @@ export namespace Prisma {
     basePrice: Decimal
     isAvailable: boolean
     isActive: boolean
-    availabilityStatus: $Enums.OfferingAvailabilityStatus | null
-    storeAttributes: JsonValue
     createdAt: Date
     updatedAt: Date
     _count: StoreProductOfferingCountAggregateOutputType | null
@@ -48193,8 +47900,6 @@ export namespace Prisma {
     basePrice?: boolean
     isAvailable?: boolean
     isActive?: boolean
-    availabilityStatus?: boolean
-    storeAttributes?: boolean
     createdAt?: boolean
     updatedAt?: boolean
     store?: boolean | StoreDefaultArgs<ExtArgs>
@@ -48214,8 +47919,6 @@ export namespace Prisma {
     basePrice?: boolean
     isAvailable?: boolean
     isActive?: boolean
-    availabilityStatus?: boolean
-    storeAttributes?: boolean
     createdAt?: boolean
     updatedAt?: boolean
     store?: boolean | StoreDefaultArgs<ExtArgs>
@@ -48229,8 +47932,6 @@ export namespace Prisma {
     basePrice?: boolean
     isAvailable?: boolean
     isActive?: boolean
-    availabilityStatus?: boolean
-    storeAttributes?: boolean
     createdAt?: boolean
     updatedAt?: boolean
     store?: boolean | StoreDefaultArgs<ExtArgs>
@@ -48244,13 +47945,11 @@ export namespace Prisma {
     basePrice?: boolean
     isAvailable?: boolean
     isActive?: boolean
-    availabilityStatus?: boolean
-    storeAttributes?: boolean
     createdAt?: boolean
     updatedAt?: boolean
   }
 
-  export type StoreProductOfferingOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "storeId" | "productId" | "basePrice" | "isAvailable" | "isActive" | "availabilityStatus" | "storeAttributes" | "createdAt" | "updatedAt", ExtArgs["result"]["storeProductOffering"]>
+  export type StoreProductOfferingOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "storeId" | "productId" | "basePrice" | "isAvailable" | "isActive" | "createdAt" | "updatedAt", ExtArgs["result"]["storeProductOffering"]>
   export type StoreProductOfferingInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     store?: boolean | StoreDefaultArgs<ExtArgs>
     product?: boolean | ProductDefaultArgs<ExtArgs>
@@ -48288,8 +47987,6 @@ export namespace Prisma {
       basePrice: Prisma.Decimal
       isAvailable: boolean
       isActive: boolean
-      availabilityStatus: $Enums.OfferingAvailabilityStatus | null
-      storeAttributes: Prisma.JsonValue
       createdAt: Date
       updatedAt: Date
     }, ExtArgs["result"]["storeProductOffering"]>
@@ -48728,8 +48425,6 @@ export namespace Prisma {
     readonly basePrice: FieldRef<"StoreProductOffering", 'Decimal'>
     readonly isAvailable: FieldRef<"StoreProductOffering", 'Boolean'>
     readonly isActive: FieldRef<"StoreProductOffering", 'Boolean'>
-    readonly availabilityStatus: FieldRef<"StoreProductOffering", 'OfferingAvailabilityStatus'>
-    readonly storeAttributes: FieldRef<"StoreProductOffering", 'Json'>
     readonly createdAt: FieldRef<"StoreProductOffering", 'DateTime'>
     readonly updatedAt: FieldRef<"StoreProductOffering", 'DateTime'>
   }
@@ -49298,8 +48993,6 @@ export namespace Prisma {
     storePrice: Decimal | null
     isAvailable: boolean | null
     isActive: boolean | null
-    availabilityStatus: $Enums.OfferingAvailabilityStatus | null
-    offeringNotes: string | null
     createdAt: Date | null
     updatedAt: Date | null
   }
@@ -49311,8 +49004,6 @@ export namespace Prisma {
     storePrice: Decimal | null
     isAvailable: boolean | null
     isActive: boolean | null
-    availabilityStatus: $Enums.OfferingAvailabilityStatus | null
-    offeringNotes: string | null
     createdAt: Date | null
     updatedAt: Date | null
   }
@@ -49324,9 +49015,6 @@ export namespace Prisma {
     storePrice: number
     isAvailable: number
     isActive: number
-    availabilityStatus: number
-    offeringNotes: number
-    serviceConfig: number
     createdAt: number
     updatedAt: number
     _all: number
@@ -49348,8 +49036,6 @@ export namespace Prisma {
     storePrice?: true
     isAvailable?: true
     isActive?: true
-    availabilityStatus?: true
-    offeringNotes?: true
     createdAt?: true
     updatedAt?: true
   }
@@ -49361,8 +49047,6 @@ export namespace Prisma {
     storePrice?: true
     isAvailable?: true
     isActive?: true
-    availabilityStatus?: true
-    offeringNotes?: true
     createdAt?: true
     updatedAt?: true
   }
@@ -49374,9 +49058,6 @@ export namespace Prisma {
     storePrice?: true
     isAvailable?: true
     isActive?: true
-    availabilityStatus?: true
-    offeringNotes?: true
-    serviceConfig?: true
     createdAt?: true
     updatedAt?: true
     _all?: true
@@ -49475,9 +49156,6 @@ export namespace Prisma {
     storePrice: Decimal
     isAvailable: boolean
     isActive: boolean
-    availabilityStatus: $Enums.OfferingAvailabilityStatus | null
-    offeringNotes: string
-    serviceConfig: JsonValue
     createdAt: Date
     updatedAt: Date
     _count: StoreServiceOfferingCountAggregateOutputType | null
@@ -49508,9 +49186,6 @@ export namespace Prisma {
     storePrice?: boolean
     isAvailable?: boolean
     isActive?: boolean
-    availabilityStatus?: boolean
-    offeringNotes?: boolean
-    serviceConfig?: boolean
     createdAt?: boolean
     updatedAt?: boolean
     store?: boolean | StoreDefaultArgs<ExtArgs>
@@ -49529,9 +49204,6 @@ export namespace Prisma {
     storePrice?: boolean
     isAvailable?: boolean
     isActive?: boolean
-    availabilityStatus?: boolean
-    offeringNotes?: boolean
-    serviceConfig?: boolean
     createdAt?: boolean
     updatedAt?: boolean
     store?: boolean | StoreDefaultArgs<ExtArgs>
@@ -49545,9 +49217,6 @@ export namespace Prisma {
     storePrice?: boolean
     isAvailable?: boolean
     isActive?: boolean
-    availabilityStatus?: boolean
-    offeringNotes?: boolean
-    serviceConfig?: boolean
     createdAt?: boolean
     updatedAt?: boolean
     store?: boolean | StoreDefaultArgs<ExtArgs>
@@ -49561,14 +49230,11 @@ export namespace Prisma {
     storePrice?: boolean
     isAvailable?: boolean
     isActive?: boolean
-    availabilityStatus?: boolean
-    offeringNotes?: boolean
-    serviceConfig?: boolean
     createdAt?: boolean
     updatedAt?: boolean
   }
 
-  export type StoreServiceOfferingOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "storeId" | "serviceId" | "storePrice" | "isAvailable" | "isActive" | "availabilityStatus" | "offeringNotes" | "serviceConfig" | "createdAt" | "updatedAt", ExtArgs["result"]["storeServiceOffering"]>
+  export type StoreServiceOfferingOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "storeId" | "serviceId" | "storePrice" | "isAvailable" | "isActive" | "createdAt" | "updatedAt", ExtArgs["result"]["storeServiceOffering"]>
   export type StoreServiceOfferingInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     store?: boolean | StoreDefaultArgs<ExtArgs>
     service?: boolean | ServiceDefaultArgs<ExtArgs>
@@ -49604,9 +49270,6 @@ export namespace Prisma {
       storePrice: Prisma.Decimal
       isAvailable: boolean
       isActive: boolean
-      availabilityStatus: $Enums.OfferingAvailabilityStatus | null
-      offeringNotes: string
-      serviceConfig: Prisma.JsonValue
       createdAt: Date
       updatedAt: Date
     }, ExtArgs["result"]["storeServiceOffering"]>
@@ -50044,9 +49707,6 @@ export namespace Prisma {
     readonly storePrice: FieldRef<"StoreServiceOffering", 'Decimal'>
     readonly isAvailable: FieldRef<"StoreServiceOffering", 'Boolean'>
     readonly isActive: FieldRef<"StoreServiceOffering", 'Boolean'>
-    readonly availabilityStatus: FieldRef<"StoreServiceOffering", 'OfferingAvailabilityStatus'>
-    readonly offeringNotes: FieldRef<"StoreServiceOffering", 'String'>
-    readonly serviceConfig: FieldRef<"StoreServiceOffering", 'Json'>
     readonly createdAt: FieldRef<"StoreServiceOffering", 'DateTime'>
     readonly updatedAt: FieldRef<"StoreServiceOffering", 'DateTime'>
   }
@@ -50581,8 +50241,6 @@ export namespace Prisma {
     proposedPrice: Decimal | null
     priceDifference: Decimal | null
     quantity: Decimal | null
-    orderTotalBefore: Decimal | null
-    orderTotalAfter: Decimal | null
   }
 
   export type StorePriceApprovalSumAggregateOutputType = {
@@ -50590,8 +50248,6 @@ export namespace Prisma {
     proposedPrice: Decimal | null
     priceDifference: Decimal | null
     quantity: Decimal | null
-    orderTotalBefore: Decimal | null
-    orderTotalAfter: Decimal | null
   }
 
   export type StorePriceApprovalMinAggregateOutputType = {
@@ -50613,23 +50269,6 @@ export namespace Prisma {
     reason: string | null
     status: $Enums.StorePriceApprovalStatus | null
     customerNote: string | null
-    purchaseItemRef: string | null
-    orderReference: string | null
-    originalStoreCode: string | null
-    proposedStoreCode: string | null
-    originalOfferingId: string | null
-    orderTotalBefore: Decimal | null
-    orderTotalAfter: Decimal | null
-    isConnectedStore: boolean | null
-    pricingContextStatus: string | null
-    customerApprovalMethod: string | null
-    customerApprovalReference: string | null
-    decisionNotes: string | null
-    requestedByAdminId: string | null
-    requestedByAdminName: string | null
-    requestedAt: Date | null
-    decidedByAdminId: string | null
-    decidedByAdminName: string | null
     decidedAt: Date | null
     createdAt: Date | null
     updatedAt: Date | null
@@ -50654,23 +50293,6 @@ export namespace Prisma {
     reason: string | null
     status: $Enums.StorePriceApprovalStatus | null
     customerNote: string | null
-    purchaseItemRef: string | null
-    orderReference: string | null
-    originalStoreCode: string | null
-    proposedStoreCode: string | null
-    originalOfferingId: string | null
-    orderTotalBefore: Decimal | null
-    orderTotalAfter: Decimal | null
-    isConnectedStore: boolean | null
-    pricingContextStatus: string | null
-    customerApprovalMethod: string | null
-    customerApprovalReference: string | null
-    decisionNotes: string | null
-    requestedByAdminId: string | null
-    requestedByAdminName: string | null
-    requestedAt: Date | null
-    decidedByAdminId: string | null
-    decidedByAdminName: string | null
     decidedAt: Date | null
     createdAt: Date | null
     updatedAt: Date | null
@@ -50695,23 +50317,6 @@ export namespace Prisma {
     reason: number
     status: number
     customerNote: number
-    purchaseItemRef: number
-    orderReference: number
-    originalStoreCode: number
-    proposedStoreCode: number
-    originalOfferingId: number
-    orderTotalBefore: number
-    orderTotalAfter: number
-    isConnectedStore: number
-    pricingContextStatus: number
-    customerApprovalMethod: number
-    customerApprovalReference: number
-    decisionNotes: number
-    requestedByAdminId: number
-    requestedByAdminName: number
-    requestedAt: number
-    decidedByAdminId: number
-    decidedByAdminName: number
     decidedAt: number
     createdAt: number
     updatedAt: number
@@ -50724,8 +50329,6 @@ export namespace Prisma {
     proposedPrice?: true
     priceDifference?: true
     quantity?: true
-    orderTotalBefore?: true
-    orderTotalAfter?: true
   }
 
   export type StorePriceApprovalSumAggregateInputType = {
@@ -50733,8 +50336,6 @@ export namespace Prisma {
     proposedPrice?: true
     priceDifference?: true
     quantity?: true
-    orderTotalBefore?: true
-    orderTotalAfter?: true
   }
 
   export type StorePriceApprovalMinAggregateInputType = {
@@ -50756,23 +50357,6 @@ export namespace Prisma {
     reason?: true
     status?: true
     customerNote?: true
-    purchaseItemRef?: true
-    orderReference?: true
-    originalStoreCode?: true
-    proposedStoreCode?: true
-    originalOfferingId?: true
-    orderTotalBefore?: true
-    orderTotalAfter?: true
-    isConnectedStore?: true
-    pricingContextStatus?: true
-    customerApprovalMethod?: true
-    customerApprovalReference?: true
-    decisionNotes?: true
-    requestedByAdminId?: true
-    requestedByAdminName?: true
-    requestedAt?: true
-    decidedByAdminId?: true
-    decidedByAdminName?: true
     decidedAt?: true
     createdAt?: true
     updatedAt?: true
@@ -50797,23 +50381,6 @@ export namespace Prisma {
     reason?: true
     status?: true
     customerNote?: true
-    purchaseItemRef?: true
-    orderReference?: true
-    originalStoreCode?: true
-    proposedStoreCode?: true
-    originalOfferingId?: true
-    orderTotalBefore?: true
-    orderTotalAfter?: true
-    isConnectedStore?: true
-    pricingContextStatus?: true
-    customerApprovalMethod?: true
-    customerApprovalReference?: true
-    decisionNotes?: true
-    requestedByAdminId?: true
-    requestedByAdminName?: true
-    requestedAt?: true
-    decidedByAdminId?: true
-    decidedByAdminName?: true
     decidedAt?: true
     createdAt?: true
     updatedAt?: true
@@ -50838,23 +50405,6 @@ export namespace Prisma {
     reason?: true
     status?: true
     customerNote?: true
-    purchaseItemRef?: true
-    orderReference?: true
-    originalStoreCode?: true
-    proposedStoreCode?: true
-    originalOfferingId?: true
-    orderTotalBefore?: true
-    orderTotalAfter?: true
-    isConnectedStore?: true
-    pricingContextStatus?: true
-    customerApprovalMethod?: true
-    customerApprovalReference?: true
-    decisionNotes?: true
-    requestedByAdminId?: true
-    requestedByAdminName?: true
-    requestedAt?: true
-    decidedByAdminId?: true
-    decidedByAdminName?: true
     decidedAt?: true
     createdAt?: true
     updatedAt?: true
@@ -50966,23 +50516,6 @@ export namespace Prisma {
     reason: string
     status: $Enums.StorePriceApprovalStatus
     customerNote: string | null
-    purchaseItemRef: string | null
-    orderReference: string | null
-    originalStoreCode: string | null
-    proposedStoreCode: string | null
-    originalOfferingId: string | null
-    orderTotalBefore: Decimal | null
-    orderTotalAfter: Decimal | null
-    isConnectedStore: boolean | null
-    pricingContextStatus: string | null
-    customerApprovalMethod: string | null
-    customerApprovalReference: string | null
-    decisionNotes: string | null
-    requestedByAdminId: string | null
-    requestedByAdminName: string | null
-    requestedAt: Date | null
-    decidedByAdminId: string | null
-    decidedByAdminName: string | null
     decidedAt: Date | null
     createdAt: Date
     updatedAt: Date
@@ -51026,23 +50559,6 @@ export namespace Prisma {
     reason?: boolean
     status?: boolean
     customerNote?: boolean
-    purchaseItemRef?: boolean
-    orderReference?: boolean
-    originalStoreCode?: boolean
-    proposedStoreCode?: boolean
-    originalOfferingId?: boolean
-    orderTotalBefore?: boolean
-    orderTotalAfter?: boolean
-    isConnectedStore?: boolean
-    pricingContextStatus?: boolean
-    customerApprovalMethod?: boolean
-    customerApprovalReference?: boolean
-    decisionNotes?: boolean
-    requestedByAdminId?: boolean
-    requestedByAdminName?: boolean
-    requestedAt?: boolean
-    decidedByAdminId?: boolean
-    decidedByAdminName?: boolean
     decidedAt?: boolean
     createdAt?: boolean
     updatedAt?: boolean
@@ -51074,23 +50590,6 @@ export namespace Prisma {
     reason?: boolean
     status?: boolean
     customerNote?: boolean
-    purchaseItemRef?: boolean
-    orderReference?: boolean
-    originalStoreCode?: boolean
-    proposedStoreCode?: boolean
-    originalOfferingId?: boolean
-    orderTotalBefore?: boolean
-    orderTotalAfter?: boolean
-    isConnectedStore?: boolean
-    pricingContextStatus?: boolean
-    customerApprovalMethod?: boolean
-    customerApprovalReference?: boolean
-    decisionNotes?: boolean
-    requestedByAdminId?: boolean
-    requestedByAdminName?: boolean
-    requestedAt?: boolean
-    decidedByAdminId?: boolean
-    decidedByAdminName?: boolean
     decidedAt?: boolean
     createdAt?: boolean
     updatedAt?: boolean
@@ -51122,23 +50621,6 @@ export namespace Prisma {
     reason?: boolean
     status?: boolean
     customerNote?: boolean
-    purchaseItemRef?: boolean
-    orderReference?: boolean
-    originalStoreCode?: boolean
-    proposedStoreCode?: boolean
-    originalOfferingId?: boolean
-    orderTotalBefore?: boolean
-    orderTotalAfter?: boolean
-    isConnectedStore?: boolean
-    pricingContextStatus?: boolean
-    customerApprovalMethod?: boolean
-    customerApprovalReference?: boolean
-    decisionNotes?: boolean
-    requestedByAdminId?: boolean
-    requestedByAdminName?: boolean
-    requestedAt?: boolean
-    decidedByAdminId?: boolean
-    decidedByAdminName?: boolean
     decidedAt?: boolean
     createdAt?: boolean
     updatedAt?: boolean
@@ -51170,29 +50652,12 @@ export namespace Prisma {
     reason?: boolean
     status?: boolean
     customerNote?: boolean
-    purchaseItemRef?: boolean
-    orderReference?: boolean
-    originalStoreCode?: boolean
-    proposedStoreCode?: boolean
-    originalOfferingId?: boolean
-    orderTotalBefore?: boolean
-    orderTotalAfter?: boolean
-    isConnectedStore?: boolean
-    pricingContextStatus?: boolean
-    customerApprovalMethod?: boolean
-    customerApprovalReference?: boolean
-    decisionNotes?: boolean
-    requestedByAdminId?: boolean
-    requestedByAdminName?: boolean
-    requestedAt?: boolean
-    decidedByAdminId?: boolean
-    decidedByAdminName?: boolean
     decidedAt?: boolean
     createdAt?: boolean
     updatedAt?: boolean
   }
 
-  export type StorePriceApprovalOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "customerId" | "scope" | "purchaseId" | "bookingId" | "originalStoreId" | "originalStoreNameSnapshot" | "proposedStoreId" | "proposedStoreNameSnapshot" | "proposedStoreProductOfferingId" | "proposedStoreServiceOfferingId" | "originalPrice" | "proposedPrice" | "priceDifference" | "quantity" | "reason" | "status" | "customerNote" | "purchaseItemRef" | "orderReference" | "originalStoreCode" | "proposedStoreCode" | "originalOfferingId" | "orderTotalBefore" | "orderTotalAfter" | "isConnectedStore" | "pricingContextStatus" | "customerApprovalMethod" | "customerApprovalReference" | "decisionNotes" | "requestedByAdminId" | "requestedByAdminName" | "requestedAt" | "decidedByAdminId" | "decidedByAdminName" | "decidedAt" | "createdAt" | "updatedAt", ExtArgs["result"]["storePriceApproval"]>
+  export type StorePriceApprovalOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "customerId" | "scope" | "purchaseId" | "bookingId" | "originalStoreId" | "originalStoreNameSnapshot" | "proposedStoreId" | "proposedStoreNameSnapshot" | "proposedStoreProductOfferingId" | "proposedStoreServiceOfferingId" | "originalPrice" | "proposedPrice" | "priceDifference" | "quantity" | "reason" | "status" | "customerNote" | "decidedAt" | "createdAt" | "updatedAt", ExtArgs["result"]["storePriceApproval"]>
   export type StorePriceApprovalInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     customer?: boolean | CustomerDefaultArgs<ExtArgs>
     purchase?: boolean | StorePriceApproval$purchaseArgs<ExtArgs>
@@ -51251,23 +50716,6 @@ export namespace Prisma {
       reason: string
       status: $Enums.StorePriceApprovalStatus
       customerNote: string | null
-      purchaseItemRef: string | null
-      orderReference: string | null
-      originalStoreCode: string | null
-      proposedStoreCode: string | null
-      originalOfferingId: string | null
-      orderTotalBefore: Prisma.Decimal | null
-      orderTotalAfter: Prisma.Decimal | null
-      isConnectedStore: boolean | null
-      pricingContextStatus: string | null
-      customerApprovalMethod: string | null
-      customerApprovalReference: string | null
-      decisionNotes: string | null
-      requestedByAdminId: string | null
-      requestedByAdminName: string | null
-      requestedAt: Date | null
-      decidedByAdminId: string | null
-      decidedByAdminName: string | null
       decidedAt: Date | null
       createdAt: Date
       updatedAt: Date
@@ -51719,23 +51167,6 @@ export namespace Prisma {
     readonly reason: FieldRef<"StorePriceApproval", 'String'>
     readonly status: FieldRef<"StorePriceApproval", 'StorePriceApprovalStatus'>
     readonly customerNote: FieldRef<"StorePriceApproval", 'String'>
-    readonly purchaseItemRef: FieldRef<"StorePriceApproval", 'String'>
-    readonly orderReference: FieldRef<"StorePriceApproval", 'String'>
-    readonly originalStoreCode: FieldRef<"StorePriceApproval", 'String'>
-    readonly proposedStoreCode: FieldRef<"StorePriceApproval", 'String'>
-    readonly originalOfferingId: FieldRef<"StorePriceApproval", 'String'>
-    readonly orderTotalBefore: FieldRef<"StorePriceApproval", 'Decimal'>
-    readonly orderTotalAfter: FieldRef<"StorePriceApproval", 'Decimal'>
-    readonly isConnectedStore: FieldRef<"StorePriceApproval", 'Boolean'>
-    readonly pricingContextStatus: FieldRef<"StorePriceApproval", 'String'>
-    readonly customerApprovalMethod: FieldRef<"StorePriceApproval", 'String'>
-    readonly customerApprovalReference: FieldRef<"StorePriceApproval", 'String'>
-    readonly decisionNotes: FieldRef<"StorePriceApproval", 'String'>
-    readonly requestedByAdminId: FieldRef<"StorePriceApproval", 'String'>
-    readonly requestedByAdminName: FieldRef<"StorePriceApproval", 'String'>
-    readonly requestedAt: FieldRef<"StorePriceApproval", 'DateTime'>
-    readonly decidedByAdminId: FieldRef<"StorePriceApproval", 'String'>
-    readonly decidedByAdminName: FieldRef<"StorePriceApproval", 'String'>
     readonly decidedAt: FieldRef<"StorePriceApproval", 'DateTime'>
     readonly createdAt: FieldRef<"StorePriceApproval", 'DateTime'>
     readonly updatedAt: FieldRef<"StorePriceApproval", 'DateTime'>
@@ -52268,17 +51699,11 @@ export namespace Prisma {
   export type StoreSourceChangeAvgAggregateOutputType = {
     previousPrice: Decimal | null
     newPrice: Decimal | null
-    quantity: Decimal | null
-    orderTotalBefore: Decimal | null
-    orderTotalAfter: Decimal | null
   }
 
   export type StoreSourceChangeSumAggregateOutputType = {
     previousPrice: Decimal | null
     newPrice: Decimal | null
-    quantity: Decimal | null
-    orderTotalBefore: Decimal | null
-    orderTotalAfter: Decimal | null
   }
 
   export type StoreSourceChangeMinAggregateOutputType = {
@@ -52286,14 +51711,9 @@ export namespace Prisma {
     purchaseId: string | null
     bookingId: string | null
     changeType: $Enums.StoreSourceChangeType | null
-    eventType: string | null
-    purchaseItemRef: string | null
-    orderReference: string | null
     previousStoreId: string | null
-    previousStoreCode: string | null
     previousStoreNameSnapshot: string | null
     newStoreId: string | null
-    newStoreCode: string | null
     newStoreNameSnapshot: string | null
     previousStoreProductOfferingId: string | null
     newStoreProductOfferingId: string | null
@@ -52301,14 +51721,6 @@ export namespace Prisma {
     newStoreServiceOfferingId: string | null
     previousPrice: Decimal | null
     newPrice: Decimal | null
-    quantity: Decimal | null
-    orderTotalBefore: Decimal | null
-    orderTotalAfter: Decimal | null
-    isConnectedStore: boolean | null
-    pricingContextStatus: string | null
-    approvalId: string | null
-    actorAdminId: string | null
-    actorName: string | null
     reason: string | null
     createdAt: Date | null
   }
@@ -52318,14 +51730,9 @@ export namespace Prisma {
     purchaseId: string | null
     bookingId: string | null
     changeType: $Enums.StoreSourceChangeType | null
-    eventType: string | null
-    purchaseItemRef: string | null
-    orderReference: string | null
     previousStoreId: string | null
-    previousStoreCode: string | null
     previousStoreNameSnapshot: string | null
     newStoreId: string | null
-    newStoreCode: string | null
     newStoreNameSnapshot: string | null
     previousStoreProductOfferingId: string | null
     newStoreProductOfferingId: string | null
@@ -52333,14 +51740,6 @@ export namespace Prisma {
     newStoreServiceOfferingId: string | null
     previousPrice: Decimal | null
     newPrice: Decimal | null
-    quantity: Decimal | null
-    orderTotalBefore: Decimal | null
-    orderTotalAfter: Decimal | null
-    isConnectedStore: boolean | null
-    pricingContextStatus: string | null
-    approvalId: string | null
-    actorAdminId: string | null
-    actorName: string | null
     reason: string | null
     createdAt: Date | null
   }
@@ -52350,14 +51749,9 @@ export namespace Prisma {
     purchaseId: number
     bookingId: number
     changeType: number
-    eventType: number
-    purchaseItemRef: number
-    orderReference: number
     previousStoreId: number
-    previousStoreCode: number
     previousStoreNameSnapshot: number
     newStoreId: number
-    newStoreCode: number
     newStoreNameSnapshot: number
     previousStoreProductOfferingId: number
     newStoreProductOfferingId: number
@@ -52365,14 +51759,6 @@ export namespace Prisma {
     newStoreServiceOfferingId: number
     previousPrice: number
     newPrice: number
-    quantity: number
-    orderTotalBefore: number
-    orderTotalAfter: number
-    isConnectedStore: number
-    pricingContextStatus: number
-    approvalId: number
-    actorAdminId: number
-    actorName: number
     reason: number
     createdAt: number
     _all: number
@@ -52382,17 +51768,11 @@ export namespace Prisma {
   export type StoreSourceChangeAvgAggregateInputType = {
     previousPrice?: true
     newPrice?: true
-    quantity?: true
-    orderTotalBefore?: true
-    orderTotalAfter?: true
   }
 
   export type StoreSourceChangeSumAggregateInputType = {
     previousPrice?: true
     newPrice?: true
-    quantity?: true
-    orderTotalBefore?: true
-    orderTotalAfter?: true
   }
 
   export type StoreSourceChangeMinAggregateInputType = {
@@ -52400,14 +51780,9 @@ export namespace Prisma {
     purchaseId?: true
     bookingId?: true
     changeType?: true
-    eventType?: true
-    purchaseItemRef?: true
-    orderReference?: true
     previousStoreId?: true
-    previousStoreCode?: true
     previousStoreNameSnapshot?: true
     newStoreId?: true
-    newStoreCode?: true
     newStoreNameSnapshot?: true
     previousStoreProductOfferingId?: true
     newStoreProductOfferingId?: true
@@ -52415,14 +51790,6 @@ export namespace Prisma {
     newStoreServiceOfferingId?: true
     previousPrice?: true
     newPrice?: true
-    quantity?: true
-    orderTotalBefore?: true
-    orderTotalAfter?: true
-    isConnectedStore?: true
-    pricingContextStatus?: true
-    approvalId?: true
-    actorAdminId?: true
-    actorName?: true
     reason?: true
     createdAt?: true
   }
@@ -52432,14 +51799,9 @@ export namespace Prisma {
     purchaseId?: true
     bookingId?: true
     changeType?: true
-    eventType?: true
-    purchaseItemRef?: true
-    orderReference?: true
     previousStoreId?: true
-    previousStoreCode?: true
     previousStoreNameSnapshot?: true
     newStoreId?: true
-    newStoreCode?: true
     newStoreNameSnapshot?: true
     previousStoreProductOfferingId?: true
     newStoreProductOfferingId?: true
@@ -52447,14 +51809,6 @@ export namespace Prisma {
     newStoreServiceOfferingId?: true
     previousPrice?: true
     newPrice?: true
-    quantity?: true
-    orderTotalBefore?: true
-    orderTotalAfter?: true
-    isConnectedStore?: true
-    pricingContextStatus?: true
-    approvalId?: true
-    actorAdminId?: true
-    actorName?: true
     reason?: true
     createdAt?: true
   }
@@ -52464,14 +51818,9 @@ export namespace Prisma {
     purchaseId?: true
     bookingId?: true
     changeType?: true
-    eventType?: true
-    purchaseItemRef?: true
-    orderReference?: true
     previousStoreId?: true
-    previousStoreCode?: true
     previousStoreNameSnapshot?: true
     newStoreId?: true
-    newStoreCode?: true
     newStoreNameSnapshot?: true
     previousStoreProductOfferingId?: true
     newStoreProductOfferingId?: true
@@ -52479,14 +51828,6 @@ export namespace Prisma {
     newStoreServiceOfferingId?: true
     previousPrice?: true
     newPrice?: true
-    quantity?: true
-    orderTotalBefore?: true
-    orderTotalAfter?: true
-    isConnectedStore?: true
-    pricingContextStatus?: true
-    approvalId?: true
-    actorAdminId?: true
-    actorName?: true
     reason?: true
     createdAt?: true
     _all?: true
@@ -52582,15 +51923,10 @@ export namespace Prisma {
     id: string
     purchaseId: string | null
     bookingId: string | null
-    changeType: $Enums.StoreSourceChangeType | null
-    eventType: string | null
-    purchaseItemRef: string | null
-    orderReference: string | null
+    changeType: $Enums.StoreSourceChangeType
     previousStoreId: string | null
-    previousStoreCode: string | null
     previousStoreNameSnapshot: string | null
     newStoreId: string
-    newStoreCode: string | null
     newStoreNameSnapshot: string
     previousStoreProductOfferingId: string | null
     newStoreProductOfferingId: string | null
@@ -52598,14 +51934,6 @@ export namespace Prisma {
     newStoreServiceOfferingId: string | null
     previousPrice: Decimal
     newPrice: Decimal
-    quantity: Decimal | null
-    orderTotalBefore: Decimal | null
-    orderTotalAfter: Decimal | null
-    isConnectedStore: boolean | null
-    pricingContextStatus: string | null
-    approvalId: string | null
-    actorAdminId: string | null
-    actorName: string | null
     reason: string | null
     createdAt: Date
     _count: StoreSourceChangeCountAggregateOutputType | null
@@ -52634,14 +51962,9 @@ export namespace Prisma {
     purchaseId?: boolean
     bookingId?: boolean
     changeType?: boolean
-    eventType?: boolean
-    purchaseItemRef?: boolean
-    orderReference?: boolean
     previousStoreId?: boolean
-    previousStoreCode?: boolean
     previousStoreNameSnapshot?: boolean
     newStoreId?: boolean
-    newStoreCode?: boolean
     newStoreNameSnapshot?: boolean
     previousStoreProductOfferingId?: boolean
     newStoreProductOfferingId?: boolean
@@ -52649,14 +51972,6 @@ export namespace Prisma {
     newStoreServiceOfferingId?: boolean
     previousPrice?: boolean
     newPrice?: boolean
-    quantity?: boolean
-    orderTotalBefore?: boolean
-    orderTotalAfter?: boolean
-    isConnectedStore?: boolean
-    pricingContextStatus?: boolean
-    approvalId?: boolean
-    actorAdminId?: boolean
-    actorName?: boolean
     reason?: boolean
     createdAt?: boolean
     purchase?: boolean | StoreSourceChange$purchaseArgs<ExtArgs>
@@ -52674,14 +51989,9 @@ export namespace Prisma {
     purchaseId?: boolean
     bookingId?: boolean
     changeType?: boolean
-    eventType?: boolean
-    purchaseItemRef?: boolean
-    orderReference?: boolean
     previousStoreId?: boolean
-    previousStoreCode?: boolean
     previousStoreNameSnapshot?: boolean
     newStoreId?: boolean
-    newStoreCode?: boolean
     newStoreNameSnapshot?: boolean
     previousStoreProductOfferingId?: boolean
     newStoreProductOfferingId?: boolean
@@ -52689,14 +51999,6 @@ export namespace Prisma {
     newStoreServiceOfferingId?: boolean
     previousPrice?: boolean
     newPrice?: boolean
-    quantity?: boolean
-    orderTotalBefore?: boolean
-    orderTotalAfter?: boolean
-    isConnectedStore?: boolean
-    pricingContextStatus?: boolean
-    approvalId?: boolean
-    actorAdminId?: boolean
-    actorName?: boolean
     reason?: boolean
     createdAt?: boolean
     purchase?: boolean | StoreSourceChange$purchaseArgs<ExtArgs>
@@ -52714,14 +52016,9 @@ export namespace Prisma {
     purchaseId?: boolean
     bookingId?: boolean
     changeType?: boolean
-    eventType?: boolean
-    purchaseItemRef?: boolean
-    orderReference?: boolean
     previousStoreId?: boolean
-    previousStoreCode?: boolean
     previousStoreNameSnapshot?: boolean
     newStoreId?: boolean
-    newStoreCode?: boolean
     newStoreNameSnapshot?: boolean
     previousStoreProductOfferingId?: boolean
     newStoreProductOfferingId?: boolean
@@ -52729,14 +52026,6 @@ export namespace Prisma {
     newStoreServiceOfferingId?: boolean
     previousPrice?: boolean
     newPrice?: boolean
-    quantity?: boolean
-    orderTotalBefore?: boolean
-    orderTotalAfter?: boolean
-    isConnectedStore?: boolean
-    pricingContextStatus?: boolean
-    approvalId?: boolean
-    actorAdminId?: boolean
-    actorName?: boolean
     reason?: boolean
     createdAt?: boolean
     purchase?: boolean | StoreSourceChange$purchaseArgs<ExtArgs>
@@ -52754,14 +52043,9 @@ export namespace Prisma {
     purchaseId?: boolean
     bookingId?: boolean
     changeType?: boolean
-    eventType?: boolean
-    purchaseItemRef?: boolean
-    orderReference?: boolean
     previousStoreId?: boolean
-    previousStoreCode?: boolean
     previousStoreNameSnapshot?: boolean
     newStoreId?: boolean
-    newStoreCode?: boolean
     newStoreNameSnapshot?: boolean
     previousStoreProductOfferingId?: boolean
     newStoreProductOfferingId?: boolean
@@ -52769,19 +52053,11 @@ export namespace Prisma {
     newStoreServiceOfferingId?: boolean
     previousPrice?: boolean
     newPrice?: boolean
-    quantity?: boolean
-    orderTotalBefore?: boolean
-    orderTotalAfter?: boolean
-    isConnectedStore?: boolean
-    pricingContextStatus?: boolean
-    approvalId?: boolean
-    actorAdminId?: boolean
-    actorName?: boolean
     reason?: boolean
     createdAt?: boolean
   }
 
-  export type StoreSourceChangeOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "purchaseId" | "bookingId" | "changeType" | "eventType" | "purchaseItemRef" | "orderReference" | "previousStoreId" | "previousStoreCode" | "previousStoreNameSnapshot" | "newStoreId" | "newStoreCode" | "newStoreNameSnapshot" | "previousStoreProductOfferingId" | "newStoreProductOfferingId" | "previousStoreServiceOfferingId" | "newStoreServiceOfferingId" | "previousPrice" | "newPrice" | "quantity" | "orderTotalBefore" | "orderTotalAfter" | "isConnectedStore" | "pricingContextStatus" | "approvalId" | "actorAdminId" | "actorName" | "reason" | "createdAt", ExtArgs["result"]["storeSourceChange"]>
+  export type StoreSourceChangeOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "purchaseId" | "bookingId" | "changeType" | "previousStoreId" | "previousStoreNameSnapshot" | "newStoreId" | "newStoreNameSnapshot" | "previousStoreProductOfferingId" | "newStoreProductOfferingId" | "previousStoreServiceOfferingId" | "newStoreServiceOfferingId" | "previousPrice" | "newPrice" | "reason" | "createdAt", ExtArgs["result"]["storeSourceChange"]>
   export type StoreSourceChangeInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     purchase?: boolean | StoreSourceChange$purchaseArgs<ExtArgs>
     booking?: boolean | StoreSourceChange$bookingArgs<ExtArgs>
@@ -52829,15 +52105,10 @@ export namespace Prisma {
       id: string
       purchaseId: string | null
       bookingId: string | null
-      changeType: $Enums.StoreSourceChangeType | null
-      eventType: string | null
-      purchaseItemRef: string | null
-      orderReference: string | null
+      changeType: $Enums.StoreSourceChangeType
       previousStoreId: string | null
-      previousStoreCode: string | null
       previousStoreNameSnapshot: string | null
       newStoreId: string
-      newStoreCode: string | null
       newStoreNameSnapshot: string
       previousStoreProductOfferingId: string | null
       newStoreProductOfferingId: string | null
@@ -52845,14 +52116,6 @@ export namespace Prisma {
       newStoreServiceOfferingId: string | null
       previousPrice: Prisma.Decimal
       newPrice: Prisma.Decimal
-      quantity: Prisma.Decimal | null
-      orderTotalBefore: Prisma.Decimal | null
-      orderTotalAfter: Prisma.Decimal | null
-      isConnectedStore: boolean | null
-      pricingContextStatus: string | null
-      approvalId: string | null
-      actorAdminId: string | null
-      actorName: string | null
       reason: string | null
       createdAt: Date
     }, ExtArgs["result"]["storeSourceChange"]>
@@ -53290,14 +52553,9 @@ export namespace Prisma {
     readonly purchaseId: FieldRef<"StoreSourceChange", 'String'>
     readonly bookingId: FieldRef<"StoreSourceChange", 'String'>
     readonly changeType: FieldRef<"StoreSourceChange", 'StoreSourceChangeType'>
-    readonly eventType: FieldRef<"StoreSourceChange", 'String'>
-    readonly purchaseItemRef: FieldRef<"StoreSourceChange", 'String'>
-    readonly orderReference: FieldRef<"StoreSourceChange", 'String'>
     readonly previousStoreId: FieldRef<"StoreSourceChange", 'String'>
-    readonly previousStoreCode: FieldRef<"StoreSourceChange", 'String'>
     readonly previousStoreNameSnapshot: FieldRef<"StoreSourceChange", 'String'>
     readonly newStoreId: FieldRef<"StoreSourceChange", 'String'>
-    readonly newStoreCode: FieldRef<"StoreSourceChange", 'String'>
     readonly newStoreNameSnapshot: FieldRef<"StoreSourceChange", 'String'>
     readonly previousStoreProductOfferingId: FieldRef<"StoreSourceChange", 'String'>
     readonly newStoreProductOfferingId: FieldRef<"StoreSourceChange", 'String'>
@@ -53305,14 +52563,6 @@ export namespace Prisma {
     readonly newStoreServiceOfferingId: FieldRef<"StoreSourceChange", 'String'>
     readonly previousPrice: FieldRef<"StoreSourceChange", 'Decimal'>
     readonly newPrice: FieldRef<"StoreSourceChange", 'Decimal'>
-    readonly quantity: FieldRef<"StoreSourceChange", 'Decimal'>
-    readonly orderTotalBefore: FieldRef<"StoreSourceChange", 'Decimal'>
-    readonly orderTotalAfter: FieldRef<"StoreSourceChange", 'Decimal'>
-    readonly isConnectedStore: FieldRef<"StoreSourceChange", 'Boolean'>
-    readonly pricingContextStatus: FieldRef<"StoreSourceChange", 'String'>
-    readonly approvalId: FieldRef<"StoreSourceChange", 'String'>
-    readonly actorAdminId: FieldRef<"StoreSourceChange", 'String'>
-    readonly actorName: FieldRef<"StoreSourceChange", 'String'>
     readonly reason: FieldRef<"StoreSourceChange", 'String'>
     readonly createdAt: FieldRef<"StoreSourceChange", 'DateTime'>
   }
@@ -59020,25 +58270,27 @@ export namespace Prisma {
   }
 
   export type AdminStockAdjustmentAvgAggregateOutputType = {
-    delta: number | null
-    beforeQty: number | null
-    afterQty: number | null
+    quantityDelta: number | null
+    previousStock: number | null
+    newStock: number | null
   }
 
   export type AdminStockAdjustmentSumAggregateOutputType = {
-    delta: number | null
-    beforeQty: number | null
-    afterQty: number | null
+    quantityDelta: number | null
+    previousStock: number | null
+    newStock: number | null
   }
 
   export type AdminStockAdjustmentMinAggregateOutputType = {
     id: string | null
     productId: string | null
     productName: string | null
-    delta: number | null
-    beforeQty: number | null
-    afterQty: number | null
+    adjustmentType: string | null
+    quantityDelta: number | null
+    previousStock: number | null
+    newStock: number | null
     reason: string | null
+    actorAdminId: string | null
     actorName: string | null
     createdAt: Date | null
   }
@@ -59047,10 +58299,12 @@ export namespace Prisma {
     id: string | null
     productId: string | null
     productName: string | null
-    delta: number | null
-    beforeQty: number | null
-    afterQty: number | null
+    adjustmentType: string | null
+    quantityDelta: number | null
+    previousStock: number | null
+    newStock: number | null
     reason: string | null
+    actorAdminId: string | null
     actorName: string | null
     createdAt: Date | null
   }
@@ -59059,10 +58313,12 @@ export namespace Prisma {
     id: number
     productId: number
     productName: number
-    delta: number
-    beforeQty: number
-    afterQty: number
+    adjustmentType: number
+    quantityDelta: number
+    previousStock: number
+    newStock: number
     reason: number
+    actorAdminId: number
     actorName: number
     createdAt: number
     _all: number
@@ -59070,25 +58326,27 @@ export namespace Prisma {
 
 
   export type AdminStockAdjustmentAvgAggregateInputType = {
-    delta?: true
-    beforeQty?: true
-    afterQty?: true
+    quantityDelta?: true
+    previousStock?: true
+    newStock?: true
   }
 
   export type AdminStockAdjustmentSumAggregateInputType = {
-    delta?: true
-    beforeQty?: true
-    afterQty?: true
+    quantityDelta?: true
+    previousStock?: true
+    newStock?: true
   }
 
   export type AdminStockAdjustmentMinAggregateInputType = {
     id?: true
     productId?: true
     productName?: true
-    delta?: true
-    beforeQty?: true
-    afterQty?: true
+    adjustmentType?: true
+    quantityDelta?: true
+    previousStock?: true
+    newStock?: true
     reason?: true
+    actorAdminId?: true
     actorName?: true
     createdAt?: true
   }
@@ -59097,10 +58355,12 @@ export namespace Prisma {
     id?: true
     productId?: true
     productName?: true
-    delta?: true
-    beforeQty?: true
-    afterQty?: true
+    adjustmentType?: true
+    quantityDelta?: true
+    previousStock?: true
+    newStock?: true
     reason?: true
+    actorAdminId?: true
     actorName?: true
     createdAt?: true
   }
@@ -59109,10 +58369,12 @@ export namespace Prisma {
     id?: true
     productId?: true
     productName?: true
-    delta?: true
-    beforeQty?: true
-    afterQty?: true
+    adjustmentType?: true
+    quantityDelta?: true
+    previousStock?: true
+    newStock?: true
     reason?: true
+    actorAdminId?: true
     actorName?: true
     createdAt?: true
     _all?: true
@@ -59208,10 +58470,12 @@ export namespace Prisma {
     id: string
     productId: string
     productName: string
-    delta: number
-    beforeQty: number
-    afterQty: number
+    adjustmentType: string
+    quantityDelta: number
+    previousStock: number
+    newStock: number
     reason: string
+    actorAdminId: string
     actorName: string
     createdAt: Date
     _count: AdminStockAdjustmentCountAggregateOutputType | null
@@ -59239,10 +58503,12 @@ export namespace Prisma {
     id?: boolean
     productId?: boolean
     productName?: boolean
-    delta?: boolean
-    beforeQty?: boolean
-    afterQty?: boolean
+    adjustmentType?: boolean
+    quantityDelta?: boolean
+    previousStock?: boolean
+    newStock?: boolean
     reason?: boolean
+    actorAdminId?: boolean
     actorName?: boolean
     createdAt?: boolean
   }, ExtArgs["result"]["adminStockAdjustment"]>
@@ -59251,10 +58517,12 @@ export namespace Prisma {
     id?: boolean
     productId?: boolean
     productName?: boolean
-    delta?: boolean
-    beforeQty?: boolean
-    afterQty?: boolean
+    adjustmentType?: boolean
+    quantityDelta?: boolean
+    previousStock?: boolean
+    newStock?: boolean
     reason?: boolean
+    actorAdminId?: boolean
     actorName?: boolean
     createdAt?: boolean
   }, ExtArgs["result"]["adminStockAdjustment"]>
@@ -59263,10 +58531,12 @@ export namespace Prisma {
     id?: boolean
     productId?: boolean
     productName?: boolean
-    delta?: boolean
-    beforeQty?: boolean
-    afterQty?: boolean
+    adjustmentType?: boolean
+    quantityDelta?: boolean
+    previousStock?: boolean
+    newStock?: boolean
     reason?: boolean
+    actorAdminId?: boolean
     actorName?: boolean
     createdAt?: boolean
   }, ExtArgs["result"]["adminStockAdjustment"]>
@@ -59275,15 +58545,17 @@ export namespace Prisma {
     id?: boolean
     productId?: boolean
     productName?: boolean
-    delta?: boolean
-    beforeQty?: boolean
-    afterQty?: boolean
+    adjustmentType?: boolean
+    quantityDelta?: boolean
+    previousStock?: boolean
+    newStock?: boolean
     reason?: boolean
+    actorAdminId?: boolean
     actorName?: boolean
     createdAt?: boolean
   }
 
-  export type AdminStockAdjustmentOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "productId" | "productName" | "delta" | "beforeQty" | "afterQty" | "reason" | "actorName" | "createdAt", ExtArgs["result"]["adminStockAdjustment"]>
+  export type AdminStockAdjustmentOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "productId" | "productName" | "adjustmentType" | "quantityDelta" | "previousStock" | "newStock" | "reason" | "actorAdminId" | "actorName" | "createdAt", ExtArgs["result"]["adminStockAdjustment"]>
 
   export type $AdminStockAdjustmentPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     name: "AdminStockAdjustment"
@@ -59292,10 +58564,12 @@ export namespace Prisma {
       id: string
       productId: string
       productName: string
-      delta: number
-      beforeQty: number
-      afterQty: number
+      adjustmentType: string
+      quantityDelta: number
+      previousStock: number
+      newStock: number
       reason: string
+      actorAdminId: string
       actorName: string
       createdAt: Date
     }, ExtArgs["result"]["adminStockAdjustment"]>
@@ -59724,10 +58998,12 @@ export namespace Prisma {
     readonly id: FieldRef<"AdminStockAdjustment", 'String'>
     readonly productId: FieldRef<"AdminStockAdjustment", 'String'>
     readonly productName: FieldRef<"AdminStockAdjustment", 'String'>
-    readonly delta: FieldRef<"AdminStockAdjustment", 'Int'>
-    readonly beforeQty: FieldRef<"AdminStockAdjustment", 'Int'>
-    readonly afterQty: FieldRef<"AdminStockAdjustment", 'Int'>
+    readonly adjustmentType: FieldRef<"AdminStockAdjustment", 'String'>
+    readonly quantityDelta: FieldRef<"AdminStockAdjustment", 'Int'>
+    readonly previousStock: FieldRef<"AdminStockAdjustment", 'Int'>
+    readonly newStock: FieldRef<"AdminStockAdjustment", 'Int'>
     readonly reason: FieldRef<"AdminStockAdjustment", 'String'>
+    readonly actorAdminId: FieldRef<"AdminStockAdjustment", 'String'>
     readonly actorName: FieldRef<"AdminStockAdjustment", 'String'>
     readonly createdAt: FieldRef<"AdminStockAdjustment", 'DateTime'>
   }
@@ -60125,10 +59401,11 @@ export namespace Prisma {
     id: string | null
     title: string | null
     message: string | null
-    audienceType: string | null
+    targetAudience: string | null
     recipientCount: number | null
     sentByAdminId: string | null
     sentByName: string | null
+    deliveryStatus: string | null
     createdAt: Date | null
   }
 
@@ -60136,10 +59413,11 @@ export namespace Prisma {
     id: string | null
     title: string | null
     message: string | null
-    audienceType: string | null
+    targetAudience: string | null
     recipientCount: number | null
     sentByAdminId: string | null
     sentByName: string | null
+    deliveryStatus: string | null
     createdAt: Date | null
   }
 
@@ -60147,11 +59425,12 @@ export namespace Prisma {
     id: number
     title: number
     message: number
-    audienceType: number
-    recipientIds: number
+    targetAudience: number
+    targetCustomerIds: number
     recipientCount: number
     sentByAdminId: number
     sentByName: number
+    deliveryStatus: number
     createdAt: number
     _all: number
   }
@@ -60169,10 +59448,11 @@ export namespace Prisma {
     id?: true
     title?: true
     message?: true
-    audienceType?: true
+    targetAudience?: true
     recipientCount?: true
     sentByAdminId?: true
     sentByName?: true
+    deliveryStatus?: true
     createdAt?: true
   }
 
@@ -60180,10 +59460,11 @@ export namespace Prisma {
     id?: true
     title?: true
     message?: true
-    audienceType?: true
+    targetAudience?: true
     recipientCount?: true
     sentByAdminId?: true
     sentByName?: true
+    deliveryStatus?: true
     createdAt?: true
   }
 
@@ -60191,11 +59472,12 @@ export namespace Prisma {
     id?: true
     title?: true
     message?: true
-    audienceType?: true
-    recipientIds?: true
+    targetAudience?: true
+    targetCustomerIds?: true
     recipientCount?: true
     sentByAdminId?: true
     sentByName?: true
+    deliveryStatus?: true
     createdAt?: true
     _all?: true
   }
@@ -60290,11 +59572,12 @@ export namespace Prisma {
     id: string
     title: string
     message: string
-    audienceType: string
-    recipientIds: JsonValue
+    targetAudience: string
+    targetCustomerIds: JsonValue
     recipientCount: number
     sentByAdminId: string
     sentByName: string
+    deliveryStatus: string
     createdAt: Date
     _count: AdminNotificationCampaignCountAggregateOutputType | null
     _avg: AdminNotificationCampaignAvgAggregateOutputType | null
@@ -60321,11 +59604,12 @@ export namespace Prisma {
     id?: boolean
     title?: boolean
     message?: boolean
-    audienceType?: boolean
-    recipientIds?: boolean
+    targetAudience?: boolean
+    targetCustomerIds?: boolean
     recipientCount?: boolean
     sentByAdminId?: boolean
     sentByName?: boolean
+    deliveryStatus?: boolean
     createdAt?: boolean
   }, ExtArgs["result"]["adminNotificationCampaign"]>
 
@@ -60333,11 +59617,12 @@ export namespace Prisma {
     id?: boolean
     title?: boolean
     message?: boolean
-    audienceType?: boolean
-    recipientIds?: boolean
+    targetAudience?: boolean
+    targetCustomerIds?: boolean
     recipientCount?: boolean
     sentByAdminId?: boolean
     sentByName?: boolean
+    deliveryStatus?: boolean
     createdAt?: boolean
   }, ExtArgs["result"]["adminNotificationCampaign"]>
 
@@ -60345,11 +59630,12 @@ export namespace Prisma {
     id?: boolean
     title?: boolean
     message?: boolean
-    audienceType?: boolean
-    recipientIds?: boolean
+    targetAudience?: boolean
+    targetCustomerIds?: boolean
     recipientCount?: boolean
     sentByAdminId?: boolean
     sentByName?: boolean
+    deliveryStatus?: boolean
     createdAt?: boolean
   }, ExtArgs["result"]["adminNotificationCampaign"]>
 
@@ -60357,15 +59643,16 @@ export namespace Prisma {
     id?: boolean
     title?: boolean
     message?: boolean
-    audienceType?: boolean
-    recipientIds?: boolean
+    targetAudience?: boolean
+    targetCustomerIds?: boolean
     recipientCount?: boolean
     sentByAdminId?: boolean
     sentByName?: boolean
+    deliveryStatus?: boolean
     createdAt?: boolean
   }
 
-  export type AdminNotificationCampaignOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "title" | "message" | "audienceType" | "recipientIds" | "recipientCount" | "sentByAdminId" | "sentByName" | "createdAt", ExtArgs["result"]["adminNotificationCampaign"]>
+  export type AdminNotificationCampaignOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "title" | "message" | "targetAudience" | "targetCustomerIds" | "recipientCount" | "sentByAdminId" | "sentByName" | "deliveryStatus" | "createdAt", ExtArgs["result"]["adminNotificationCampaign"]>
 
   export type $AdminNotificationCampaignPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     name: "AdminNotificationCampaign"
@@ -60374,11 +59661,12 @@ export namespace Prisma {
       id: string
       title: string
       message: string
-      audienceType: string
-      recipientIds: Prisma.JsonValue
+      targetAudience: string
+      targetCustomerIds: Prisma.JsonValue
       recipientCount: number
       sentByAdminId: string
       sentByName: string
+      deliveryStatus: string
       createdAt: Date
     }, ExtArgs["result"]["adminNotificationCampaign"]>
     composites: {}
@@ -60806,11 +60094,12 @@ export namespace Prisma {
     readonly id: FieldRef<"AdminNotificationCampaign", 'String'>
     readonly title: FieldRef<"AdminNotificationCampaign", 'String'>
     readonly message: FieldRef<"AdminNotificationCampaign", 'String'>
-    readonly audienceType: FieldRef<"AdminNotificationCampaign", 'String'>
-    readonly recipientIds: FieldRef<"AdminNotificationCampaign", 'Json'>
+    readonly targetAudience: FieldRef<"AdminNotificationCampaign", 'String'>
+    readonly targetCustomerIds: FieldRef<"AdminNotificationCampaign", 'Json'>
     readonly recipientCount: FieldRef<"AdminNotificationCampaign", 'Int'>
     readonly sentByAdminId: FieldRef<"AdminNotificationCampaign", 'String'>
     readonly sentByName: FieldRef<"AdminNotificationCampaign", 'String'>
+    readonly deliveryStatus: FieldRef<"AdminNotificationCampaign", 'String'>
     readonly createdAt: FieldRef<"AdminNotificationCampaign", 'DateTime'>
   }
     
@@ -61197,7 +60486,8 @@ export namespace Prisma {
     fileAssetId: string | null
     checksum: string | null
     dataUrl: string | null
-    uploadedBy: string | null
+    uploadedById: string | null
+    uploadedByName: string | null
     createdAt: Date | null
   }
 
@@ -61205,7 +60495,8 @@ export namespace Prisma {
     fileAssetId: string | null
     checksum: string | null
     dataUrl: string | null
-    uploadedBy: string | null
+    uploadedById: string | null
+    uploadedByName: string | null
     createdAt: Date | null
   }
 
@@ -61213,7 +60504,8 @@ export namespace Prisma {
     fileAssetId: number
     checksum: number
     dataUrl: number
-    uploadedBy: number
+    uploadedById: number
+    uploadedByName: number
     createdAt: number
     _all: number
   }
@@ -61223,7 +60515,8 @@ export namespace Prisma {
     fileAssetId?: true
     checksum?: true
     dataUrl?: true
-    uploadedBy?: true
+    uploadedById?: true
+    uploadedByName?: true
     createdAt?: true
   }
 
@@ -61231,7 +60524,8 @@ export namespace Prisma {
     fileAssetId?: true
     checksum?: true
     dataUrl?: true
-    uploadedBy?: true
+    uploadedById?: true
+    uploadedByName?: true
     createdAt?: true
   }
 
@@ -61239,7 +60533,8 @@ export namespace Prisma {
     fileAssetId?: true
     checksum?: true
     dataUrl?: true
-    uploadedBy?: true
+    uploadedById?: true
+    uploadedByName?: true
     createdAt?: true
     _all?: true
   }
@@ -61320,7 +60615,8 @@ export namespace Prisma {
     fileAssetId: string
     checksum: string
     dataUrl: string
-    uploadedBy: string
+    uploadedById: string
+    uploadedByName: string
     createdAt: Date
     _count: AdminMediaBlobCountAggregateOutputType | null
     _min: AdminMediaBlobMinAggregateOutputType | null
@@ -61345,7 +60641,8 @@ export namespace Prisma {
     fileAssetId?: boolean
     checksum?: boolean
     dataUrl?: boolean
-    uploadedBy?: boolean
+    uploadedById?: boolean
+    uploadedByName?: boolean
     createdAt?: boolean
   }, ExtArgs["result"]["adminMediaBlob"]>
 
@@ -61353,7 +60650,8 @@ export namespace Prisma {
     fileAssetId?: boolean
     checksum?: boolean
     dataUrl?: boolean
-    uploadedBy?: boolean
+    uploadedById?: boolean
+    uploadedByName?: boolean
     createdAt?: boolean
   }, ExtArgs["result"]["adminMediaBlob"]>
 
@@ -61361,7 +60659,8 @@ export namespace Prisma {
     fileAssetId?: boolean
     checksum?: boolean
     dataUrl?: boolean
-    uploadedBy?: boolean
+    uploadedById?: boolean
+    uploadedByName?: boolean
     createdAt?: boolean
   }, ExtArgs["result"]["adminMediaBlob"]>
 
@@ -61369,11 +60668,12 @@ export namespace Prisma {
     fileAssetId?: boolean
     checksum?: boolean
     dataUrl?: boolean
-    uploadedBy?: boolean
+    uploadedById?: boolean
+    uploadedByName?: boolean
     createdAt?: boolean
   }
 
-  export type AdminMediaBlobOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"fileAssetId" | "checksum" | "dataUrl" | "uploadedBy" | "createdAt", ExtArgs["result"]["adminMediaBlob"]>
+  export type AdminMediaBlobOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"fileAssetId" | "checksum" | "dataUrl" | "uploadedById" | "uploadedByName" | "createdAt", ExtArgs["result"]["adminMediaBlob"]>
 
   export type $AdminMediaBlobPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     name: "AdminMediaBlob"
@@ -61382,7 +60682,8 @@ export namespace Prisma {
       fileAssetId: string
       checksum: string
       dataUrl: string
-      uploadedBy: string
+      uploadedById: string
+      uploadedByName: string
       createdAt: Date
     }, ExtArgs["result"]["adminMediaBlob"]>
     composites: {}
@@ -61810,7 +61111,8 @@ export namespace Prisma {
     readonly fileAssetId: FieldRef<"AdminMediaBlob", 'String'>
     readonly checksum: FieldRef<"AdminMediaBlob", 'String'>
     readonly dataUrl: FieldRef<"AdminMediaBlob", 'String'>
-    readonly uploadedBy: FieldRef<"AdminMediaBlob", 'String'>
+    readonly uploadedById: FieldRef<"AdminMediaBlob", 'String'>
+    readonly uploadedByName: FieldRef<"AdminMediaBlob", 'String'>
     readonly createdAt: FieldRef<"AdminMediaBlob", 'DateTime'>
   }
     
@@ -63159,8 +62461,18 @@ export namespace Prisma {
 
   export type AggregateAdminProductCatalogExt = {
     _count: AdminProductCatalogExtCountAggregateOutputType | null
+    _avg: AdminProductCatalogExtAvgAggregateOutputType | null
+    _sum: AdminProductCatalogExtSumAggregateOutputType | null
     _min: AdminProductCatalogExtMinAggregateOutputType | null
     _max: AdminProductCatalogExtMaxAggregateOutputType | null
+  }
+
+  export type AdminProductCatalogExtAvgAggregateOutputType = {
+    mrpPaise: number | null
+  }
+
+  export type AdminProductCatalogExtSumAggregateOutputType = {
+    mrpPaise: bigint | null
   }
 
   export type AdminProductCatalogExtMinAggregateOutputType = {
@@ -63169,6 +62481,7 @@ export namespace Prisma {
     variant: string | null
     packSize: string | null
     mrpApplicable: boolean | null
+    mrpPaise: bigint | null
     updatedAt: Date | null
   }
 
@@ -63178,6 +62491,7 @@ export namespace Prisma {
     variant: string | null
     packSize: string | null
     mrpApplicable: boolean | null
+    mrpPaise: bigint | null
     updatedAt: Date | null
   }
 
@@ -63187,11 +62501,20 @@ export namespace Prisma {
     variant: number
     packSize: number
     mrpApplicable: number
+    mrpPaise: number
     attributes: number
     updatedAt: number
     _all: number
   }
 
+
+  export type AdminProductCatalogExtAvgAggregateInputType = {
+    mrpPaise?: true
+  }
+
+  export type AdminProductCatalogExtSumAggregateInputType = {
+    mrpPaise?: true
+  }
 
   export type AdminProductCatalogExtMinAggregateInputType = {
     productId?: true
@@ -63199,6 +62522,7 @@ export namespace Prisma {
     variant?: true
     packSize?: true
     mrpApplicable?: true
+    mrpPaise?: true
     updatedAt?: true
   }
 
@@ -63208,6 +62532,7 @@ export namespace Prisma {
     variant?: true
     packSize?: true
     mrpApplicable?: true
+    mrpPaise?: true
     updatedAt?: true
   }
 
@@ -63217,6 +62542,7 @@ export namespace Prisma {
     variant?: true
     packSize?: true
     mrpApplicable?: true
+    mrpPaise?: true
     attributes?: true
     updatedAt?: true
     _all?: true
@@ -63260,6 +62586,18 @@ export namespace Prisma {
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
      * 
+     * Select which fields to average
+    **/
+    _avg?: AdminProductCatalogExtAvgAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to sum
+    **/
+    _sum?: AdminProductCatalogExtSumAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
      * Select which fields to find the minimum value
     **/
     _min?: AdminProductCatalogExtMinAggregateInputType
@@ -63290,6 +62628,8 @@ export namespace Prisma {
     take?: number
     skip?: number
     _count?: AdminProductCatalogExtCountAggregateInputType | true
+    _avg?: AdminProductCatalogExtAvgAggregateInputType
+    _sum?: AdminProductCatalogExtSumAggregateInputType
     _min?: AdminProductCatalogExtMinAggregateInputType
     _max?: AdminProductCatalogExtMaxAggregateInputType
   }
@@ -63300,9 +62640,12 @@ export namespace Prisma {
     variant: string
     packSize: string
     mrpApplicable: boolean
+    mrpPaise: bigint | null
     attributes: JsonValue
     updatedAt: Date
     _count: AdminProductCatalogExtCountAggregateOutputType | null
+    _avg: AdminProductCatalogExtAvgAggregateOutputType | null
+    _sum: AdminProductCatalogExtSumAggregateOutputType | null
     _min: AdminProductCatalogExtMinAggregateOutputType | null
     _max: AdminProductCatalogExtMaxAggregateOutputType | null
   }
@@ -63327,6 +62670,7 @@ export namespace Prisma {
     variant?: boolean
     packSize?: boolean
     mrpApplicable?: boolean
+    mrpPaise?: boolean
     attributes?: boolean
     updatedAt?: boolean
   }, ExtArgs["result"]["adminProductCatalogExt"]>
@@ -63337,6 +62681,7 @@ export namespace Prisma {
     variant?: boolean
     packSize?: boolean
     mrpApplicable?: boolean
+    mrpPaise?: boolean
     attributes?: boolean
     updatedAt?: boolean
   }, ExtArgs["result"]["adminProductCatalogExt"]>
@@ -63347,6 +62692,7 @@ export namespace Prisma {
     variant?: boolean
     packSize?: boolean
     mrpApplicable?: boolean
+    mrpPaise?: boolean
     attributes?: boolean
     updatedAt?: boolean
   }, ExtArgs["result"]["adminProductCatalogExt"]>
@@ -63357,11 +62703,12 @@ export namespace Prisma {
     variant?: boolean
     packSize?: boolean
     mrpApplicable?: boolean
+    mrpPaise?: boolean
     attributes?: boolean
     updatedAt?: boolean
   }
 
-  export type AdminProductCatalogExtOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"productId" | "brand" | "variant" | "packSize" | "mrpApplicable" | "attributes" | "updatedAt", ExtArgs["result"]["adminProductCatalogExt"]>
+  export type AdminProductCatalogExtOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"productId" | "brand" | "variant" | "packSize" | "mrpApplicable" | "mrpPaise" | "attributes" | "updatedAt", ExtArgs["result"]["adminProductCatalogExt"]>
 
   export type $AdminProductCatalogExtPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     name: "AdminProductCatalogExt"
@@ -63372,6 +62719,7 @@ export namespace Prisma {
       variant: string
       packSize: string
       mrpApplicable: boolean
+      mrpPaise: bigint | null
       attributes: Prisma.JsonValue
       updatedAt: Date
     }, ExtArgs["result"]["adminProductCatalogExt"]>
@@ -63802,6 +63150,7 @@ export namespace Prisma {
     readonly variant: FieldRef<"AdminProductCatalogExt", 'String'>
     readonly packSize: FieldRef<"AdminProductCatalogExt", 'String'>
     readonly mrpApplicable: FieldRef<"AdminProductCatalogExt", 'Boolean'>
+    readonly mrpPaise: FieldRef<"AdminProductCatalogExt", 'BigInt'>
     readonly attributes: FieldRef<"AdminProductCatalogExt", 'Json'>
     readonly updatedAt: FieldRef<"AdminProductCatalogExt", 'DateTime'>
   }
@@ -65202,13 +64551,13 @@ export namespace Prisma {
   }
 
   export type AdminOfferingAuditHistoryAvgAggregateOutputType = {
-    previousPrice: Decimal | null
-    newPrice: Decimal | null
+    previousPricePaise: number | null
+    newPricePaise: number | null
   }
 
   export type AdminOfferingAuditHistorySumAggregateOutputType = {
-    previousPrice: Decimal | null
-    newPrice: Decimal | null
+    previousPricePaise: bigint | null
+    newPricePaise: bigint | null
   }
 
   export type AdminOfferingAuditHistoryMinAggregateOutputType = {
@@ -65220,8 +64569,8 @@ export namespace Prisma {
     itemId: string | null
     itemName: string | null
     eventType: string | null
-    previousPrice: Decimal | null
-    newPrice: Decimal | null
+    previousPricePaise: bigint | null
+    newPricePaise: bigint | null
     previousAvailability: string | null
     newAvailability: string | null
     reason: string | null
@@ -65239,8 +64588,8 @@ export namespace Prisma {
     itemId: string | null
     itemName: string | null
     eventType: string | null
-    previousPrice: Decimal | null
-    newPrice: Decimal | null
+    previousPricePaise: bigint | null
+    newPricePaise: bigint | null
     previousAvailability: string | null
     newAvailability: string | null
     reason: string | null
@@ -65258,8 +64607,8 @@ export namespace Prisma {
     itemId: number
     itemName: number
     eventType: number
-    previousPrice: number
-    newPrice: number
+    previousPricePaise: number
+    newPricePaise: number
     previousAvailability: number
     newAvailability: number
     reason: number
@@ -65271,13 +64620,13 @@ export namespace Prisma {
 
 
   export type AdminOfferingAuditHistoryAvgAggregateInputType = {
-    previousPrice?: true
-    newPrice?: true
+    previousPricePaise?: true
+    newPricePaise?: true
   }
 
   export type AdminOfferingAuditHistorySumAggregateInputType = {
-    previousPrice?: true
-    newPrice?: true
+    previousPricePaise?: true
+    newPricePaise?: true
   }
 
   export type AdminOfferingAuditHistoryMinAggregateInputType = {
@@ -65289,8 +64638,8 @@ export namespace Prisma {
     itemId?: true
     itemName?: true
     eventType?: true
-    previousPrice?: true
-    newPrice?: true
+    previousPricePaise?: true
+    newPricePaise?: true
     previousAvailability?: true
     newAvailability?: true
     reason?: true
@@ -65308,8 +64657,8 @@ export namespace Prisma {
     itemId?: true
     itemName?: true
     eventType?: true
-    previousPrice?: true
-    newPrice?: true
+    previousPricePaise?: true
+    newPricePaise?: true
     previousAvailability?: true
     newAvailability?: true
     reason?: true
@@ -65327,8 +64676,8 @@ export namespace Prisma {
     itemId?: true
     itemName?: true
     eventType?: true
-    previousPrice?: true
-    newPrice?: true
+    previousPricePaise?: true
+    newPricePaise?: true
     previousAvailability?: true
     newAvailability?: true
     reason?: true
@@ -65433,8 +64782,8 @@ export namespace Prisma {
     itemId: string
     itemName: string
     eventType: string
-    previousPrice: Decimal | null
-    newPrice: Decimal | null
+    previousPricePaise: bigint | null
+    newPricePaise: bigint | null
     previousAvailability: string | null
     newAvailability: string | null
     reason: string | null
@@ -65471,8 +64820,8 @@ export namespace Prisma {
     itemId?: boolean
     itemName?: boolean
     eventType?: boolean
-    previousPrice?: boolean
-    newPrice?: boolean
+    previousPricePaise?: boolean
+    newPricePaise?: boolean
     previousAvailability?: boolean
     newAvailability?: boolean
     reason?: boolean
@@ -65490,8 +64839,8 @@ export namespace Prisma {
     itemId?: boolean
     itemName?: boolean
     eventType?: boolean
-    previousPrice?: boolean
-    newPrice?: boolean
+    previousPricePaise?: boolean
+    newPricePaise?: boolean
     previousAvailability?: boolean
     newAvailability?: boolean
     reason?: boolean
@@ -65509,8 +64858,8 @@ export namespace Prisma {
     itemId?: boolean
     itemName?: boolean
     eventType?: boolean
-    previousPrice?: boolean
-    newPrice?: boolean
+    previousPricePaise?: boolean
+    newPricePaise?: boolean
     previousAvailability?: boolean
     newAvailability?: boolean
     reason?: boolean
@@ -65528,8 +64877,8 @@ export namespace Prisma {
     itemId?: boolean
     itemName?: boolean
     eventType?: boolean
-    previousPrice?: boolean
-    newPrice?: boolean
+    previousPricePaise?: boolean
+    newPricePaise?: boolean
     previousAvailability?: boolean
     newAvailability?: boolean
     reason?: boolean
@@ -65538,7 +64887,7 @@ export namespace Prisma {
     createdAt?: boolean
   }
 
-  export type AdminOfferingAuditHistoryOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "offeringType" | "offeringId" | "storeId" | "storeCode" | "itemId" | "itemName" | "eventType" | "previousPrice" | "newPrice" | "previousAvailability" | "newAvailability" | "reason" | "actorAdminId" | "actorName" | "createdAt", ExtArgs["result"]["adminOfferingAuditHistory"]>
+  export type AdminOfferingAuditHistoryOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "offeringType" | "offeringId" | "storeId" | "storeCode" | "itemId" | "itemName" | "eventType" | "previousPricePaise" | "newPricePaise" | "previousAvailability" | "newAvailability" | "reason" | "actorAdminId" | "actorName" | "createdAt", ExtArgs["result"]["adminOfferingAuditHistory"]>
 
   export type $AdminOfferingAuditHistoryPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     name: "AdminOfferingAuditHistory"
@@ -65552,8 +64901,8 @@ export namespace Prisma {
       itemId: string
       itemName: string
       eventType: string
-      previousPrice: Prisma.Decimal | null
-      newPrice: Prisma.Decimal | null
+      previousPricePaise: bigint | null
+      newPricePaise: bigint | null
       previousAvailability: string | null
       newAvailability: string | null
       reason: string | null
@@ -65991,8 +65340,8 @@ export namespace Prisma {
     readonly itemId: FieldRef<"AdminOfferingAuditHistory", 'String'>
     readonly itemName: FieldRef<"AdminOfferingAuditHistory", 'String'>
     readonly eventType: FieldRef<"AdminOfferingAuditHistory", 'String'>
-    readonly previousPrice: FieldRef<"AdminOfferingAuditHistory", 'Decimal'>
-    readonly newPrice: FieldRef<"AdminOfferingAuditHistory", 'Decimal'>
+    readonly previousPricePaise: FieldRef<"AdminOfferingAuditHistory", 'BigInt'>
+    readonly newPricePaise: FieldRef<"AdminOfferingAuditHistory", 'BigInt'>
     readonly previousAvailability: FieldRef<"AdminOfferingAuditHistory", 'String'>
     readonly newAvailability: FieldRef<"AdminOfferingAuditHistory", 'String'>
     readonly reason: FieldRef<"AdminOfferingAuditHistory", 'String'>
@@ -67751,7 +67100,6 @@ export namespace Prisma {
     recordedByAdminId?: boolean
     recordedByAdminName?: boolean
     remarks?: boolean
-    store?: boolean | StoreDefaultArgs<ExtArgs>
     termsVersion?: boolean | AdminStoreTermsVersionDefaultArgs<ExtArgs>
   }, ExtArgs["result"]["adminStoreTermsAcceptance"]>
 
@@ -67769,7 +67117,6 @@ export namespace Prisma {
     recordedByAdminId?: boolean
     recordedByAdminName?: boolean
     remarks?: boolean
-    store?: boolean | StoreDefaultArgs<ExtArgs>
     termsVersion?: boolean | AdminStoreTermsVersionDefaultArgs<ExtArgs>
   }, ExtArgs["result"]["adminStoreTermsAcceptance"]>
 
@@ -67787,7 +67134,6 @@ export namespace Prisma {
     recordedByAdminId?: boolean
     recordedByAdminName?: boolean
     remarks?: boolean
-    store?: boolean | StoreDefaultArgs<ExtArgs>
     termsVersion?: boolean | AdminStoreTermsVersionDefaultArgs<ExtArgs>
   }, ExtArgs["result"]["adminStoreTermsAcceptance"]>
 
@@ -67809,22 +67155,18 @@ export namespace Prisma {
 
   export type AdminStoreTermsAcceptanceOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "storeId" | "termsVersionId" | "termsVersionCodeSnapshot" | "termsChecksumSnapshot" | "authorizedPersonName" | "authorizedPersonRole" | "acceptedManually" | "acceptanceMethod" | "acceptedAt" | "recordedByAdminId" | "recordedByAdminName" | "remarks", ExtArgs["result"]["adminStoreTermsAcceptance"]>
   export type AdminStoreTermsAcceptanceInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    store?: boolean | StoreDefaultArgs<ExtArgs>
     termsVersion?: boolean | AdminStoreTermsVersionDefaultArgs<ExtArgs>
   }
   export type AdminStoreTermsAcceptanceIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    store?: boolean | StoreDefaultArgs<ExtArgs>
     termsVersion?: boolean | AdminStoreTermsVersionDefaultArgs<ExtArgs>
   }
   export type AdminStoreTermsAcceptanceIncludeUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    store?: boolean | StoreDefaultArgs<ExtArgs>
     termsVersion?: boolean | AdminStoreTermsVersionDefaultArgs<ExtArgs>
   }
 
   export type $AdminStoreTermsAcceptancePayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     name: "AdminStoreTermsAcceptance"
     objects: {
-      store: Prisma.$StorePayload<ExtArgs>
       termsVersion: Prisma.$AdminStoreTermsVersionPayload<ExtArgs>
     }
     scalars: $Extensions.GetPayloadResult<{
@@ -68235,7 +67577,6 @@ export namespace Prisma {
    */
   export interface Prisma__AdminStoreTermsAcceptanceClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
     readonly [Symbol.toStringTag]: "PrismaPromise"
-    store<T extends StoreDefaultArgs<ExtArgs> = {}>(args?: Subset<T, StoreDefaultArgs<ExtArgs>>): Prisma__StoreClient<$Result.GetResult<Prisma.$StorePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
     termsVersion<T extends AdminStoreTermsVersionDefaultArgs<ExtArgs> = {}>(args?: Subset<T, AdminStoreTermsVersionDefaultArgs<ExtArgs>>): Prisma__AdminStoreTermsVersionClient<$Result.GetResult<Prisma.$AdminStoreTermsVersionPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
     /**
      * Attaches callbacks for the resolution and/or rejection of the Promise.
@@ -68712,18 +68053,18 @@ export namespace Prisma {
 
   export type AdminPurchaseItemSourceAvgAggregateOutputType = {
     quantity: number | null
-    acceptedUnitPrice: Decimal | null
-    acceptedLineTotal: Decimal | null
-    currentUnitPrice: Decimal | null
-    currentLineTotal: Decimal | null
+    acceptedUnitPricePaise: number | null
+    acceptedLineTotalPaise: number | null
+    currentUnitPricePaise: number | null
+    currentLineTotalPaise: number | null
   }
 
   export type AdminPurchaseItemSourceSumAggregateOutputType = {
     quantity: number | null
-    acceptedUnitPrice: Decimal | null
-    acceptedLineTotal: Decimal | null
-    currentUnitPrice: Decimal | null
-    currentLineTotal: Decimal | null
+    acceptedUnitPricePaise: bigint | null
+    acceptedLineTotalPaise: bigint | null
+    currentUnitPricePaise: bigint | null
+    currentLineTotalPaise: bigint | null
   }
 
   export type AdminPurchaseItemSourceMinAggregateOutputType = {
@@ -68744,10 +68085,10 @@ export namespace Prisma {
     currentStoreCode: string | null
     currentStoreName: string | null
     currentOfferingId: string | null
-    acceptedUnitPrice: Decimal | null
-    acceptedLineTotal: Decimal | null
-    currentUnitPrice: Decimal | null
-    currentLineTotal: Decimal | null
+    acceptedUnitPricePaise: bigint | null
+    acceptedLineTotalPaise: bigint | null
+    currentUnitPricePaise: bigint | null
+    currentLineTotalPaise: bigint | null
     pendingApprovalId: string | null
     lastPricingContextStatus: string | null
     isConnectedStoreContext: boolean | null
@@ -68777,10 +68118,10 @@ export namespace Prisma {
     currentStoreCode: string | null
     currentStoreName: string | null
     currentOfferingId: string | null
-    acceptedUnitPrice: Decimal | null
-    acceptedLineTotal: Decimal | null
-    currentUnitPrice: Decimal | null
-    currentLineTotal: Decimal | null
+    acceptedUnitPricePaise: bigint | null
+    acceptedLineTotalPaise: bigint | null
+    currentUnitPricePaise: bigint | null
+    currentLineTotalPaise: bigint | null
     pendingApprovalId: string | null
     lastPricingContextStatus: string | null
     isConnectedStoreContext: boolean | null
@@ -68810,10 +68151,10 @@ export namespace Prisma {
     currentStoreCode: number
     currentStoreName: number
     currentOfferingId: number
-    acceptedUnitPrice: number
-    acceptedLineTotal: number
-    currentUnitPrice: number
-    currentLineTotal: number
+    acceptedUnitPricePaise: number
+    acceptedLineTotalPaise: number
+    currentUnitPricePaise: number
+    currentLineTotalPaise: number
     pendingApprovalId: number
     lastPricingContextStatus: number
     isConnectedStoreContext: number
@@ -68829,18 +68170,18 @@ export namespace Prisma {
 
   export type AdminPurchaseItemSourceAvgAggregateInputType = {
     quantity?: true
-    acceptedUnitPrice?: true
-    acceptedLineTotal?: true
-    currentUnitPrice?: true
-    currentLineTotal?: true
+    acceptedUnitPricePaise?: true
+    acceptedLineTotalPaise?: true
+    currentUnitPricePaise?: true
+    currentLineTotalPaise?: true
   }
 
   export type AdminPurchaseItemSourceSumAggregateInputType = {
     quantity?: true
-    acceptedUnitPrice?: true
-    acceptedLineTotal?: true
-    currentUnitPrice?: true
-    currentLineTotal?: true
+    acceptedUnitPricePaise?: true
+    acceptedLineTotalPaise?: true
+    currentUnitPricePaise?: true
+    currentLineTotalPaise?: true
   }
 
   export type AdminPurchaseItemSourceMinAggregateInputType = {
@@ -68861,10 +68202,10 @@ export namespace Prisma {
     currentStoreCode?: true
     currentStoreName?: true
     currentOfferingId?: true
-    acceptedUnitPrice?: true
-    acceptedLineTotal?: true
-    currentUnitPrice?: true
-    currentLineTotal?: true
+    acceptedUnitPricePaise?: true
+    acceptedLineTotalPaise?: true
+    currentUnitPricePaise?: true
+    currentLineTotalPaise?: true
     pendingApprovalId?: true
     lastPricingContextStatus?: true
     isConnectedStoreContext?: true
@@ -68894,10 +68235,10 @@ export namespace Prisma {
     currentStoreCode?: true
     currentStoreName?: true
     currentOfferingId?: true
-    acceptedUnitPrice?: true
-    acceptedLineTotal?: true
-    currentUnitPrice?: true
-    currentLineTotal?: true
+    acceptedUnitPricePaise?: true
+    acceptedLineTotalPaise?: true
+    currentUnitPricePaise?: true
+    currentLineTotalPaise?: true
     pendingApprovalId?: true
     lastPricingContextStatus?: true
     isConnectedStoreContext?: true
@@ -68927,10 +68268,10 @@ export namespace Prisma {
     currentStoreCode?: true
     currentStoreName?: true
     currentOfferingId?: true
-    acceptedUnitPrice?: true
-    acceptedLineTotal?: true
-    currentUnitPrice?: true
-    currentLineTotal?: true
+    acceptedUnitPricePaise?: true
+    acceptedLineTotalPaise?: true
+    currentUnitPricePaise?: true
+    currentLineTotalPaise?: true
     pendingApprovalId?: true
     lastPricingContextStatus?: true
     isConnectedStoreContext?: true
@@ -69047,10 +68388,10 @@ export namespace Prisma {
     currentStoreCode: string | null
     currentStoreName: string | null
     currentOfferingId: string | null
-    acceptedUnitPrice: Decimal
-    acceptedLineTotal: Decimal
-    currentUnitPrice: Decimal
-    currentLineTotal: Decimal
+    acceptedUnitPricePaise: bigint
+    acceptedLineTotalPaise: bigint
+    currentUnitPricePaise: bigint
+    currentLineTotalPaise: bigint
     pendingApprovalId: string | null
     lastPricingContextStatus: string
     isConnectedStoreContext: boolean
@@ -69099,10 +68440,10 @@ export namespace Prisma {
     currentStoreCode?: boolean
     currentStoreName?: boolean
     currentOfferingId?: boolean
-    acceptedUnitPrice?: boolean
-    acceptedLineTotal?: boolean
-    currentUnitPrice?: boolean
-    currentLineTotal?: boolean
+    acceptedUnitPricePaise?: boolean
+    acceptedLineTotalPaise?: boolean
+    currentUnitPricePaise?: boolean
+    currentLineTotalPaise?: boolean
     pendingApprovalId?: boolean
     lastPricingContextStatus?: boolean
     isConnectedStoreContext?: boolean
@@ -69132,10 +68473,10 @@ export namespace Prisma {
     currentStoreCode?: boolean
     currentStoreName?: boolean
     currentOfferingId?: boolean
-    acceptedUnitPrice?: boolean
-    acceptedLineTotal?: boolean
-    currentUnitPrice?: boolean
-    currentLineTotal?: boolean
+    acceptedUnitPricePaise?: boolean
+    acceptedLineTotalPaise?: boolean
+    currentUnitPricePaise?: boolean
+    currentLineTotalPaise?: boolean
     pendingApprovalId?: boolean
     lastPricingContextStatus?: boolean
     isConnectedStoreContext?: boolean
@@ -69165,10 +68506,10 @@ export namespace Prisma {
     currentStoreCode?: boolean
     currentStoreName?: boolean
     currentOfferingId?: boolean
-    acceptedUnitPrice?: boolean
-    acceptedLineTotal?: boolean
-    currentUnitPrice?: boolean
-    currentLineTotal?: boolean
+    acceptedUnitPricePaise?: boolean
+    acceptedLineTotalPaise?: boolean
+    currentUnitPricePaise?: boolean
+    currentLineTotalPaise?: boolean
     pendingApprovalId?: boolean
     lastPricingContextStatus?: boolean
     isConnectedStoreContext?: boolean
@@ -69198,10 +68539,10 @@ export namespace Prisma {
     currentStoreCode?: boolean
     currentStoreName?: boolean
     currentOfferingId?: boolean
-    acceptedUnitPrice?: boolean
-    acceptedLineTotal?: boolean
-    currentUnitPrice?: boolean
-    currentLineTotal?: boolean
+    acceptedUnitPricePaise?: boolean
+    acceptedLineTotalPaise?: boolean
+    currentUnitPricePaise?: boolean
+    currentLineTotalPaise?: boolean
     pendingApprovalId?: boolean
     lastPricingContextStatus?: boolean
     isConnectedStoreContext?: boolean
@@ -69213,7 +68554,7 @@ export namespace Prisma {
     updatedAt?: boolean
   }
 
-  export type AdminPurchaseItemSourceOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "purchaseId" | "purchaseReference" | "purchaseItemRef" | "productId" | "productName" | "quantity" | "unitLabel" | "sourcingStatus" | "originalStoreId" | "originalStoreCode" | "originalStoreName" | "originalOfferingId" | "currentStoreId" | "currentStoreCode" | "currentStoreName" | "currentOfferingId" | "acceptedUnitPrice" | "acceptedLineTotal" | "currentUnitPrice" | "currentLineTotal" | "pendingApprovalId" | "lastPricingContextStatus" | "isConnectedStoreContext" | "unavailabilityReason" | "lastSwitchedAt" | "lastSwitchedByAdminId" | "lastSwitchedByAdminName" | "createdAt" | "updatedAt", ExtArgs["result"]["adminPurchaseItemSource"]>
+  export type AdminPurchaseItemSourceOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "purchaseId" | "purchaseReference" | "purchaseItemRef" | "productId" | "productName" | "quantity" | "unitLabel" | "sourcingStatus" | "originalStoreId" | "originalStoreCode" | "originalStoreName" | "originalOfferingId" | "currentStoreId" | "currentStoreCode" | "currentStoreName" | "currentOfferingId" | "acceptedUnitPricePaise" | "acceptedLineTotalPaise" | "currentUnitPricePaise" | "currentLineTotalPaise" | "pendingApprovalId" | "lastPricingContextStatus" | "isConnectedStoreContext" | "unavailabilityReason" | "lastSwitchedAt" | "lastSwitchedByAdminId" | "lastSwitchedByAdminName" | "createdAt" | "updatedAt", ExtArgs["result"]["adminPurchaseItemSource"]>
 
   export type $AdminPurchaseItemSourcePayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     name: "AdminPurchaseItemSource"
@@ -69236,10 +68577,10 @@ export namespace Prisma {
       currentStoreCode: string | null
       currentStoreName: string | null
       currentOfferingId: string | null
-      acceptedUnitPrice: Prisma.Decimal
-      acceptedLineTotal: Prisma.Decimal
-      currentUnitPrice: Prisma.Decimal
-      currentLineTotal: Prisma.Decimal
+      acceptedUnitPricePaise: bigint
+      acceptedLineTotalPaise: bigint
+      currentUnitPricePaise: bigint
+      currentLineTotalPaise: bigint
       pendingApprovalId: string | null
       lastPricingContextStatus: string
       isConnectedStoreContext: boolean
@@ -69689,10 +69030,10 @@ export namespace Prisma {
     readonly currentStoreCode: FieldRef<"AdminPurchaseItemSource", 'String'>
     readonly currentStoreName: FieldRef<"AdminPurchaseItemSource", 'String'>
     readonly currentOfferingId: FieldRef<"AdminPurchaseItemSource", 'String'>
-    readonly acceptedUnitPrice: FieldRef<"AdminPurchaseItemSource", 'Decimal'>
-    readonly acceptedLineTotal: FieldRef<"AdminPurchaseItemSource", 'Decimal'>
-    readonly currentUnitPrice: FieldRef<"AdminPurchaseItemSource", 'Decimal'>
-    readonly currentLineTotal: FieldRef<"AdminPurchaseItemSource", 'Decimal'>
+    readonly acceptedUnitPricePaise: FieldRef<"AdminPurchaseItemSource", 'BigInt'>
+    readonly acceptedLineTotalPaise: FieldRef<"AdminPurchaseItemSource", 'BigInt'>
+    readonly currentUnitPricePaise: FieldRef<"AdminPurchaseItemSource", 'BigInt'>
+    readonly currentLineTotalPaise: FieldRef<"AdminPurchaseItemSource", 'BigInt'>
     readonly pendingApprovalId: FieldRef<"AdminPurchaseItemSource", 'String'>
     readonly lastPricingContextStatus: FieldRef<"AdminPurchaseItemSource", 'String'>
     readonly isConnectedStoreContext: FieldRef<"AdminPurchaseItemSource", 'Boolean'>
@@ -70086,41 +69427,41 @@ export namespace Prisma {
   }
 
   export type AdminPurchasePaymentReconciliationAvgAggregateOutputType = {
-    originalTotal: Decimal | null
-    revisedAcceptedTotal: Decimal | null
-    collectedAmount: Decimal | null
-    overpaymentDelta: Decimal | null
-    settledOverpayment: Decimal | null
-    reconciledOverpayment: Decimal | null
-    remainingUnreconciled: Decimal | null
-    effectiveNetCollected: Decimal | null
-    additionalAmountDue: Decimal | null
+    originalTotalPaise: number | null
+    revisedAcceptedTotalPaise: number | null
+    collectedAmountPaise: number | null
+    overpaymentDeltaPaise: number | null
+    settledOverpaymentPaise: number | null
+    reconciledOverpaymentPaise: number | null
+    remainingUnreconciledPaise: number | null
+    effectiveNetCollectedPaise: number | null
+    additionalAmountDuePaise: number | null
   }
 
   export type AdminPurchasePaymentReconciliationSumAggregateOutputType = {
-    originalTotal: Decimal | null
-    revisedAcceptedTotal: Decimal | null
-    collectedAmount: Decimal | null
-    overpaymentDelta: Decimal | null
-    settledOverpayment: Decimal | null
-    reconciledOverpayment: Decimal | null
-    remainingUnreconciled: Decimal | null
-    effectiveNetCollected: Decimal | null
-    additionalAmountDue: Decimal | null
+    originalTotalPaise: bigint | null
+    revisedAcceptedTotalPaise: bigint | null
+    collectedAmountPaise: bigint | null
+    overpaymentDeltaPaise: bigint | null
+    settledOverpaymentPaise: bigint | null
+    reconciledOverpaymentPaise: bigint | null
+    remainingUnreconciledPaise: bigint | null
+    effectiveNetCollectedPaise: bigint | null
+    additionalAmountDuePaise: bigint | null
   }
 
   export type AdminPurchasePaymentReconciliationMinAggregateOutputType = {
     purchaseId: string | null
     status: string | null
-    originalTotal: Decimal | null
-    revisedAcceptedTotal: Decimal | null
-    collectedAmount: Decimal | null
-    overpaymentDelta: Decimal | null
-    settledOverpayment: Decimal | null
-    reconciledOverpayment: Decimal | null
-    remainingUnreconciled: Decimal | null
-    effectiveNetCollected: Decimal | null
-    additionalAmountDue: Decimal | null
+    originalTotalPaise: bigint | null
+    revisedAcceptedTotalPaise: bigint | null
+    collectedAmountPaise: bigint | null
+    overpaymentDeltaPaise: bigint | null
+    settledOverpaymentPaise: bigint | null
+    reconciledOverpaymentPaise: bigint | null
+    remainingUnreconciledPaise: bigint | null
+    effectiveNetCollectedPaise: bigint | null
+    additionalAmountDuePaise: bigint | null
     reconciledVia: string | null
     reconciliationReference: string | null
     reconciliationNotes: string | null
@@ -70136,15 +69477,15 @@ export namespace Prisma {
   export type AdminPurchasePaymentReconciliationMaxAggregateOutputType = {
     purchaseId: string | null
     status: string | null
-    originalTotal: Decimal | null
-    revisedAcceptedTotal: Decimal | null
-    collectedAmount: Decimal | null
-    overpaymentDelta: Decimal | null
-    settledOverpayment: Decimal | null
-    reconciledOverpayment: Decimal | null
-    remainingUnreconciled: Decimal | null
-    effectiveNetCollected: Decimal | null
-    additionalAmountDue: Decimal | null
+    originalTotalPaise: bigint | null
+    revisedAcceptedTotalPaise: bigint | null
+    collectedAmountPaise: bigint | null
+    overpaymentDeltaPaise: bigint | null
+    settledOverpaymentPaise: bigint | null
+    reconciledOverpaymentPaise: bigint | null
+    remainingUnreconciledPaise: bigint | null
+    effectiveNetCollectedPaise: bigint | null
+    additionalAmountDuePaise: bigint | null
     reconciledVia: string | null
     reconciliationReference: string | null
     reconciliationNotes: string | null
@@ -70160,15 +69501,15 @@ export namespace Prisma {
   export type AdminPurchasePaymentReconciliationCountAggregateOutputType = {
     purchaseId: number
     status: number
-    originalTotal: number
-    revisedAcceptedTotal: number
-    collectedAmount: number
-    overpaymentDelta: number
-    settledOverpayment: number
-    reconciledOverpayment: number
-    remainingUnreconciled: number
-    effectiveNetCollected: number
-    additionalAmountDue: number
+    originalTotalPaise: number
+    revisedAcceptedTotalPaise: number
+    collectedAmountPaise: number
+    overpaymentDeltaPaise: number
+    settledOverpaymentPaise: number
+    reconciledOverpaymentPaise: number
+    remainingUnreconciledPaise: number
+    effectiveNetCollectedPaise: number
+    additionalAmountDuePaise: number
     reconciledVia: number
     reconciliationReference: number
     reconciliationNotes: number
@@ -70185,41 +69526,41 @@ export namespace Prisma {
 
 
   export type AdminPurchasePaymentReconciliationAvgAggregateInputType = {
-    originalTotal?: true
-    revisedAcceptedTotal?: true
-    collectedAmount?: true
-    overpaymentDelta?: true
-    settledOverpayment?: true
-    reconciledOverpayment?: true
-    remainingUnreconciled?: true
-    effectiveNetCollected?: true
-    additionalAmountDue?: true
+    originalTotalPaise?: true
+    revisedAcceptedTotalPaise?: true
+    collectedAmountPaise?: true
+    overpaymentDeltaPaise?: true
+    settledOverpaymentPaise?: true
+    reconciledOverpaymentPaise?: true
+    remainingUnreconciledPaise?: true
+    effectiveNetCollectedPaise?: true
+    additionalAmountDuePaise?: true
   }
 
   export type AdminPurchasePaymentReconciliationSumAggregateInputType = {
-    originalTotal?: true
-    revisedAcceptedTotal?: true
-    collectedAmount?: true
-    overpaymentDelta?: true
-    settledOverpayment?: true
-    reconciledOverpayment?: true
-    remainingUnreconciled?: true
-    effectiveNetCollected?: true
-    additionalAmountDue?: true
+    originalTotalPaise?: true
+    revisedAcceptedTotalPaise?: true
+    collectedAmountPaise?: true
+    overpaymentDeltaPaise?: true
+    settledOverpaymentPaise?: true
+    reconciledOverpaymentPaise?: true
+    remainingUnreconciledPaise?: true
+    effectiveNetCollectedPaise?: true
+    additionalAmountDuePaise?: true
   }
 
   export type AdminPurchasePaymentReconciliationMinAggregateInputType = {
     purchaseId?: true
     status?: true
-    originalTotal?: true
-    revisedAcceptedTotal?: true
-    collectedAmount?: true
-    overpaymentDelta?: true
-    settledOverpayment?: true
-    reconciledOverpayment?: true
-    remainingUnreconciled?: true
-    effectiveNetCollected?: true
-    additionalAmountDue?: true
+    originalTotalPaise?: true
+    revisedAcceptedTotalPaise?: true
+    collectedAmountPaise?: true
+    overpaymentDeltaPaise?: true
+    settledOverpaymentPaise?: true
+    reconciledOverpaymentPaise?: true
+    remainingUnreconciledPaise?: true
+    effectiveNetCollectedPaise?: true
+    additionalAmountDuePaise?: true
     reconciledVia?: true
     reconciliationReference?: true
     reconciliationNotes?: true
@@ -70235,15 +69576,15 @@ export namespace Prisma {
   export type AdminPurchasePaymentReconciliationMaxAggregateInputType = {
     purchaseId?: true
     status?: true
-    originalTotal?: true
-    revisedAcceptedTotal?: true
-    collectedAmount?: true
-    overpaymentDelta?: true
-    settledOverpayment?: true
-    reconciledOverpayment?: true
-    remainingUnreconciled?: true
-    effectiveNetCollected?: true
-    additionalAmountDue?: true
+    originalTotalPaise?: true
+    revisedAcceptedTotalPaise?: true
+    collectedAmountPaise?: true
+    overpaymentDeltaPaise?: true
+    settledOverpaymentPaise?: true
+    reconciledOverpaymentPaise?: true
+    remainingUnreconciledPaise?: true
+    effectiveNetCollectedPaise?: true
+    additionalAmountDuePaise?: true
     reconciledVia?: true
     reconciliationReference?: true
     reconciliationNotes?: true
@@ -70259,15 +69600,15 @@ export namespace Prisma {
   export type AdminPurchasePaymentReconciliationCountAggregateInputType = {
     purchaseId?: true
     status?: true
-    originalTotal?: true
-    revisedAcceptedTotal?: true
-    collectedAmount?: true
-    overpaymentDelta?: true
-    settledOverpayment?: true
-    reconciledOverpayment?: true
-    remainingUnreconciled?: true
-    effectiveNetCollected?: true
-    additionalAmountDue?: true
+    originalTotalPaise?: true
+    revisedAcceptedTotalPaise?: true
+    collectedAmountPaise?: true
+    overpaymentDeltaPaise?: true
+    settledOverpaymentPaise?: true
+    reconciledOverpaymentPaise?: true
+    remainingUnreconciledPaise?: true
+    effectiveNetCollectedPaise?: true
+    additionalAmountDuePaise?: true
     reconciledVia?: true
     reconciliationReference?: true
     reconciliationNotes?: true
@@ -70371,15 +69712,15 @@ export namespace Prisma {
   export type AdminPurchasePaymentReconciliationGroupByOutputType = {
     purchaseId: string
     status: string
-    originalTotal: Decimal
-    revisedAcceptedTotal: Decimal
-    collectedAmount: Decimal
-    overpaymentDelta: Decimal
-    settledOverpayment: Decimal
-    reconciledOverpayment: Decimal
-    remainingUnreconciled: Decimal
-    effectiveNetCollected: Decimal
-    additionalAmountDue: Decimal
+    originalTotalPaise: bigint
+    revisedAcceptedTotalPaise: bigint
+    collectedAmountPaise: bigint
+    overpaymentDeltaPaise: bigint
+    settledOverpaymentPaise: bigint
+    reconciledOverpaymentPaise: bigint
+    remainingUnreconciledPaise: bigint
+    effectiveNetCollectedPaise: bigint
+    additionalAmountDuePaise: bigint
     reconciledVia: string | null
     reconciliationReference: string | null
     reconciliationNotes: string | null
@@ -70415,15 +69756,15 @@ export namespace Prisma {
   export type AdminPurchasePaymentReconciliationSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
     purchaseId?: boolean
     status?: boolean
-    originalTotal?: boolean
-    revisedAcceptedTotal?: boolean
-    collectedAmount?: boolean
-    overpaymentDelta?: boolean
-    settledOverpayment?: boolean
-    reconciledOverpayment?: boolean
-    remainingUnreconciled?: boolean
-    effectiveNetCollected?: boolean
-    additionalAmountDue?: boolean
+    originalTotalPaise?: boolean
+    revisedAcceptedTotalPaise?: boolean
+    collectedAmountPaise?: boolean
+    overpaymentDeltaPaise?: boolean
+    settledOverpaymentPaise?: boolean
+    reconciledOverpaymentPaise?: boolean
+    remainingUnreconciledPaise?: boolean
+    effectiveNetCollectedPaise?: boolean
+    additionalAmountDuePaise?: boolean
     reconciledVia?: boolean
     reconciliationReference?: boolean
     reconciliationNotes?: boolean
@@ -70440,15 +69781,15 @@ export namespace Prisma {
   export type AdminPurchasePaymentReconciliationSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
     purchaseId?: boolean
     status?: boolean
-    originalTotal?: boolean
-    revisedAcceptedTotal?: boolean
-    collectedAmount?: boolean
-    overpaymentDelta?: boolean
-    settledOverpayment?: boolean
-    reconciledOverpayment?: boolean
-    remainingUnreconciled?: boolean
-    effectiveNetCollected?: boolean
-    additionalAmountDue?: boolean
+    originalTotalPaise?: boolean
+    revisedAcceptedTotalPaise?: boolean
+    collectedAmountPaise?: boolean
+    overpaymentDeltaPaise?: boolean
+    settledOverpaymentPaise?: boolean
+    reconciledOverpaymentPaise?: boolean
+    remainingUnreconciledPaise?: boolean
+    effectiveNetCollectedPaise?: boolean
+    additionalAmountDuePaise?: boolean
     reconciledVia?: boolean
     reconciliationReference?: boolean
     reconciliationNotes?: boolean
@@ -70465,15 +69806,15 @@ export namespace Prisma {
   export type AdminPurchasePaymentReconciliationSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
     purchaseId?: boolean
     status?: boolean
-    originalTotal?: boolean
-    revisedAcceptedTotal?: boolean
-    collectedAmount?: boolean
-    overpaymentDelta?: boolean
-    settledOverpayment?: boolean
-    reconciledOverpayment?: boolean
-    remainingUnreconciled?: boolean
-    effectiveNetCollected?: boolean
-    additionalAmountDue?: boolean
+    originalTotalPaise?: boolean
+    revisedAcceptedTotalPaise?: boolean
+    collectedAmountPaise?: boolean
+    overpaymentDeltaPaise?: boolean
+    settledOverpaymentPaise?: boolean
+    reconciledOverpaymentPaise?: boolean
+    remainingUnreconciledPaise?: boolean
+    effectiveNetCollectedPaise?: boolean
+    additionalAmountDuePaise?: boolean
     reconciledVia?: boolean
     reconciliationReference?: boolean
     reconciliationNotes?: boolean
@@ -70490,15 +69831,15 @@ export namespace Prisma {
   export type AdminPurchasePaymentReconciliationSelectScalar = {
     purchaseId?: boolean
     status?: boolean
-    originalTotal?: boolean
-    revisedAcceptedTotal?: boolean
-    collectedAmount?: boolean
-    overpaymentDelta?: boolean
-    settledOverpayment?: boolean
-    reconciledOverpayment?: boolean
-    remainingUnreconciled?: boolean
-    effectiveNetCollected?: boolean
-    additionalAmountDue?: boolean
+    originalTotalPaise?: boolean
+    revisedAcceptedTotalPaise?: boolean
+    collectedAmountPaise?: boolean
+    overpaymentDeltaPaise?: boolean
+    settledOverpaymentPaise?: boolean
+    reconciledOverpaymentPaise?: boolean
+    remainingUnreconciledPaise?: boolean
+    effectiveNetCollectedPaise?: boolean
+    additionalAmountDuePaise?: boolean
     reconciledVia?: boolean
     reconciliationReference?: boolean
     reconciliationNotes?: boolean
@@ -70512,7 +69853,7 @@ export namespace Prisma {
     updatedAt?: boolean
   }
 
-  export type AdminPurchasePaymentReconciliationOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"purchaseId" | "status" | "originalTotal" | "revisedAcceptedTotal" | "collectedAmount" | "overpaymentDelta" | "settledOverpayment" | "reconciledOverpayment" | "remainingUnreconciled" | "effectiveNetCollected" | "additionalAmountDue" | "reconciledVia" | "reconciliationReference" | "reconciliationNotes" | "flaggedAt" | "flaggedByAdminId" | "flaggedByAdminName" | "reconciledAt" | "reconciledByAdminId" | "reconciledByAdminName" | "history" | "updatedAt", ExtArgs["result"]["adminPurchasePaymentReconciliation"]>
+  export type AdminPurchasePaymentReconciliationOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"purchaseId" | "status" | "originalTotalPaise" | "revisedAcceptedTotalPaise" | "collectedAmountPaise" | "overpaymentDeltaPaise" | "settledOverpaymentPaise" | "reconciledOverpaymentPaise" | "remainingUnreconciledPaise" | "effectiveNetCollectedPaise" | "additionalAmountDuePaise" | "reconciledVia" | "reconciliationReference" | "reconciliationNotes" | "flaggedAt" | "flaggedByAdminId" | "flaggedByAdminName" | "reconciledAt" | "reconciledByAdminId" | "reconciledByAdminName" | "history" | "updatedAt", ExtArgs["result"]["adminPurchasePaymentReconciliation"]>
 
   export type $AdminPurchasePaymentReconciliationPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     name: "AdminPurchasePaymentReconciliation"
@@ -70520,15 +69861,15 @@ export namespace Prisma {
     scalars: $Extensions.GetPayloadResult<{
       purchaseId: string
       status: string
-      originalTotal: Prisma.Decimal
-      revisedAcceptedTotal: Prisma.Decimal
-      collectedAmount: Prisma.Decimal
-      overpaymentDelta: Prisma.Decimal
-      settledOverpayment: Prisma.Decimal
-      reconciledOverpayment: Prisma.Decimal
-      remainingUnreconciled: Prisma.Decimal
-      effectiveNetCollected: Prisma.Decimal
-      additionalAmountDue: Prisma.Decimal
+      originalTotalPaise: bigint
+      revisedAcceptedTotalPaise: bigint
+      collectedAmountPaise: bigint
+      overpaymentDeltaPaise: bigint
+      settledOverpaymentPaise: bigint
+      reconciledOverpaymentPaise: bigint
+      remainingUnreconciledPaise: bigint
+      effectiveNetCollectedPaise: bigint
+      additionalAmountDuePaise: bigint
       reconciledVia: string | null
       reconciliationReference: string | null
       reconciliationNotes: string | null
@@ -70965,15 +70306,15 @@ export namespace Prisma {
   interface AdminPurchasePaymentReconciliationFieldRefs {
     readonly purchaseId: FieldRef<"AdminPurchasePaymentReconciliation", 'String'>
     readonly status: FieldRef<"AdminPurchasePaymentReconciliation", 'String'>
-    readonly originalTotal: FieldRef<"AdminPurchasePaymentReconciliation", 'Decimal'>
-    readonly revisedAcceptedTotal: FieldRef<"AdminPurchasePaymentReconciliation", 'Decimal'>
-    readonly collectedAmount: FieldRef<"AdminPurchasePaymentReconciliation", 'Decimal'>
-    readonly overpaymentDelta: FieldRef<"AdminPurchasePaymentReconciliation", 'Decimal'>
-    readonly settledOverpayment: FieldRef<"AdminPurchasePaymentReconciliation", 'Decimal'>
-    readonly reconciledOverpayment: FieldRef<"AdminPurchasePaymentReconciliation", 'Decimal'>
-    readonly remainingUnreconciled: FieldRef<"AdminPurchasePaymentReconciliation", 'Decimal'>
-    readonly effectiveNetCollected: FieldRef<"AdminPurchasePaymentReconciliation", 'Decimal'>
-    readonly additionalAmountDue: FieldRef<"AdminPurchasePaymentReconciliation", 'Decimal'>
+    readonly originalTotalPaise: FieldRef<"AdminPurchasePaymentReconciliation", 'BigInt'>
+    readonly revisedAcceptedTotalPaise: FieldRef<"AdminPurchasePaymentReconciliation", 'BigInt'>
+    readonly collectedAmountPaise: FieldRef<"AdminPurchasePaymentReconciliation", 'BigInt'>
+    readonly overpaymentDeltaPaise: FieldRef<"AdminPurchasePaymentReconciliation", 'BigInt'>
+    readonly settledOverpaymentPaise: FieldRef<"AdminPurchasePaymentReconciliation", 'BigInt'>
+    readonly reconciledOverpaymentPaise: FieldRef<"AdminPurchasePaymentReconciliation", 'BigInt'>
+    readonly remainingUnreconciledPaise: FieldRef<"AdminPurchasePaymentReconciliation", 'BigInt'>
+    readonly effectiveNetCollectedPaise: FieldRef<"AdminPurchasePaymentReconciliation", 'BigInt'>
+    readonly additionalAmountDuePaise: FieldRef<"AdminPurchasePaymentReconciliation", 'BigInt'>
     readonly reconciledVia: FieldRef<"AdminPurchasePaymentReconciliation", 'String'>
     readonly reconciliationReference: FieldRef<"AdminPurchasePaymentReconciliation", 'String'>
     readonly reconciliationNotes: FieldRef<"AdminPurchasePaymentReconciliation", 'String'>
@@ -71809,22 +71150,6 @@ export namespace Prisma {
     branchArea: 'branchArea',
     qrIdentifier: 'qrIdentifier',
     status: 'status',
-    ownerContactName: 'ownerContactName',
-    phone: 'phone',
-    email: 'email',
-    address: 'address',
-    latitude: 'latitude',
-    longitude: 'longitude',
-    storeType: 'storeType',
-    registrationType: 'registrationType',
-    registrationNumber: 'registrationNumber',
-    description: 'description',
-    statusReason: 'statusReason',
-    statusUpdatedAt: 'statusUpdatedAt',
-    statusUpdatedBy: 'statusUpdatedBy',
-    activatedAt: 'activatedAt',
-    activatedBy: 'activatedBy',
-    onboardedByAdminId: 'onboardedByAdminId',
     createdAt: 'createdAt',
     updatedAt: 'updatedAt'
   };
@@ -71886,8 +71211,6 @@ export namespace Prisma {
     basePrice: 'basePrice',
     isAvailable: 'isAvailable',
     isActive: 'isActive',
-    availabilityStatus: 'availabilityStatus',
-    storeAttributes: 'storeAttributes',
     createdAt: 'createdAt',
     updatedAt: 'updatedAt'
   };
@@ -71902,9 +71225,6 @@ export namespace Prisma {
     storePrice: 'storePrice',
     isAvailable: 'isAvailable',
     isActive: 'isActive',
-    availabilityStatus: 'availabilityStatus',
-    offeringNotes: 'offeringNotes',
-    serviceConfig: 'serviceConfig',
     createdAt: 'createdAt',
     updatedAt: 'updatedAt'
   };
@@ -71931,23 +71251,6 @@ export namespace Prisma {
     reason: 'reason',
     status: 'status',
     customerNote: 'customerNote',
-    purchaseItemRef: 'purchaseItemRef',
-    orderReference: 'orderReference',
-    originalStoreCode: 'originalStoreCode',
-    proposedStoreCode: 'proposedStoreCode',
-    originalOfferingId: 'originalOfferingId',
-    orderTotalBefore: 'orderTotalBefore',
-    orderTotalAfter: 'orderTotalAfter',
-    isConnectedStore: 'isConnectedStore',
-    pricingContextStatus: 'pricingContextStatus',
-    customerApprovalMethod: 'customerApprovalMethod',
-    customerApprovalReference: 'customerApprovalReference',
-    decisionNotes: 'decisionNotes',
-    requestedByAdminId: 'requestedByAdminId',
-    requestedByAdminName: 'requestedByAdminName',
-    requestedAt: 'requestedAt',
-    decidedByAdminId: 'decidedByAdminId',
-    decidedByAdminName: 'decidedByAdminName',
     decidedAt: 'decidedAt',
     createdAt: 'createdAt',
     updatedAt: 'updatedAt'
@@ -71961,14 +71264,9 @@ export namespace Prisma {
     purchaseId: 'purchaseId',
     bookingId: 'bookingId',
     changeType: 'changeType',
-    eventType: 'eventType',
-    purchaseItemRef: 'purchaseItemRef',
-    orderReference: 'orderReference',
     previousStoreId: 'previousStoreId',
-    previousStoreCode: 'previousStoreCode',
     previousStoreNameSnapshot: 'previousStoreNameSnapshot',
     newStoreId: 'newStoreId',
-    newStoreCode: 'newStoreCode',
     newStoreNameSnapshot: 'newStoreNameSnapshot',
     previousStoreProductOfferingId: 'previousStoreProductOfferingId',
     newStoreProductOfferingId: 'newStoreProductOfferingId',
@@ -71976,14 +71274,6 @@ export namespace Prisma {
     newStoreServiceOfferingId: 'newStoreServiceOfferingId',
     previousPrice: 'previousPrice',
     newPrice: 'newPrice',
-    quantity: 'quantity',
-    orderTotalBefore: 'orderTotalBefore',
-    orderTotalAfter: 'orderTotalAfter',
-    isConnectedStore: 'isConnectedStore',
-    pricingContextStatus: 'pricingContextStatus',
-    approvalId: 'approvalId',
-    actorAdminId: 'actorAdminId',
-    actorName: 'actorName',
     reason: 'reason',
     createdAt: 'createdAt'
   };
@@ -72062,10 +71352,12 @@ export namespace Prisma {
     id: 'id',
     productId: 'productId',
     productName: 'productName',
-    delta: 'delta',
-    beforeQty: 'beforeQty',
-    afterQty: 'afterQty',
+    adjustmentType: 'adjustmentType',
+    quantityDelta: 'quantityDelta',
+    previousStock: 'previousStock',
+    newStock: 'newStock',
     reason: 'reason',
+    actorAdminId: 'actorAdminId',
     actorName: 'actorName',
     createdAt: 'createdAt'
   };
@@ -72077,11 +71369,12 @@ export namespace Prisma {
     id: 'id',
     title: 'title',
     message: 'message',
-    audienceType: 'audienceType',
-    recipientIds: 'recipientIds',
+    targetAudience: 'targetAudience',
+    targetCustomerIds: 'targetCustomerIds',
     recipientCount: 'recipientCount',
     sentByAdminId: 'sentByAdminId',
     sentByName: 'sentByName',
+    deliveryStatus: 'deliveryStatus',
     createdAt: 'createdAt'
   };
 
@@ -72092,7 +71385,8 @@ export namespace Prisma {
     fileAssetId: 'fileAssetId',
     checksum: 'checksum',
     dataUrl: 'dataUrl',
-    uploadedBy: 'uploadedBy',
+    uploadedById: 'uploadedById',
+    uploadedByName: 'uploadedByName',
     createdAt: 'createdAt'
   };
 
@@ -72114,6 +71408,7 @@ export namespace Prisma {
     variant: 'variant',
     packSize: 'packSize',
     mrpApplicable: 'mrpApplicable',
+    mrpPaise: 'mrpPaise',
     attributes: 'attributes',
     updatedAt: 'updatedAt'
   };
@@ -72143,8 +71438,8 @@ export namespace Prisma {
     itemId: 'itemId',
     itemName: 'itemName',
     eventType: 'eventType',
-    previousPrice: 'previousPrice',
-    newPrice: 'newPrice',
+    previousPricePaise: 'previousPricePaise',
+    newPricePaise: 'newPricePaise',
     previousAvailability: 'previousAvailability',
     newAvailability: 'newAvailability',
     reason: 'reason',
@@ -72210,10 +71505,10 @@ export namespace Prisma {
     currentStoreCode: 'currentStoreCode',
     currentStoreName: 'currentStoreName',
     currentOfferingId: 'currentOfferingId',
-    acceptedUnitPrice: 'acceptedUnitPrice',
-    acceptedLineTotal: 'acceptedLineTotal',
-    currentUnitPrice: 'currentUnitPrice',
-    currentLineTotal: 'currentLineTotal',
+    acceptedUnitPricePaise: 'acceptedUnitPricePaise',
+    acceptedLineTotalPaise: 'acceptedLineTotalPaise',
+    currentUnitPricePaise: 'currentUnitPricePaise',
+    currentLineTotalPaise: 'currentLineTotalPaise',
     pendingApprovalId: 'pendingApprovalId',
     lastPricingContextStatus: 'lastPricingContextStatus',
     isConnectedStoreContext: 'isConnectedStoreContext',
@@ -72231,15 +71526,15 @@ export namespace Prisma {
   export const AdminPurchasePaymentReconciliationScalarFieldEnum: {
     purchaseId: 'purchaseId',
     status: 'status',
-    originalTotal: 'originalTotal',
-    revisedAcceptedTotal: 'revisedAcceptedTotal',
-    collectedAmount: 'collectedAmount',
-    overpaymentDelta: 'overpaymentDelta',
-    settledOverpayment: 'settledOverpayment',
-    reconciledOverpayment: 'reconciledOverpayment',
-    remainingUnreconciled: 'remainingUnreconciled',
-    effectiveNetCollected: 'effectiveNetCollected',
-    additionalAmountDue: 'additionalAmountDue',
+    originalTotalPaise: 'originalTotalPaise',
+    revisedAcceptedTotalPaise: 'revisedAcceptedTotalPaise',
+    collectedAmountPaise: 'collectedAmountPaise',
+    overpaymentDeltaPaise: 'overpaymentDeltaPaise',
+    settledOverpaymentPaise: 'settledOverpaymentPaise',
+    reconciledOverpaymentPaise: 'reconciledOverpaymentPaise',
+    remainingUnreconciledPaise: 'remainingUnreconciledPaise',
+    effectiveNetCollectedPaise: 'effectiveNetCollectedPaise',
+    additionalAmountDuePaise: 'additionalAmountDuePaise',
     reconciledVia: 'reconciledVia',
     reconciliationReference: 'reconciliationReference',
     reconciliationNotes: 'reconciliationNotes',
@@ -72639,20 +71934,6 @@ export namespace Prisma {
 
 
   /**
-   * Reference to a field of type 'OfferingAvailabilityStatus'
-   */
-  export type EnumOfferingAvailabilityStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'OfferingAvailabilityStatus'>
-    
-
-
-  /**
-   * Reference to a field of type 'OfferingAvailabilityStatus[]'
-   */
-  export type ListEnumOfferingAvailabilityStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'OfferingAvailabilityStatus[]'>
-    
-
-
-  /**
    * Reference to a field of type 'StorePriceApprovalScope'
    */
   export type EnumStorePriceApprovalScopeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'StorePriceApprovalScope'>
@@ -72691,6 +71972,20 @@ export namespace Prisma {
    * Reference to a field of type 'StoreSourceChangeType[]'
    */
   export type ListEnumStoreSourceChangeTypeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'StoreSourceChangeType[]'>
+    
+
+
+  /**
+   * Reference to a field of type 'BigInt'
+   */
+  export type BigIntFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'BigInt'>
+    
+
+
+  /**
+   * Reference to a field of type 'BigInt[]'
+   */
+  export type ListBigIntFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'BigInt[]'>
     
 
 
@@ -75137,24 +74432,8 @@ export namespace Prisma {
     code?: StringFilter<"Store"> | string
     name?: StringFilter<"Store"> | string
     branchArea?: StringFilter<"Store"> | string
-    qrIdentifier?: StringNullableFilter<"Store"> | string | null
+    qrIdentifier?: StringFilter<"Store"> | string
     status?: EnumStoreStatusFilter<"Store"> | $Enums.StoreStatus
-    ownerContactName?: StringNullableFilter<"Store"> | string | null
-    phone?: StringNullableFilter<"Store"> | string | null
-    email?: StringNullableFilter<"Store"> | string | null
-    address?: StringNullableFilter<"Store"> | string | null
-    latitude?: DecimalNullableFilter<"Store"> | Decimal | DecimalJsLike | number | string | null
-    longitude?: DecimalNullableFilter<"Store"> | Decimal | DecimalJsLike | number | string | null
-    storeType?: StringNullableFilter<"Store"> | string | null
-    registrationType?: StringNullableFilter<"Store"> | string | null
-    registrationNumber?: StringNullableFilter<"Store"> | string | null
-    description?: StringNullableFilter<"Store"> | string | null
-    statusReason?: StringNullableFilter<"Store"> | string | null
-    statusUpdatedAt?: DateTimeNullableFilter<"Store"> | Date | string | null
-    statusUpdatedBy?: UuidNullableFilter<"Store"> | string | null
-    activatedAt?: DateTimeNullableFilter<"Store"> | Date | string | null
-    activatedBy?: UuidNullableFilter<"Store"> | string | null
-    onboardedByAdminId?: UuidNullableFilter<"Store"> | string | null
     createdAt?: DateTimeFilter<"Store"> | Date | string
     updatedAt?: DateTimeFilter<"Store"> | Date | string
     memberships?: CustomerStoreMembershipListRelationFilter
@@ -75168,7 +74447,6 @@ export namespace Prisma {
     proposedStorePriceApprovals?: StorePriceApprovalListRelationFilter
     previousStoreSourceChanges?: StoreSourceChangeListRelationFilter
     newStoreSourceChanges?: StoreSourceChangeListRelationFilter
-    termsAcceptances?: AdminStoreTermsAcceptanceListRelationFilter
   }
 
   export type StoreOrderByWithRelationInput = {
@@ -75176,24 +74454,8 @@ export namespace Prisma {
     code?: SortOrder
     name?: SortOrder
     branchArea?: SortOrder
-    qrIdentifier?: SortOrderInput | SortOrder
+    qrIdentifier?: SortOrder
     status?: SortOrder
-    ownerContactName?: SortOrderInput | SortOrder
-    phone?: SortOrderInput | SortOrder
-    email?: SortOrderInput | SortOrder
-    address?: SortOrderInput | SortOrder
-    latitude?: SortOrderInput | SortOrder
-    longitude?: SortOrderInput | SortOrder
-    storeType?: SortOrderInput | SortOrder
-    registrationType?: SortOrderInput | SortOrder
-    registrationNumber?: SortOrderInput | SortOrder
-    description?: SortOrderInput | SortOrder
-    statusReason?: SortOrderInput | SortOrder
-    statusUpdatedAt?: SortOrderInput | SortOrder
-    statusUpdatedBy?: SortOrderInput | SortOrder
-    activatedAt?: SortOrderInput | SortOrder
-    activatedBy?: SortOrderInput | SortOrder
-    onboardedByAdminId?: SortOrderInput | SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
     memberships?: CustomerStoreMembershipOrderByRelationAggregateInput
@@ -75207,7 +74469,6 @@ export namespace Prisma {
     proposedStorePriceApprovals?: StorePriceApprovalOrderByRelationAggregateInput
     previousStoreSourceChanges?: StoreSourceChangeOrderByRelationAggregateInput
     newStoreSourceChanges?: StoreSourceChangeOrderByRelationAggregateInput
-    termsAcceptances?: AdminStoreTermsAcceptanceOrderByRelationAggregateInput
   }
 
   export type StoreWhereUniqueInput = Prisma.AtLeast<{
@@ -75220,22 +74481,6 @@ export namespace Prisma {
     name?: StringFilter<"Store"> | string
     branchArea?: StringFilter<"Store"> | string
     status?: EnumStoreStatusFilter<"Store"> | $Enums.StoreStatus
-    ownerContactName?: StringNullableFilter<"Store"> | string | null
-    phone?: StringNullableFilter<"Store"> | string | null
-    email?: StringNullableFilter<"Store"> | string | null
-    address?: StringNullableFilter<"Store"> | string | null
-    latitude?: DecimalNullableFilter<"Store"> | Decimal | DecimalJsLike | number | string | null
-    longitude?: DecimalNullableFilter<"Store"> | Decimal | DecimalJsLike | number | string | null
-    storeType?: StringNullableFilter<"Store"> | string | null
-    registrationType?: StringNullableFilter<"Store"> | string | null
-    registrationNumber?: StringNullableFilter<"Store"> | string | null
-    description?: StringNullableFilter<"Store"> | string | null
-    statusReason?: StringNullableFilter<"Store"> | string | null
-    statusUpdatedAt?: DateTimeNullableFilter<"Store"> | Date | string | null
-    statusUpdatedBy?: UuidNullableFilter<"Store"> | string | null
-    activatedAt?: DateTimeNullableFilter<"Store"> | Date | string | null
-    activatedBy?: UuidNullableFilter<"Store"> | string | null
-    onboardedByAdminId?: UuidNullableFilter<"Store"> | string | null
     createdAt?: DateTimeFilter<"Store"> | Date | string
     updatedAt?: DateTimeFilter<"Store"> | Date | string
     memberships?: CustomerStoreMembershipListRelationFilter
@@ -75249,7 +74494,6 @@ export namespace Prisma {
     proposedStorePriceApprovals?: StorePriceApprovalListRelationFilter
     previousStoreSourceChanges?: StoreSourceChangeListRelationFilter
     newStoreSourceChanges?: StoreSourceChangeListRelationFilter
-    termsAcceptances?: AdminStoreTermsAcceptanceListRelationFilter
   }, "id" | "code" | "qrIdentifier">
 
   export type StoreOrderByWithAggregationInput = {
@@ -75257,31 +74501,13 @@ export namespace Prisma {
     code?: SortOrder
     name?: SortOrder
     branchArea?: SortOrder
-    qrIdentifier?: SortOrderInput | SortOrder
+    qrIdentifier?: SortOrder
     status?: SortOrder
-    ownerContactName?: SortOrderInput | SortOrder
-    phone?: SortOrderInput | SortOrder
-    email?: SortOrderInput | SortOrder
-    address?: SortOrderInput | SortOrder
-    latitude?: SortOrderInput | SortOrder
-    longitude?: SortOrderInput | SortOrder
-    storeType?: SortOrderInput | SortOrder
-    registrationType?: SortOrderInput | SortOrder
-    registrationNumber?: SortOrderInput | SortOrder
-    description?: SortOrderInput | SortOrder
-    statusReason?: SortOrderInput | SortOrder
-    statusUpdatedAt?: SortOrderInput | SortOrder
-    statusUpdatedBy?: SortOrderInput | SortOrder
-    activatedAt?: SortOrderInput | SortOrder
-    activatedBy?: SortOrderInput | SortOrder
-    onboardedByAdminId?: SortOrderInput | SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
     _count?: StoreCountOrderByAggregateInput
-    _avg?: StoreAvgOrderByAggregateInput
     _max?: StoreMaxOrderByAggregateInput
     _min?: StoreMinOrderByAggregateInput
-    _sum?: StoreSumOrderByAggregateInput
   }
 
   export type StoreScalarWhereWithAggregatesInput = {
@@ -75292,24 +74518,8 @@ export namespace Prisma {
     code?: StringWithAggregatesFilter<"Store"> | string
     name?: StringWithAggregatesFilter<"Store"> | string
     branchArea?: StringWithAggregatesFilter<"Store"> | string
-    qrIdentifier?: StringNullableWithAggregatesFilter<"Store"> | string | null
+    qrIdentifier?: StringWithAggregatesFilter<"Store"> | string
     status?: EnumStoreStatusWithAggregatesFilter<"Store"> | $Enums.StoreStatus
-    ownerContactName?: StringNullableWithAggregatesFilter<"Store"> | string | null
-    phone?: StringNullableWithAggregatesFilter<"Store"> | string | null
-    email?: StringNullableWithAggregatesFilter<"Store"> | string | null
-    address?: StringNullableWithAggregatesFilter<"Store"> | string | null
-    latitude?: DecimalNullableWithAggregatesFilter<"Store"> | Decimal | DecimalJsLike | number | string | null
-    longitude?: DecimalNullableWithAggregatesFilter<"Store"> | Decimal | DecimalJsLike | number | string | null
-    storeType?: StringNullableWithAggregatesFilter<"Store"> | string | null
-    registrationType?: StringNullableWithAggregatesFilter<"Store"> | string | null
-    registrationNumber?: StringNullableWithAggregatesFilter<"Store"> | string | null
-    description?: StringNullableWithAggregatesFilter<"Store"> | string | null
-    statusReason?: StringNullableWithAggregatesFilter<"Store"> | string | null
-    statusUpdatedAt?: DateTimeNullableWithAggregatesFilter<"Store"> | Date | string | null
-    statusUpdatedBy?: UuidNullableWithAggregatesFilter<"Store"> | string | null
-    activatedAt?: DateTimeNullableWithAggregatesFilter<"Store"> | Date | string | null
-    activatedBy?: UuidNullableWithAggregatesFilter<"Store"> | string | null
-    onboardedByAdminId?: UuidNullableWithAggregatesFilter<"Store"> | string | null
     createdAt?: DateTimeWithAggregatesFilter<"Store"> | Date | string
     updatedAt?: DateTimeWithAggregatesFilter<"Store"> | Date | string
   }
@@ -75580,8 +74790,6 @@ export namespace Prisma {
     basePrice?: DecimalFilter<"StoreProductOffering"> | Decimal | DecimalJsLike | number | string
     isAvailable?: BoolFilter<"StoreProductOffering"> | boolean
     isActive?: BoolFilter<"StoreProductOffering"> | boolean
-    availabilityStatus?: EnumOfferingAvailabilityStatusNullableFilter<"StoreProductOffering"> | $Enums.OfferingAvailabilityStatus | null
-    storeAttributes?: JsonFilter<"StoreProductOffering">
     createdAt?: DateTimeFilter<"StoreProductOffering"> | Date | string
     updatedAt?: DateTimeFilter<"StoreProductOffering"> | Date | string
     store?: XOR<StoreScalarRelationFilter, StoreWhereInput>
@@ -75600,8 +74808,6 @@ export namespace Prisma {
     basePrice?: SortOrder
     isAvailable?: SortOrder
     isActive?: SortOrder
-    availabilityStatus?: SortOrderInput | SortOrder
-    storeAttributes?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
     store?: StoreOrderByWithRelationInput
@@ -75624,8 +74830,6 @@ export namespace Prisma {
     basePrice?: DecimalFilter<"StoreProductOffering"> | Decimal | DecimalJsLike | number | string
     isAvailable?: BoolFilter<"StoreProductOffering"> | boolean
     isActive?: BoolFilter<"StoreProductOffering"> | boolean
-    availabilityStatus?: EnumOfferingAvailabilityStatusNullableFilter<"StoreProductOffering"> | $Enums.OfferingAvailabilityStatus | null
-    storeAttributes?: JsonFilter<"StoreProductOffering">
     createdAt?: DateTimeFilter<"StoreProductOffering"> | Date | string
     updatedAt?: DateTimeFilter<"StoreProductOffering"> | Date | string
     store?: XOR<StoreScalarRelationFilter, StoreWhereInput>
@@ -75644,8 +74848,6 @@ export namespace Prisma {
     basePrice?: SortOrder
     isAvailable?: SortOrder
     isActive?: SortOrder
-    availabilityStatus?: SortOrderInput | SortOrder
-    storeAttributes?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
     _count?: StoreProductOfferingCountOrderByAggregateInput
@@ -75665,8 +74867,6 @@ export namespace Prisma {
     basePrice?: DecimalWithAggregatesFilter<"StoreProductOffering"> | Decimal | DecimalJsLike | number | string
     isAvailable?: BoolWithAggregatesFilter<"StoreProductOffering"> | boolean
     isActive?: BoolWithAggregatesFilter<"StoreProductOffering"> | boolean
-    availabilityStatus?: EnumOfferingAvailabilityStatusNullableWithAggregatesFilter<"StoreProductOffering"> | $Enums.OfferingAvailabilityStatus | null
-    storeAttributes?: JsonWithAggregatesFilter<"StoreProductOffering">
     createdAt?: DateTimeWithAggregatesFilter<"StoreProductOffering"> | Date | string
     updatedAt?: DateTimeWithAggregatesFilter<"StoreProductOffering"> | Date | string
   }
@@ -75681,9 +74881,6 @@ export namespace Prisma {
     storePrice?: DecimalFilter<"StoreServiceOffering"> | Decimal | DecimalJsLike | number | string
     isAvailable?: BoolFilter<"StoreServiceOffering"> | boolean
     isActive?: BoolFilter<"StoreServiceOffering"> | boolean
-    availabilityStatus?: EnumOfferingAvailabilityStatusNullableFilter<"StoreServiceOffering"> | $Enums.OfferingAvailabilityStatus | null
-    offeringNotes?: StringFilter<"StoreServiceOffering"> | string
-    serviceConfig?: JsonFilter<"StoreServiceOffering">
     createdAt?: DateTimeFilter<"StoreServiceOffering"> | Date | string
     updatedAt?: DateTimeFilter<"StoreServiceOffering"> | Date | string
     store?: XOR<StoreScalarRelationFilter, StoreWhereInput>
@@ -75701,9 +74898,6 @@ export namespace Prisma {
     storePrice?: SortOrder
     isAvailable?: SortOrder
     isActive?: SortOrder
-    availabilityStatus?: SortOrderInput | SortOrder
-    offeringNotes?: SortOrder
-    serviceConfig?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
     store?: StoreOrderByWithRelationInput
@@ -75725,9 +74919,6 @@ export namespace Prisma {
     storePrice?: DecimalFilter<"StoreServiceOffering"> | Decimal | DecimalJsLike | number | string
     isAvailable?: BoolFilter<"StoreServiceOffering"> | boolean
     isActive?: BoolFilter<"StoreServiceOffering"> | boolean
-    availabilityStatus?: EnumOfferingAvailabilityStatusNullableFilter<"StoreServiceOffering"> | $Enums.OfferingAvailabilityStatus | null
-    offeringNotes?: StringFilter<"StoreServiceOffering"> | string
-    serviceConfig?: JsonFilter<"StoreServiceOffering">
     createdAt?: DateTimeFilter<"StoreServiceOffering"> | Date | string
     updatedAt?: DateTimeFilter<"StoreServiceOffering"> | Date | string
     store?: XOR<StoreScalarRelationFilter, StoreWhereInput>
@@ -75745,9 +74936,6 @@ export namespace Prisma {
     storePrice?: SortOrder
     isAvailable?: SortOrder
     isActive?: SortOrder
-    availabilityStatus?: SortOrderInput | SortOrder
-    offeringNotes?: SortOrder
-    serviceConfig?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
     _count?: StoreServiceOfferingCountOrderByAggregateInput
@@ -75767,9 +74955,6 @@ export namespace Prisma {
     storePrice?: DecimalWithAggregatesFilter<"StoreServiceOffering"> | Decimal | DecimalJsLike | number | string
     isAvailable?: BoolWithAggregatesFilter<"StoreServiceOffering"> | boolean
     isActive?: BoolWithAggregatesFilter<"StoreServiceOffering"> | boolean
-    availabilityStatus?: EnumOfferingAvailabilityStatusNullableWithAggregatesFilter<"StoreServiceOffering"> | $Enums.OfferingAvailabilityStatus | null
-    offeringNotes?: StringWithAggregatesFilter<"StoreServiceOffering"> | string
-    serviceConfig?: JsonWithAggregatesFilter<"StoreServiceOffering">
     createdAt?: DateTimeWithAggregatesFilter<"StoreServiceOffering"> | Date | string
     updatedAt?: DateTimeWithAggregatesFilter<"StoreServiceOffering"> | Date | string
   }
@@ -75796,23 +74981,6 @@ export namespace Prisma {
     reason?: StringFilter<"StorePriceApproval"> | string
     status?: EnumStorePriceApprovalStatusFilter<"StorePriceApproval"> | $Enums.StorePriceApprovalStatus
     customerNote?: StringNullableFilter<"StorePriceApproval"> | string | null
-    purchaseItemRef?: StringNullableFilter<"StorePriceApproval"> | string | null
-    orderReference?: StringNullableFilter<"StorePriceApproval"> | string | null
-    originalStoreCode?: StringNullableFilter<"StorePriceApproval"> | string | null
-    proposedStoreCode?: StringNullableFilter<"StorePriceApproval"> | string | null
-    originalOfferingId?: UuidNullableFilter<"StorePriceApproval"> | string | null
-    orderTotalBefore?: DecimalNullableFilter<"StorePriceApproval"> | Decimal | DecimalJsLike | number | string | null
-    orderTotalAfter?: DecimalNullableFilter<"StorePriceApproval"> | Decimal | DecimalJsLike | number | string | null
-    isConnectedStore?: BoolNullableFilter<"StorePriceApproval"> | boolean | null
-    pricingContextStatus?: StringNullableFilter<"StorePriceApproval"> | string | null
-    customerApprovalMethod?: StringNullableFilter<"StorePriceApproval"> | string | null
-    customerApprovalReference?: StringNullableFilter<"StorePriceApproval"> | string | null
-    decisionNotes?: StringNullableFilter<"StorePriceApproval"> | string | null
-    requestedByAdminId?: UuidNullableFilter<"StorePriceApproval"> | string | null
-    requestedByAdminName?: StringNullableFilter<"StorePriceApproval"> | string | null
-    requestedAt?: DateTimeNullableFilter<"StorePriceApproval"> | Date | string | null
-    decidedByAdminId?: UuidNullableFilter<"StorePriceApproval"> | string | null
-    decidedByAdminName?: StringNullableFilter<"StorePriceApproval"> | string | null
     decidedAt?: DateTimeNullableFilter<"StorePriceApproval"> | Date | string | null
     createdAt?: DateTimeFilter<"StorePriceApproval"> | Date | string
     updatedAt?: DateTimeFilter<"StorePriceApproval"> | Date | string
@@ -75844,23 +75012,6 @@ export namespace Prisma {
     reason?: SortOrder
     status?: SortOrder
     customerNote?: SortOrderInput | SortOrder
-    purchaseItemRef?: SortOrderInput | SortOrder
-    orderReference?: SortOrderInput | SortOrder
-    originalStoreCode?: SortOrderInput | SortOrder
-    proposedStoreCode?: SortOrderInput | SortOrder
-    originalOfferingId?: SortOrderInput | SortOrder
-    orderTotalBefore?: SortOrderInput | SortOrder
-    orderTotalAfter?: SortOrderInput | SortOrder
-    isConnectedStore?: SortOrderInput | SortOrder
-    pricingContextStatus?: SortOrderInput | SortOrder
-    customerApprovalMethod?: SortOrderInput | SortOrder
-    customerApprovalReference?: SortOrderInput | SortOrder
-    decisionNotes?: SortOrderInput | SortOrder
-    requestedByAdminId?: SortOrderInput | SortOrder
-    requestedByAdminName?: SortOrderInput | SortOrder
-    requestedAt?: SortOrderInput | SortOrder
-    decidedByAdminId?: SortOrderInput | SortOrder
-    decidedByAdminName?: SortOrderInput | SortOrder
     decidedAt?: SortOrderInput | SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
@@ -75895,23 +75046,6 @@ export namespace Prisma {
     reason?: StringFilter<"StorePriceApproval"> | string
     status?: EnumStorePriceApprovalStatusFilter<"StorePriceApproval"> | $Enums.StorePriceApprovalStatus
     customerNote?: StringNullableFilter<"StorePriceApproval"> | string | null
-    purchaseItemRef?: StringNullableFilter<"StorePriceApproval"> | string | null
-    orderReference?: StringNullableFilter<"StorePriceApproval"> | string | null
-    originalStoreCode?: StringNullableFilter<"StorePriceApproval"> | string | null
-    proposedStoreCode?: StringNullableFilter<"StorePriceApproval"> | string | null
-    originalOfferingId?: UuidNullableFilter<"StorePriceApproval"> | string | null
-    orderTotalBefore?: DecimalNullableFilter<"StorePriceApproval"> | Decimal | DecimalJsLike | number | string | null
-    orderTotalAfter?: DecimalNullableFilter<"StorePriceApproval"> | Decimal | DecimalJsLike | number | string | null
-    isConnectedStore?: BoolNullableFilter<"StorePriceApproval"> | boolean | null
-    pricingContextStatus?: StringNullableFilter<"StorePriceApproval"> | string | null
-    customerApprovalMethod?: StringNullableFilter<"StorePriceApproval"> | string | null
-    customerApprovalReference?: StringNullableFilter<"StorePriceApproval"> | string | null
-    decisionNotes?: StringNullableFilter<"StorePriceApproval"> | string | null
-    requestedByAdminId?: UuidNullableFilter<"StorePriceApproval"> | string | null
-    requestedByAdminName?: StringNullableFilter<"StorePriceApproval"> | string | null
-    requestedAt?: DateTimeNullableFilter<"StorePriceApproval"> | Date | string | null
-    decidedByAdminId?: UuidNullableFilter<"StorePriceApproval"> | string | null
-    decidedByAdminName?: StringNullableFilter<"StorePriceApproval"> | string | null
     decidedAt?: DateTimeNullableFilter<"StorePriceApproval"> | Date | string | null
     createdAt?: DateTimeFilter<"StorePriceApproval"> | Date | string
     updatedAt?: DateTimeFilter<"StorePriceApproval"> | Date | string
@@ -75943,23 +75077,6 @@ export namespace Prisma {
     reason?: SortOrder
     status?: SortOrder
     customerNote?: SortOrderInput | SortOrder
-    purchaseItemRef?: SortOrderInput | SortOrder
-    orderReference?: SortOrderInput | SortOrder
-    originalStoreCode?: SortOrderInput | SortOrder
-    proposedStoreCode?: SortOrderInput | SortOrder
-    originalOfferingId?: SortOrderInput | SortOrder
-    orderTotalBefore?: SortOrderInput | SortOrder
-    orderTotalAfter?: SortOrderInput | SortOrder
-    isConnectedStore?: SortOrderInput | SortOrder
-    pricingContextStatus?: SortOrderInput | SortOrder
-    customerApprovalMethod?: SortOrderInput | SortOrder
-    customerApprovalReference?: SortOrderInput | SortOrder
-    decisionNotes?: SortOrderInput | SortOrder
-    requestedByAdminId?: SortOrderInput | SortOrder
-    requestedByAdminName?: SortOrderInput | SortOrder
-    requestedAt?: SortOrderInput | SortOrder
-    decidedByAdminId?: SortOrderInput | SortOrder
-    decidedByAdminName?: SortOrderInput | SortOrder
     decidedAt?: SortOrderInput | SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
@@ -75992,23 +75109,6 @@ export namespace Prisma {
     reason?: StringWithAggregatesFilter<"StorePriceApproval"> | string
     status?: EnumStorePriceApprovalStatusWithAggregatesFilter<"StorePriceApproval"> | $Enums.StorePriceApprovalStatus
     customerNote?: StringNullableWithAggregatesFilter<"StorePriceApproval"> | string | null
-    purchaseItemRef?: StringNullableWithAggregatesFilter<"StorePriceApproval"> | string | null
-    orderReference?: StringNullableWithAggregatesFilter<"StorePriceApproval"> | string | null
-    originalStoreCode?: StringNullableWithAggregatesFilter<"StorePriceApproval"> | string | null
-    proposedStoreCode?: StringNullableWithAggregatesFilter<"StorePriceApproval"> | string | null
-    originalOfferingId?: UuidNullableWithAggregatesFilter<"StorePriceApproval"> | string | null
-    orderTotalBefore?: DecimalNullableWithAggregatesFilter<"StorePriceApproval"> | Decimal | DecimalJsLike | number | string | null
-    orderTotalAfter?: DecimalNullableWithAggregatesFilter<"StorePriceApproval"> | Decimal | DecimalJsLike | number | string | null
-    isConnectedStore?: BoolNullableWithAggregatesFilter<"StorePriceApproval"> | boolean | null
-    pricingContextStatus?: StringNullableWithAggregatesFilter<"StorePriceApproval"> | string | null
-    customerApprovalMethod?: StringNullableWithAggregatesFilter<"StorePriceApproval"> | string | null
-    customerApprovalReference?: StringNullableWithAggregatesFilter<"StorePriceApproval"> | string | null
-    decisionNotes?: StringNullableWithAggregatesFilter<"StorePriceApproval"> | string | null
-    requestedByAdminId?: UuidNullableWithAggregatesFilter<"StorePriceApproval"> | string | null
-    requestedByAdminName?: StringNullableWithAggregatesFilter<"StorePriceApproval"> | string | null
-    requestedAt?: DateTimeNullableWithAggregatesFilter<"StorePriceApproval"> | Date | string | null
-    decidedByAdminId?: UuidNullableWithAggregatesFilter<"StorePriceApproval"> | string | null
-    decidedByAdminName?: StringNullableWithAggregatesFilter<"StorePriceApproval"> | string | null
     decidedAt?: DateTimeNullableWithAggregatesFilter<"StorePriceApproval"> | Date | string | null
     createdAt?: DateTimeWithAggregatesFilter<"StorePriceApproval"> | Date | string
     updatedAt?: DateTimeWithAggregatesFilter<"StorePriceApproval"> | Date | string
@@ -76021,15 +75121,10 @@ export namespace Prisma {
     id?: UuidFilter<"StoreSourceChange"> | string
     purchaseId?: UuidNullableFilter<"StoreSourceChange"> | string | null
     bookingId?: UuidNullableFilter<"StoreSourceChange"> | string | null
-    changeType?: EnumStoreSourceChangeTypeNullableFilter<"StoreSourceChange"> | $Enums.StoreSourceChangeType | null
-    eventType?: StringNullableFilter<"StoreSourceChange"> | string | null
-    purchaseItemRef?: StringNullableFilter<"StoreSourceChange"> | string | null
-    orderReference?: StringNullableFilter<"StoreSourceChange"> | string | null
+    changeType?: EnumStoreSourceChangeTypeFilter<"StoreSourceChange"> | $Enums.StoreSourceChangeType
     previousStoreId?: UuidNullableFilter<"StoreSourceChange"> | string | null
-    previousStoreCode?: StringNullableFilter<"StoreSourceChange"> | string | null
     previousStoreNameSnapshot?: StringNullableFilter<"StoreSourceChange"> | string | null
     newStoreId?: UuidFilter<"StoreSourceChange"> | string
-    newStoreCode?: StringNullableFilter<"StoreSourceChange"> | string | null
     newStoreNameSnapshot?: StringFilter<"StoreSourceChange"> | string
     previousStoreProductOfferingId?: UuidNullableFilter<"StoreSourceChange"> | string | null
     newStoreProductOfferingId?: UuidNullableFilter<"StoreSourceChange"> | string | null
@@ -76037,14 +75132,6 @@ export namespace Prisma {
     newStoreServiceOfferingId?: UuidNullableFilter<"StoreSourceChange"> | string | null
     previousPrice?: DecimalFilter<"StoreSourceChange"> | Decimal | DecimalJsLike | number | string
     newPrice?: DecimalFilter<"StoreSourceChange"> | Decimal | DecimalJsLike | number | string
-    quantity?: DecimalNullableFilter<"StoreSourceChange"> | Decimal | DecimalJsLike | number | string | null
-    orderTotalBefore?: DecimalNullableFilter<"StoreSourceChange"> | Decimal | DecimalJsLike | number | string | null
-    orderTotalAfter?: DecimalNullableFilter<"StoreSourceChange"> | Decimal | DecimalJsLike | number | string | null
-    isConnectedStore?: BoolNullableFilter<"StoreSourceChange"> | boolean | null
-    pricingContextStatus?: StringNullableFilter<"StoreSourceChange"> | string | null
-    approvalId?: UuidNullableFilter<"StoreSourceChange"> | string | null
-    actorAdminId?: UuidNullableFilter<"StoreSourceChange"> | string | null
-    actorName?: StringNullableFilter<"StoreSourceChange"> | string | null
     reason?: StringNullableFilter<"StoreSourceChange"> | string | null
     createdAt?: DateTimeFilter<"StoreSourceChange"> | Date | string
     purchase?: XOR<PurchaseNullableScalarRelationFilter, PurchaseWhereInput> | null
@@ -76061,15 +75148,10 @@ export namespace Prisma {
     id?: SortOrder
     purchaseId?: SortOrderInput | SortOrder
     bookingId?: SortOrderInput | SortOrder
-    changeType?: SortOrderInput | SortOrder
-    eventType?: SortOrderInput | SortOrder
-    purchaseItemRef?: SortOrderInput | SortOrder
-    orderReference?: SortOrderInput | SortOrder
+    changeType?: SortOrder
     previousStoreId?: SortOrderInput | SortOrder
-    previousStoreCode?: SortOrderInput | SortOrder
     previousStoreNameSnapshot?: SortOrderInput | SortOrder
     newStoreId?: SortOrder
-    newStoreCode?: SortOrderInput | SortOrder
     newStoreNameSnapshot?: SortOrder
     previousStoreProductOfferingId?: SortOrderInput | SortOrder
     newStoreProductOfferingId?: SortOrderInput | SortOrder
@@ -76077,14 +75159,6 @@ export namespace Prisma {
     newStoreServiceOfferingId?: SortOrderInput | SortOrder
     previousPrice?: SortOrder
     newPrice?: SortOrder
-    quantity?: SortOrderInput | SortOrder
-    orderTotalBefore?: SortOrderInput | SortOrder
-    orderTotalAfter?: SortOrderInput | SortOrder
-    isConnectedStore?: SortOrderInput | SortOrder
-    pricingContextStatus?: SortOrderInput | SortOrder
-    approvalId?: SortOrderInput | SortOrder
-    actorAdminId?: SortOrderInput | SortOrder
-    actorName?: SortOrderInput | SortOrder
     reason?: SortOrderInput | SortOrder
     createdAt?: SortOrder
     purchase?: PurchaseOrderByWithRelationInput
@@ -76104,15 +75178,10 @@ export namespace Prisma {
     NOT?: StoreSourceChangeWhereInput | StoreSourceChangeWhereInput[]
     purchaseId?: UuidNullableFilter<"StoreSourceChange"> | string | null
     bookingId?: UuidNullableFilter<"StoreSourceChange"> | string | null
-    changeType?: EnumStoreSourceChangeTypeNullableFilter<"StoreSourceChange"> | $Enums.StoreSourceChangeType | null
-    eventType?: StringNullableFilter<"StoreSourceChange"> | string | null
-    purchaseItemRef?: StringNullableFilter<"StoreSourceChange"> | string | null
-    orderReference?: StringNullableFilter<"StoreSourceChange"> | string | null
+    changeType?: EnumStoreSourceChangeTypeFilter<"StoreSourceChange"> | $Enums.StoreSourceChangeType
     previousStoreId?: UuidNullableFilter<"StoreSourceChange"> | string | null
-    previousStoreCode?: StringNullableFilter<"StoreSourceChange"> | string | null
     previousStoreNameSnapshot?: StringNullableFilter<"StoreSourceChange"> | string | null
     newStoreId?: UuidFilter<"StoreSourceChange"> | string
-    newStoreCode?: StringNullableFilter<"StoreSourceChange"> | string | null
     newStoreNameSnapshot?: StringFilter<"StoreSourceChange"> | string
     previousStoreProductOfferingId?: UuidNullableFilter<"StoreSourceChange"> | string | null
     newStoreProductOfferingId?: UuidNullableFilter<"StoreSourceChange"> | string | null
@@ -76120,14 +75189,6 @@ export namespace Prisma {
     newStoreServiceOfferingId?: UuidNullableFilter<"StoreSourceChange"> | string | null
     previousPrice?: DecimalFilter<"StoreSourceChange"> | Decimal | DecimalJsLike | number | string
     newPrice?: DecimalFilter<"StoreSourceChange"> | Decimal | DecimalJsLike | number | string
-    quantity?: DecimalNullableFilter<"StoreSourceChange"> | Decimal | DecimalJsLike | number | string | null
-    orderTotalBefore?: DecimalNullableFilter<"StoreSourceChange"> | Decimal | DecimalJsLike | number | string | null
-    orderTotalAfter?: DecimalNullableFilter<"StoreSourceChange"> | Decimal | DecimalJsLike | number | string | null
-    isConnectedStore?: BoolNullableFilter<"StoreSourceChange"> | boolean | null
-    pricingContextStatus?: StringNullableFilter<"StoreSourceChange"> | string | null
-    approvalId?: UuidNullableFilter<"StoreSourceChange"> | string | null
-    actorAdminId?: UuidNullableFilter<"StoreSourceChange"> | string | null
-    actorName?: StringNullableFilter<"StoreSourceChange"> | string | null
     reason?: StringNullableFilter<"StoreSourceChange"> | string | null
     createdAt?: DateTimeFilter<"StoreSourceChange"> | Date | string
     purchase?: XOR<PurchaseNullableScalarRelationFilter, PurchaseWhereInput> | null
@@ -76144,15 +75205,10 @@ export namespace Prisma {
     id?: SortOrder
     purchaseId?: SortOrderInput | SortOrder
     bookingId?: SortOrderInput | SortOrder
-    changeType?: SortOrderInput | SortOrder
-    eventType?: SortOrderInput | SortOrder
-    purchaseItemRef?: SortOrderInput | SortOrder
-    orderReference?: SortOrderInput | SortOrder
+    changeType?: SortOrder
     previousStoreId?: SortOrderInput | SortOrder
-    previousStoreCode?: SortOrderInput | SortOrder
     previousStoreNameSnapshot?: SortOrderInput | SortOrder
     newStoreId?: SortOrder
-    newStoreCode?: SortOrderInput | SortOrder
     newStoreNameSnapshot?: SortOrder
     previousStoreProductOfferingId?: SortOrderInput | SortOrder
     newStoreProductOfferingId?: SortOrderInput | SortOrder
@@ -76160,14 +75216,6 @@ export namespace Prisma {
     newStoreServiceOfferingId?: SortOrderInput | SortOrder
     previousPrice?: SortOrder
     newPrice?: SortOrder
-    quantity?: SortOrderInput | SortOrder
-    orderTotalBefore?: SortOrderInput | SortOrder
-    orderTotalAfter?: SortOrderInput | SortOrder
-    isConnectedStore?: SortOrderInput | SortOrder
-    pricingContextStatus?: SortOrderInput | SortOrder
-    approvalId?: SortOrderInput | SortOrder
-    actorAdminId?: SortOrderInput | SortOrder
-    actorName?: SortOrderInput | SortOrder
     reason?: SortOrderInput | SortOrder
     createdAt?: SortOrder
     _count?: StoreSourceChangeCountOrderByAggregateInput
@@ -76184,15 +75232,10 @@ export namespace Prisma {
     id?: UuidWithAggregatesFilter<"StoreSourceChange"> | string
     purchaseId?: UuidNullableWithAggregatesFilter<"StoreSourceChange"> | string | null
     bookingId?: UuidNullableWithAggregatesFilter<"StoreSourceChange"> | string | null
-    changeType?: EnumStoreSourceChangeTypeNullableWithAggregatesFilter<"StoreSourceChange"> | $Enums.StoreSourceChangeType | null
-    eventType?: StringNullableWithAggregatesFilter<"StoreSourceChange"> | string | null
-    purchaseItemRef?: StringNullableWithAggregatesFilter<"StoreSourceChange"> | string | null
-    orderReference?: StringNullableWithAggregatesFilter<"StoreSourceChange"> | string | null
+    changeType?: EnumStoreSourceChangeTypeWithAggregatesFilter<"StoreSourceChange"> | $Enums.StoreSourceChangeType
     previousStoreId?: UuidNullableWithAggregatesFilter<"StoreSourceChange"> | string | null
-    previousStoreCode?: StringNullableWithAggregatesFilter<"StoreSourceChange"> | string | null
     previousStoreNameSnapshot?: StringNullableWithAggregatesFilter<"StoreSourceChange"> | string | null
     newStoreId?: UuidWithAggregatesFilter<"StoreSourceChange"> | string
-    newStoreCode?: StringNullableWithAggregatesFilter<"StoreSourceChange"> | string | null
     newStoreNameSnapshot?: StringWithAggregatesFilter<"StoreSourceChange"> | string
     previousStoreProductOfferingId?: UuidNullableWithAggregatesFilter<"StoreSourceChange"> | string | null
     newStoreProductOfferingId?: UuidNullableWithAggregatesFilter<"StoreSourceChange"> | string | null
@@ -76200,14 +75243,6 @@ export namespace Prisma {
     newStoreServiceOfferingId?: UuidNullableWithAggregatesFilter<"StoreSourceChange"> | string | null
     previousPrice?: DecimalWithAggregatesFilter<"StoreSourceChange"> | Decimal | DecimalJsLike | number | string
     newPrice?: DecimalWithAggregatesFilter<"StoreSourceChange"> | Decimal | DecimalJsLike | number | string
-    quantity?: DecimalNullableWithAggregatesFilter<"StoreSourceChange"> | Decimal | DecimalJsLike | number | string | null
-    orderTotalBefore?: DecimalNullableWithAggregatesFilter<"StoreSourceChange"> | Decimal | DecimalJsLike | number | string | null
-    orderTotalAfter?: DecimalNullableWithAggregatesFilter<"StoreSourceChange"> | Decimal | DecimalJsLike | number | string | null
-    isConnectedStore?: BoolNullableWithAggregatesFilter<"StoreSourceChange"> | boolean | null
-    pricingContextStatus?: StringNullableWithAggregatesFilter<"StoreSourceChange"> | string | null
-    approvalId?: UuidNullableWithAggregatesFilter<"StoreSourceChange"> | string | null
-    actorAdminId?: UuidNullableWithAggregatesFilter<"StoreSourceChange"> | string | null
-    actorName?: StringNullableWithAggregatesFilter<"StoreSourceChange"> | string | null
     reason?: StringNullableWithAggregatesFilter<"StoreSourceChange"> | string | null
     createdAt?: DateTimeWithAggregatesFilter<"StoreSourceChange"> | Date | string
   }
@@ -76278,7 +75313,7 @@ export namespace Prisma {
     AND?: AdminUserWhereInput | AdminUserWhereInput[]
     OR?: AdminUserWhereInput[]
     NOT?: AdminUserWhereInput | AdminUserWhereInput[]
-    id?: UuidFilter<"AdminUser"> | string
+    id?: StringFilter<"AdminUser"> | string
     name?: StringFilter<"AdminUser"> | string
     email?: StringFilter<"AdminUser"> | string
     passwordHash?: StringFilter<"AdminUser"> | string
@@ -76335,7 +75370,7 @@ export namespace Prisma {
     AND?: AdminUserScalarWhereWithAggregatesInput | AdminUserScalarWhereWithAggregatesInput[]
     OR?: AdminUserScalarWhereWithAggregatesInput[]
     NOT?: AdminUserScalarWhereWithAggregatesInput | AdminUserScalarWhereWithAggregatesInput[]
-    id?: UuidWithAggregatesFilter<"AdminUser"> | string
+    id?: StringWithAggregatesFilter<"AdminUser"> | string
     name?: StringWithAggregatesFilter<"AdminUser"> | string
     email?: StringWithAggregatesFilter<"AdminUser"> | string
     passwordHash?: StringWithAggregatesFilter<"AdminUser"> | string
@@ -76350,8 +75385,8 @@ export namespace Prisma {
     AND?: AdminSessionWhereInput | AdminSessionWhereInput[]
     OR?: AdminSessionWhereInput[]
     NOT?: AdminSessionWhereInput | AdminSessionWhereInput[]
-    id?: UuidFilter<"AdminSession"> | string
-    adminUserId?: UuidFilter<"AdminSession"> | string
+    id?: StringFilter<"AdminSession"> | string
+    adminUserId?: StringFilter<"AdminSession"> | string
     tokenHash?: StringFilter<"AdminSession"> | string
     expiresAt?: DateTimeFilter<"AdminSession"> | Date | string
     revokedAt?: DateTimeNullableFilter<"AdminSession"> | Date | string | null
@@ -76373,7 +75408,7 @@ export namespace Prisma {
     AND?: AdminSessionWhereInput | AdminSessionWhereInput[]
     OR?: AdminSessionWhereInput[]
     NOT?: AdminSessionWhereInput | AdminSessionWhereInput[]
-    adminUserId?: UuidFilter<"AdminSession"> | string
+    adminUserId?: StringFilter<"AdminSession"> | string
     expiresAt?: DateTimeFilter<"AdminSession"> | Date | string
     revokedAt?: DateTimeNullableFilter<"AdminSession"> | Date | string | null
     createdAt?: DateTimeFilter<"AdminSession"> | Date | string
@@ -76395,8 +75430,8 @@ export namespace Prisma {
     AND?: AdminSessionScalarWhereWithAggregatesInput | AdminSessionScalarWhereWithAggregatesInput[]
     OR?: AdminSessionScalarWhereWithAggregatesInput[]
     NOT?: AdminSessionScalarWhereWithAggregatesInput | AdminSessionScalarWhereWithAggregatesInput[]
-    id?: UuidWithAggregatesFilter<"AdminSession"> | string
-    adminUserId?: UuidWithAggregatesFilter<"AdminSession"> | string
+    id?: StringWithAggregatesFilter<"AdminSession"> | string
+    adminUserId?: StringWithAggregatesFilter<"AdminSession"> | string
     tokenHash?: StringWithAggregatesFilter<"AdminSession"> | string
     expiresAt?: DateTimeWithAggregatesFilter<"AdminSession"> | Date | string
     revokedAt?: DateTimeNullableWithAggregatesFilter<"AdminSession"> | Date | string | null
@@ -76407,8 +75442,8 @@ export namespace Prisma {
     AND?: AdminAuditLogWhereInput | AdminAuditLogWhereInput[]
     OR?: AdminAuditLogWhereInput[]
     NOT?: AdminAuditLogWhereInput | AdminAuditLogWhereInput[]
-    id?: UuidFilter<"AdminAuditLog"> | string
-    actorAdminId?: UuidFilter<"AdminAuditLog"> | string
+    id?: StringFilter<"AdminAuditLog"> | string
+    actorAdminId?: StringFilter<"AdminAuditLog"> | string
     actorName?: StringFilter<"AdminAuditLog"> | string
     actorRole?: StringFilter<"AdminAuditLog"> | string
     action?: StringFilter<"AdminAuditLog"> | string
@@ -76439,7 +75474,7 @@ export namespace Prisma {
     AND?: AdminAuditLogWhereInput | AdminAuditLogWhereInput[]
     OR?: AdminAuditLogWhereInput[]
     NOT?: AdminAuditLogWhereInput | AdminAuditLogWhereInput[]
-    actorAdminId?: UuidFilter<"AdminAuditLog"> | string
+    actorAdminId?: StringFilter<"AdminAuditLog"> | string
     actorName?: StringFilter<"AdminAuditLog"> | string
     actorRole?: StringFilter<"AdminAuditLog"> | string
     action?: StringFilter<"AdminAuditLog"> | string
@@ -76472,8 +75507,8 @@ export namespace Prisma {
     AND?: AdminAuditLogScalarWhereWithAggregatesInput | AdminAuditLogScalarWhereWithAggregatesInput[]
     OR?: AdminAuditLogScalarWhereWithAggregatesInput[]
     NOT?: AdminAuditLogScalarWhereWithAggregatesInput | AdminAuditLogScalarWhereWithAggregatesInput[]
-    id?: UuidWithAggregatesFilter<"AdminAuditLog"> | string
-    actorAdminId?: UuidWithAggregatesFilter<"AdminAuditLog"> | string
+    id?: StringWithAggregatesFilter<"AdminAuditLog"> | string
+    actorAdminId?: StringWithAggregatesFilter<"AdminAuditLog"> | string
     actorName?: StringWithAggregatesFilter<"AdminAuditLog"> | string
     actorRole?: StringWithAggregatesFilter<"AdminAuditLog"> | string
     action?: StringWithAggregatesFilter<"AdminAuditLog"> | string
@@ -76537,13 +75572,15 @@ export namespace Prisma {
     AND?: AdminStockAdjustmentWhereInput | AdminStockAdjustmentWhereInput[]
     OR?: AdminStockAdjustmentWhereInput[]
     NOT?: AdminStockAdjustmentWhereInput | AdminStockAdjustmentWhereInput[]
-    id?: UuidFilter<"AdminStockAdjustment"> | string
-    productId?: UuidFilter<"AdminStockAdjustment"> | string
+    id?: StringFilter<"AdminStockAdjustment"> | string
+    productId?: StringFilter<"AdminStockAdjustment"> | string
     productName?: StringFilter<"AdminStockAdjustment"> | string
-    delta?: IntFilter<"AdminStockAdjustment"> | number
-    beforeQty?: IntFilter<"AdminStockAdjustment"> | number
-    afterQty?: IntFilter<"AdminStockAdjustment"> | number
+    adjustmentType?: StringFilter<"AdminStockAdjustment"> | string
+    quantityDelta?: IntFilter<"AdminStockAdjustment"> | number
+    previousStock?: IntFilter<"AdminStockAdjustment"> | number
+    newStock?: IntFilter<"AdminStockAdjustment"> | number
     reason?: StringFilter<"AdminStockAdjustment"> | string
+    actorAdminId?: StringFilter<"AdminStockAdjustment"> | string
     actorName?: StringFilter<"AdminStockAdjustment"> | string
     createdAt?: DateTimeFilter<"AdminStockAdjustment"> | Date | string
   }
@@ -76552,10 +75589,12 @@ export namespace Prisma {
     id?: SortOrder
     productId?: SortOrder
     productName?: SortOrder
-    delta?: SortOrder
-    beforeQty?: SortOrder
-    afterQty?: SortOrder
+    adjustmentType?: SortOrder
+    quantityDelta?: SortOrder
+    previousStock?: SortOrder
+    newStock?: SortOrder
     reason?: SortOrder
+    actorAdminId?: SortOrder
     actorName?: SortOrder
     createdAt?: SortOrder
   }
@@ -76565,12 +75604,14 @@ export namespace Prisma {
     AND?: AdminStockAdjustmentWhereInput | AdminStockAdjustmentWhereInput[]
     OR?: AdminStockAdjustmentWhereInput[]
     NOT?: AdminStockAdjustmentWhereInput | AdminStockAdjustmentWhereInput[]
-    productId?: UuidFilter<"AdminStockAdjustment"> | string
+    productId?: StringFilter<"AdminStockAdjustment"> | string
     productName?: StringFilter<"AdminStockAdjustment"> | string
-    delta?: IntFilter<"AdminStockAdjustment"> | number
-    beforeQty?: IntFilter<"AdminStockAdjustment"> | number
-    afterQty?: IntFilter<"AdminStockAdjustment"> | number
+    adjustmentType?: StringFilter<"AdminStockAdjustment"> | string
+    quantityDelta?: IntFilter<"AdminStockAdjustment"> | number
+    previousStock?: IntFilter<"AdminStockAdjustment"> | number
+    newStock?: IntFilter<"AdminStockAdjustment"> | number
     reason?: StringFilter<"AdminStockAdjustment"> | string
+    actorAdminId?: StringFilter<"AdminStockAdjustment"> | string
     actorName?: StringFilter<"AdminStockAdjustment"> | string
     createdAt?: DateTimeFilter<"AdminStockAdjustment"> | Date | string
   }, "id">
@@ -76579,10 +75620,12 @@ export namespace Prisma {
     id?: SortOrder
     productId?: SortOrder
     productName?: SortOrder
-    delta?: SortOrder
-    beforeQty?: SortOrder
-    afterQty?: SortOrder
+    adjustmentType?: SortOrder
+    quantityDelta?: SortOrder
+    previousStock?: SortOrder
+    newStock?: SortOrder
     reason?: SortOrder
+    actorAdminId?: SortOrder
     actorName?: SortOrder
     createdAt?: SortOrder
     _count?: AdminStockAdjustmentCountOrderByAggregateInput
@@ -76596,13 +75639,15 @@ export namespace Prisma {
     AND?: AdminStockAdjustmentScalarWhereWithAggregatesInput | AdminStockAdjustmentScalarWhereWithAggregatesInput[]
     OR?: AdminStockAdjustmentScalarWhereWithAggregatesInput[]
     NOT?: AdminStockAdjustmentScalarWhereWithAggregatesInput | AdminStockAdjustmentScalarWhereWithAggregatesInput[]
-    id?: UuidWithAggregatesFilter<"AdminStockAdjustment"> | string
-    productId?: UuidWithAggregatesFilter<"AdminStockAdjustment"> | string
+    id?: StringWithAggregatesFilter<"AdminStockAdjustment"> | string
+    productId?: StringWithAggregatesFilter<"AdminStockAdjustment"> | string
     productName?: StringWithAggregatesFilter<"AdminStockAdjustment"> | string
-    delta?: IntWithAggregatesFilter<"AdminStockAdjustment"> | number
-    beforeQty?: IntWithAggregatesFilter<"AdminStockAdjustment"> | number
-    afterQty?: IntWithAggregatesFilter<"AdminStockAdjustment"> | number
+    adjustmentType?: StringWithAggregatesFilter<"AdminStockAdjustment"> | string
+    quantityDelta?: IntWithAggregatesFilter<"AdminStockAdjustment"> | number
+    previousStock?: IntWithAggregatesFilter<"AdminStockAdjustment"> | number
+    newStock?: IntWithAggregatesFilter<"AdminStockAdjustment"> | number
     reason?: StringWithAggregatesFilter<"AdminStockAdjustment"> | string
+    actorAdminId?: StringWithAggregatesFilter<"AdminStockAdjustment"> | string
     actorName?: StringWithAggregatesFilter<"AdminStockAdjustment"> | string
     createdAt?: DateTimeWithAggregatesFilter<"AdminStockAdjustment"> | Date | string
   }
@@ -76611,14 +75656,15 @@ export namespace Prisma {
     AND?: AdminNotificationCampaignWhereInput | AdminNotificationCampaignWhereInput[]
     OR?: AdminNotificationCampaignWhereInput[]
     NOT?: AdminNotificationCampaignWhereInput | AdminNotificationCampaignWhereInput[]
-    id?: UuidFilter<"AdminNotificationCampaign"> | string
+    id?: StringFilter<"AdminNotificationCampaign"> | string
     title?: StringFilter<"AdminNotificationCampaign"> | string
     message?: StringFilter<"AdminNotificationCampaign"> | string
-    audienceType?: StringFilter<"AdminNotificationCampaign"> | string
-    recipientIds?: JsonFilter<"AdminNotificationCampaign">
+    targetAudience?: StringFilter<"AdminNotificationCampaign"> | string
+    targetCustomerIds?: JsonFilter<"AdminNotificationCampaign">
     recipientCount?: IntFilter<"AdminNotificationCampaign"> | number
-    sentByAdminId?: UuidFilter<"AdminNotificationCampaign"> | string
+    sentByAdminId?: StringFilter<"AdminNotificationCampaign"> | string
     sentByName?: StringFilter<"AdminNotificationCampaign"> | string
+    deliveryStatus?: StringFilter<"AdminNotificationCampaign"> | string
     createdAt?: DateTimeFilter<"AdminNotificationCampaign"> | Date | string
   }
 
@@ -76626,11 +75672,12 @@ export namespace Prisma {
     id?: SortOrder
     title?: SortOrder
     message?: SortOrder
-    audienceType?: SortOrder
-    recipientIds?: SortOrder
+    targetAudience?: SortOrder
+    targetCustomerIds?: SortOrder
     recipientCount?: SortOrder
     sentByAdminId?: SortOrder
     sentByName?: SortOrder
+    deliveryStatus?: SortOrder
     createdAt?: SortOrder
   }
 
@@ -76641,11 +75688,12 @@ export namespace Prisma {
     NOT?: AdminNotificationCampaignWhereInput | AdminNotificationCampaignWhereInput[]
     title?: StringFilter<"AdminNotificationCampaign"> | string
     message?: StringFilter<"AdminNotificationCampaign"> | string
-    audienceType?: StringFilter<"AdminNotificationCampaign"> | string
-    recipientIds?: JsonFilter<"AdminNotificationCampaign">
+    targetAudience?: StringFilter<"AdminNotificationCampaign"> | string
+    targetCustomerIds?: JsonFilter<"AdminNotificationCampaign">
     recipientCount?: IntFilter<"AdminNotificationCampaign"> | number
-    sentByAdminId?: UuidFilter<"AdminNotificationCampaign"> | string
+    sentByAdminId?: StringFilter<"AdminNotificationCampaign"> | string
     sentByName?: StringFilter<"AdminNotificationCampaign"> | string
+    deliveryStatus?: StringFilter<"AdminNotificationCampaign"> | string
     createdAt?: DateTimeFilter<"AdminNotificationCampaign"> | Date | string
   }, "id">
 
@@ -76653,11 +75701,12 @@ export namespace Prisma {
     id?: SortOrder
     title?: SortOrder
     message?: SortOrder
-    audienceType?: SortOrder
-    recipientIds?: SortOrder
+    targetAudience?: SortOrder
+    targetCustomerIds?: SortOrder
     recipientCount?: SortOrder
     sentByAdminId?: SortOrder
     sentByName?: SortOrder
+    deliveryStatus?: SortOrder
     createdAt?: SortOrder
     _count?: AdminNotificationCampaignCountOrderByAggregateInput
     _avg?: AdminNotificationCampaignAvgOrderByAggregateInput
@@ -76670,14 +75719,15 @@ export namespace Prisma {
     AND?: AdminNotificationCampaignScalarWhereWithAggregatesInput | AdminNotificationCampaignScalarWhereWithAggregatesInput[]
     OR?: AdminNotificationCampaignScalarWhereWithAggregatesInput[]
     NOT?: AdminNotificationCampaignScalarWhereWithAggregatesInput | AdminNotificationCampaignScalarWhereWithAggregatesInput[]
-    id?: UuidWithAggregatesFilter<"AdminNotificationCampaign"> | string
+    id?: StringWithAggregatesFilter<"AdminNotificationCampaign"> | string
     title?: StringWithAggregatesFilter<"AdminNotificationCampaign"> | string
     message?: StringWithAggregatesFilter<"AdminNotificationCampaign"> | string
-    audienceType?: StringWithAggregatesFilter<"AdminNotificationCampaign"> | string
-    recipientIds?: JsonWithAggregatesFilter<"AdminNotificationCampaign">
+    targetAudience?: StringWithAggregatesFilter<"AdminNotificationCampaign"> | string
+    targetCustomerIds?: JsonWithAggregatesFilter<"AdminNotificationCampaign">
     recipientCount?: IntWithAggregatesFilter<"AdminNotificationCampaign"> | number
-    sentByAdminId?: UuidWithAggregatesFilter<"AdminNotificationCampaign"> | string
+    sentByAdminId?: StringWithAggregatesFilter<"AdminNotificationCampaign"> | string
     sentByName?: StringWithAggregatesFilter<"AdminNotificationCampaign"> | string
+    deliveryStatus?: StringWithAggregatesFilter<"AdminNotificationCampaign"> | string
     createdAt?: DateTimeWithAggregatesFilter<"AdminNotificationCampaign"> | Date | string
   }
 
@@ -76685,10 +75735,11 @@ export namespace Prisma {
     AND?: AdminMediaBlobWhereInput | AdminMediaBlobWhereInput[]
     OR?: AdminMediaBlobWhereInput[]
     NOT?: AdminMediaBlobWhereInput | AdminMediaBlobWhereInput[]
-    fileAssetId?: UuidFilter<"AdminMediaBlob"> | string
+    fileAssetId?: StringFilter<"AdminMediaBlob"> | string
     checksum?: StringFilter<"AdminMediaBlob"> | string
     dataUrl?: StringFilter<"AdminMediaBlob"> | string
-    uploadedBy?: StringFilter<"AdminMediaBlob"> | string
+    uploadedById?: StringFilter<"AdminMediaBlob"> | string
+    uploadedByName?: StringFilter<"AdminMediaBlob"> | string
     createdAt?: DateTimeFilter<"AdminMediaBlob"> | Date | string
   }
 
@@ -76696,7 +75747,8 @@ export namespace Prisma {
     fileAssetId?: SortOrder
     checksum?: SortOrder
     dataUrl?: SortOrder
-    uploadedBy?: SortOrder
+    uploadedById?: SortOrder
+    uploadedByName?: SortOrder
     createdAt?: SortOrder
   }
 
@@ -76707,7 +75759,8 @@ export namespace Prisma {
     OR?: AdminMediaBlobWhereInput[]
     NOT?: AdminMediaBlobWhereInput | AdminMediaBlobWhereInput[]
     dataUrl?: StringFilter<"AdminMediaBlob"> | string
-    uploadedBy?: StringFilter<"AdminMediaBlob"> | string
+    uploadedById?: StringFilter<"AdminMediaBlob"> | string
+    uploadedByName?: StringFilter<"AdminMediaBlob"> | string
     createdAt?: DateTimeFilter<"AdminMediaBlob"> | Date | string
   }, "fileAssetId" | "checksum">
 
@@ -76715,7 +75768,8 @@ export namespace Prisma {
     fileAssetId?: SortOrder
     checksum?: SortOrder
     dataUrl?: SortOrder
-    uploadedBy?: SortOrder
+    uploadedById?: SortOrder
+    uploadedByName?: SortOrder
     createdAt?: SortOrder
     _count?: AdminMediaBlobCountOrderByAggregateInput
     _max?: AdminMediaBlobMaxOrderByAggregateInput
@@ -76726,10 +75780,11 @@ export namespace Prisma {
     AND?: AdminMediaBlobScalarWhereWithAggregatesInput | AdminMediaBlobScalarWhereWithAggregatesInput[]
     OR?: AdminMediaBlobScalarWhereWithAggregatesInput[]
     NOT?: AdminMediaBlobScalarWhereWithAggregatesInput | AdminMediaBlobScalarWhereWithAggregatesInput[]
-    fileAssetId?: UuidWithAggregatesFilter<"AdminMediaBlob"> | string
+    fileAssetId?: StringWithAggregatesFilter<"AdminMediaBlob"> | string
     checksum?: StringWithAggregatesFilter<"AdminMediaBlob"> | string
     dataUrl?: StringWithAggregatesFilter<"AdminMediaBlob"> | string
-    uploadedBy?: StringWithAggregatesFilter<"AdminMediaBlob"> | string
+    uploadedById?: StringWithAggregatesFilter<"AdminMediaBlob"> | string
+    uploadedByName?: StringWithAggregatesFilter<"AdminMediaBlob"> | string
     createdAt?: DateTimeWithAggregatesFilter<"AdminMediaBlob"> | Date | string
   }
 
@@ -76784,6 +75839,7 @@ export namespace Prisma {
     variant?: StringFilter<"AdminProductCatalogExt"> | string
     packSize?: StringFilter<"AdminProductCatalogExt"> | string
     mrpApplicable?: BoolFilter<"AdminProductCatalogExt"> | boolean
+    mrpPaise?: BigIntNullableFilter<"AdminProductCatalogExt"> | bigint | number | null
     attributes?: JsonFilter<"AdminProductCatalogExt">
     updatedAt?: DateTimeFilter<"AdminProductCatalogExt"> | Date | string
   }
@@ -76794,6 +75850,7 @@ export namespace Prisma {
     variant?: SortOrder
     packSize?: SortOrder
     mrpApplicable?: SortOrder
+    mrpPaise?: SortOrderInput | SortOrder
     attributes?: SortOrder
     updatedAt?: SortOrder
   }
@@ -76807,6 +75864,7 @@ export namespace Prisma {
     variant?: StringFilter<"AdminProductCatalogExt"> | string
     packSize?: StringFilter<"AdminProductCatalogExt"> | string
     mrpApplicable?: BoolFilter<"AdminProductCatalogExt"> | boolean
+    mrpPaise?: BigIntNullableFilter<"AdminProductCatalogExt"> | bigint | number | null
     attributes?: JsonFilter<"AdminProductCatalogExt">
     updatedAt?: DateTimeFilter<"AdminProductCatalogExt"> | Date | string
   }, "productId">
@@ -76817,11 +75875,14 @@ export namespace Prisma {
     variant?: SortOrder
     packSize?: SortOrder
     mrpApplicable?: SortOrder
+    mrpPaise?: SortOrderInput | SortOrder
     attributes?: SortOrder
     updatedAt?: SortOrder
     _count?: AdminProductCatalogExtCountOrderByAggregateInput
+    _avg?: AdminProductCatalogExtAvgOrderByAggregateInput
     _max?: AdminProductCatalogExtMaxOrderByAggregateInput
     _min?: AdminProductCatalogExtMinOrderByAggregateInput
+    _sum?: AdminProductCatalogExtSumOrderByAggregateInput
   }
 
   export type AdminProductCatalogExtScalarWhereWithAggregatesInput = {
@@ -76833,6 +75894,7 @@ export namespace Prisma {
     variant?: StringWithAggregatesFilter<"AdminProductCatalogExt"> | string
     packSize?: StringWithAggregatesFilter<"AdminProductCatalogExt"> | string
     mrpApplicable?: BoolWithAggregatesFilter<"AdminProductCatalogExt"> | boolean
+    mrpPaise?: BigIntNullableWithAggregatesFilter<"AdminProductCatalogExt"> | bigint | number | null
     attributes?: JsonWithAggregatesFilter<"AdminProductCatalogExt">
     updatedAt?: DateTimeWithAggregatesFilter<"AdminProductCatalogExt"> | Date | string
   }
@@ -76903,20 +75965,20 @@ export namespace Prisma {
     AND?: AdminOfferingAuditHistoryWhereInput | AdminOfferingAuditHistoryWhereInput[]
     OR?: AdminOfferingAuditHistoryWhereInput[]
     NOT?: AdminOfferingAuditHistoryWhereInput | AdminOfferingAuditHistoryWhereInput[]
-    id?: UuidFilter<"AdminOfferingAuditHistory"> | string
+    id?: StringFilter<"AdminOfferingAuditHistory"> | string
     offeringType?: StringFilter<"AdminOfferingAuditHistory"> | string
-    offeringId?: UuidFilter<"AdminOfferingAuditHistory"> | string
-    storeId?: UuidFilter<"AdminOfferingAuditHistory"> | string
+    offeringId?: StringFilter<"AdminOfferingAuditHistory"> | string
+    storeId?: StringFilter<"AdminOfferingAuditHistory"> | string
     storeCode?: StringFilter<"AdminOfferingAuditHistory"> | string
-    itemId?: UuidFilter<"AdminOfferingAuditHistory"> | string
+    itemId?: StringFilter<"AdminOfferingAuditHistory"> | string
     itemName?: StringFilter<"AdminOfferingAuditHistory"> | string
     eventType?: StringFilter<"AdminOfferingAuditHistory"> | string
-    previousPrice?: DecimalNullableFilter<"AdminOfferingAuditHistory"> | Decimal | DecimalJsLike | number | string | null
-    newPrice?: DecimalNullableFilter<"AdminOfferingAuditHistory"> | Decimal | DecimalJsLike | number | string | null
+    previousPricePaise?: BigIntNullableFilter<"AdminOfferingAuditHistory"> | bigint | number | null
+    newPricePaise?: BigIntNullableFilter<"AdminOfferingAuditHistory"> | bigint | number | null
     previousAvailability?: StringNullableFilter<"AdminOfferingAuditHistory"> | string | null
     newAvailability?: StringNullableFilter<"AdminOfferingAuditHistory"> | string | null
     reason?: StringNullableFilter<"AdminOfferingAuditHistory"> | string | null
-    actorAdminId?: UuidFilter<"AdminOfferingAuditHistory"> | string
+    actorAdminId?: StringFilter<"AdminOfferingAuditHistory"> | string
     actorName?: StringFilter<"AdminOfferingAuditHistory"> | string
     createdAt?: DateTimeFilter<"AdminOfferingAuditHistory"> | Date | string
   }
@@ -76930,8 +75992,8 @@ export namespace Prisma {
     itemId?: SortOrder
     itemName?: SortOrder
     eventType?: SortOrder
-    previousPrice?: SortOrderInput | SortOrder
-    newPrice?: SortOrderInput | SortOrder
+    previousPricePaise?: SortOrderInput | SortOrder
+    newPricePaise?: SortOrderInput | SortOrder
     previousAvailability?: SortOrderInput | SortOrder
     newAvailability?: SortOrderInput | SortOrder
     reason?: SortOrderInput | SortOrder
@@ -76946,18 +76008,18 @@ export namespace Prisma {
     OR?: AdminOfferingAuditHistoryWhereInput[]
     NOT?: AdminOfferingAuditHistoryWhereInput | AdminOfferingAuditHistoryWhereInput[]
     offeringType?: StringFilter<"AdminOfferingAuditHistory"> | string
-    offeringId?: UuidFilter<"AdminOfferingAuditHistory"> | string
-    storeId?: UuidFilter<"AdminOfferingAuditHistory"> | string
+    offeringId?: StringFilter<"AdminOfferingAuditHistory"> | string
+    storeId?: StringFilter<"AdminOfferingAuditHistory"> | string
     storeCode?: StringFilter<"AdminOfferingAuditHistory"> | string
-    itemId?: UuidFilter<"AdminOfferingAuditHistory"> | string
+    itemId?: StringFilter<"AdminOfferingAuditHistory"> | string
     itemName?: StringFilter<"AdminOfferingAuditHistory"> | string
     eventType?: StringFilter<"AdminOfferingAuditHistory"> | string
-    previousPrice?: DecimalNullableFilter<"AdminOfferingAuditHistory"> | Decimal | DecimalJsLike | number | string | null
-    newPrice?: DecimalNullableFilter<"AdminOfferingAuditHistory"> | Decimal | DecimalJsLike | number | string | null
+    previousPricePaise?: BigIntNullableFilter<"AdminOfferingAuditHistory"> | bigint | number | null
+    newPricePaise?: BigIntNullableFilter<"AdminOfferingAuditHistory"> | bigint | number | null
     previousAvailability?: StringNullableFilter<"AdminOfferingAuditHistory"> | string | null
     newAvailability?: StringNullableFilter<"AdminOfferingAuditHistory"> | string | null
     reason?: StringNullableFilter<"AdminOfferingAuditHistory"> | string | null
-    actorAdminId?: UuidFilter<"AdminOfferingAuditHistory"> | string
+    actorAdminId?: StringFilter<"AdminOfferingAuditHistory"> | string
     actorName?: StringFilter<"AdminOfferingAuditHistory"> | string
     createdAt?: DateTimeFilter<"AdminOfferingAuditHistory"> | Date | string
   }, "id">
@@ -76971,8 +76033,8 @@ export namespace Prisma {
     itemId?: SortOrder
     itemName?: SortOrder
     eventType?: SortOrder
-    previousPrice?: SortOrderInput | SortOrder
-    newPrice?: SortOrderInput | SortOrder
+    previousPricePaise?: SortOrderInput | SortOrder
+    newPricePaise?: SortOrderInput | SortOrder
     previousAvailability?: SortOrderInput | SortOrder
     newAvailability?: SortOrderInput | SortOrder
     reason?: SortOrderInput | SortOrder
@@ -76990,20 +76052,20 @@ export namespace Prisma {
     AND?: AdminOfferingAuditHistoryScalarWhereWithAggregatesInput | AdminOfferingAuditHistoryScalarWhereWithAggregatesInput[]
     OR?: AdminOfferingAuditHistoryScalarWhereWithAggregatesInput[]
     NOT?: AdminOfferingAuditHistoryScalarWhereWithAggregatesInput | AdminOfferingAuditHistoryScalarWhereWithAggregatesInput[]
-    id?: UuidWithAggregatesFilter<"AdminOfferingAuditHistory"> | string
+    id?: StringWithAggregatesFilter<"AdminOfferingAuditHistory"> | string
     offeringType?: StringWithAggregatesFilter<"AdminOfferingAuditHistory"> | string
-    offeringId?: UuidWithAggregatesFilter<"AdminOfferingAuditHistory"> | string
-    storeId?: UuidWithAggregatesFilter<"AdminOfferingAuditHistory"> | string
+    offeringId?: StringWithAggregatesFilter<"AdminOfferingAuditHistory"> | string
+    storeId?: StringWithAggregatesFilter<"AdminOfferingAuditHistory"> | string
     storeCode?: StringWithAggregatesFilter<"AdminOfferingAuditHistory"> | string
-    itemId?: UuidWithAggregatesFilter<"AdminOfferingAuditHistory"> | string
+    itemId?: StringWithAggregatesFilter<"AdminOfferingAuditHistory"> | string
     itemName?: StringWithAggregatesFilter<"AdminOfferingAuditHistory"> | string
     eventType?: StringWithAggregatesFilter<"AdminOfferingAuditHistory"> | string
-    previousPrice?: DecimalNullableWithAggregatesFilter<"AdminOfferingAuditHistory"> | Decimal | DecimalJsLike | number | string | null
-    newPrice?: DecimalNullableWithAggregatesFilter<"AdminOfferingAuditHistory"> | Decimal | DecimalJsLike | number | string | null
+    previousPricePaise?: BigIntNullableWithAggregatesFilter<"AdminOfferingAuditHistory"> | bigint | number | null
+    newPricePaise?: BigIntNullableWithAggregatesFilter<"AdminOfferingAuditHistory"> | bigint | number | null
     previousAvailability?: StringNullableWithAggregatesFilter<"AdminOfferingAuditHistory"> | string | null
     newAvailability?: StringNullableWithAggregatesFilter<"AdminOfferingAuditHistory"> | string | null
     reason?: StringNullableWithAggregatesFilter<"AdminOfferingAuditHistory"> | string | null
-    actorAdminId?: UuidWithAggregatesFilter<"AdminOfferingAuditHistory"> | string
+    actorAdminId?: StringWithAggregatesFilter<"AdminOfferingAuditHistory"> | string
     actorName?: StringWithAggregatesFilter<"AdminOfferingAuditHistory"> | string
     createdAt?: DateTimeWithAggregatesFilter<"AdminOfferingAuditHistory"> | Date | string
   }
@@ -77012,14 +76074,14 @@ export namespace Prisma {
     AND?: AdminStoreTermsVersionWhereInput | AdminStoreTermsVersionWhereInput[]
     OR?: AdminStoreTermsVersionWhereInput[]
     NOT?: AdminStoreTermsVersionWhereInput | AdminStoreTermsVersionWhereInput[]
-    id?: UuidFilter<"AdminStoreTermsVersion"> | string
+    id?: StringFilter<"AdminStoreTermsVersion"> | string
     versionCode?: StringFilter<"AdminStoreTermsVersion"> | string
     title?: StringFilter<"AdminStoreTermsVersion"> | string
     contentMarkdown?: StringFilter<"AdminStoreTermsVersion"> | string
     contentChecksum?: StringFilter<"AdminStoreTermsVersion"> | string
     effectiveDate?: DateTimeFilter<"AdminStoreTermsVersion"> | Date | string
     isActive?: BoolFilter<"AdminStoreTermsVersion"> | boolean
-    createdByAdminId?: UuidFilter<"AdminStoreTermsVersion"> | string
+    createdByAdminId?: StringFilter<"AdminStoreTermsVersion"> | string
     createdByAdminName?: StringFilter<"AdminStoreTermsVersion"> | string
     createdAt?: DateTimeFilter<"AdminStoreTermsVersion"> | Date | string
     updatedAt?: DateTimeFilter<"AdminStoreTermsVersion"> | Date | string
@@ -77052,7 +76114,7 @@ export namespace Prisma {
     contentChecksum?: StringFilter<"AdminStoreTermsVersion"> | string
     effectiveDate?: DateTimeFilter<"AdminStoreTermsVersion"> | Date | string
     isActive?: BoolFilter<"AdminStoreTermsVersion"> | boolean
-    createdByAdminId?: UuidFilter<"AdminStoreTermsVersion"> | string
+    createdByAdminId?: StringFilter<"AdminStoreTermsVersion"> | string
     createdByAdminName?: StringFilter<"AdminStoreTermsVersion"> | string
     createdAt?: DateTimeFilter<"AdminStoreTermsVersion"> | Date | string
     updatedAt?: DateTimeFilter<"AdminStoreTermsVersion"> | Date | string
@@ -77080,14 +76142,14 @@ export namespace Prisma {
     AND?: AdminStoreTermsVersionScalarWhereWithAggregatesInput | AdminStoreTermsVersionScalarWhereWithAggregatesInput[]
     OR?: AdminStoreTermsVersionScalarWhereWithAggregatesInput[]
     NOT?: AdminStoreTermsVersionScalarWhereWithAggregatesInput | AdminStoreTermsVersionScalarWhereWithAggregatesInput[]
-    id?: UuidWithAggregatesFilter<"AdminStoreTermsVersion"> | string
+    id?: StringWithAggregatesFilter<"AdminStoreTermsVersion"> | string
     versionCode?: StringWithAggregatesFilter<"AdminStoreTermsVersion"> | string
     title?: StringWithAggregatesFilter<"AdminStoreTermsVersion"> | string
     contentMarkdown?: StringWithAggregatesFilter<"AdminStoreTermsVersion"> | string
     contentChecksum?: StringWithAggregatesFilter<"AdminStoreTermsVersion"> | string
     effectiveDate?: DateTimeWithAggregatesFilter<"AdminStoreTermsVersion"> | Date | string
     isActive?: BoolWithAggregatesFilter<"AdminStoreTermsVersion"> | boolean
-    createdByAdminId?: UuidWithAggregatesFilter<"AdminStoreTermsVersion"> | string
+    createdByAdminId?: StringWithAggregatesFilter<"AdminStoreTermsVersion"> | string
     createdByAdminName?: StringWithAggregatesFilter<"AdminStoreTermsVersion"> | string
     createdAt?: DateTimeWithAggregatesFilter<"AdminStoreTermsVersion"> | Date | string
     updatedAt?: DateTimeWithAggregatesFilter<"AdminStoreTermsVersion"> | Date | string
@@ -77097,9 +76159,9 @@ export namespace Prisma {
     AND?: AdminStoreTermsAcceptanceWhereInput | AdminStoreTermsAcceptanceWhereInput[]
     OR?: AdminStoreTermsAcceptanceWhereInput[]
     NOT?: AdminStoreTermsAcceptanceWhereInput | AdminStoreTermsAcceptanceWhereInput[]
-    id?: UuidFilter<"AdminStoreTermsAcceptance"> | string
-    storeId?: UuidFilter<"AdminStoreTermsAcceptance"> | string
-    termsVersionId?: UuidFilter<"AdminStoreTermsAcceptance"> | string
+    id?: StringFilter<"AdminStoreTermsAcceptance"> | string
+    storeId?: StringFilter<"AdminStoreTermsAcceptance"> | string
+    termsVersionId?: StringFilter<"AdminStoreTermsAcceptance"> | string
     termsVersionCodeSnapshot?: StringFilter<"AdminStoreTermsAcceptance"> | string
     termsChecksumSnapshot?: StringFilter<"AdminStoreTermsAcceptance"> | string
     authorizedPersonName?: StringFilter<"AdminStoreTermsAcceptance"> | string
@@ -77107,10 +76169,9 @@ export namespace Prisma {
     acceptedManually?: BoolFilter<"AdminStoreTermsAcceptance"> | boolean
     acceptanceMethod?: StringFilter<"AdminStoreTermsAcceptance"> | string
     acceptedAt?: DateTimeFilter<"AdminStoreTermsAcceptance"> | Date | string
-    recordedByAdminId?: UuidFilter<"AdminStoreTermsAcceptance"> | string
+    recordedByAdminId?: StringFilter<"AdminStoreTermsAcceptance"> | string
     recordedByAdminName?: StringFilter<"AdminStoreTermsAcceptance"> | string
     remarks?: StringNullableFilter<"AdminStoreTermsAcceptance"> | string | null
-    store?: XOR<StoreScalarRelationFilter, StoreWhereInput>
     termsVersion?: XOR<AdminStoreTermsVersionScalarRelationFilter, AdminStoreTermsVersionWhereInput>
   }
 
@@ -77128,7 +76189,6 @@ export namespace Prisma {
     recordedByAdminId?: SortOrder
     recordedByAdminName?: SortOrder
     remarks?: SortOrderInput | SortOrder
-    store?: StoreOrderByWithRelationInput
     termsVersion?: AdminStoreTermsVersionOrderByWithRelationInput
   }
 
@@ -77137,8 +76197,8 @@ export namespace Prisma {
     AND?: AdminStoreTermsAcceptanceWhereInput | AdminStoreTermsAcceptanceWhereInput[]
     OR?: AdminStoreTermsAcceptanceWhereInput[]
     NOT?: AdminStoreTermsAcceptanceWhereInput | AdminStoreTermsAcceptanceWhereInput[]
-    storeId?: UuidFilter<"AdminStoreTermsAcceptance"> | string
-    termsVersionId?: UuidFilter<"AdminStoreTermsAcceptance"> | string
+    storeId?: StringFilter<"AdminStoreTermsAcceptance"> | string
+    termsVersionId?: StringFilter<"AdminStoreTermsAcceptance"> | string
     termsVersionCodeSnapshot?: StringFilter<"AdminStoreTermsAcceptance"> | string
     termsChecksumSnapshot?: StringFilter<"AdminStoreTermsAcceptance"> | string
     authorizedPersonName?: StringFilter<"AdminStoreTermsAcceptance"> | string
@@ -77146,10 +76206,9 @@ export namespace Prisma {
     acceptedManually?: BoolFilter<"AdminStoreTermsAcceptance"> | boolean
     acceptanceMethod?: StringFilter<"AdminStoreTermsAcceptance"> | string
     acceptedAt?: DateTimeFilter<"AdminStoreTermsAcceptance"> | Date | string
-    recordedByAdminId?: UuidFilter<"AdminStoreTermsAcceptance"> | string
+    recordedByAdminId?: StringFilter<"AdminStoreTermsAcceptance"> | string
     recordedByAdminName?: StringFilter<"AdminStoreTermsAcceptance"> | string
     remarks?: StringNullableFilter<"AdminStoreTermsAcceptance"> | string | null
-    store?: XOR<StoreScalarRelationFilter, StoreWhereInput>
     termsVersion?: XOR<AdminStoreTermsVersionScalarRelationFilter, AdminStoreTermsVersionWhereInput>
   }, "id">
 
@@ -77176,9 +76235,9 @@ export namespace Prisma {
     AND?: AdminStoreTermsAcceptanceScalarWhereWithAggregatesInput | AdminStoreTermsAcceptanceScalarWhereWithAggregatesInput[]
     OR?: AdminStoreTermsAcceptanceScalarWhereWithAggregatesInput[]
     NOT?: AdminStoreTermsAcceptanceScalarWhereWithAggregatesInput | AdminStoreTermsAcceptanceScalarWhereWithAggregatesInput[]
-    id?: UuidWithAggregatesFilter<"AdminStoreTermsAcceptance"> | string
-    storeId?: UuidWithAggregatesFilter<"AdminStoreTermsAcceptance"> | string
-    termsVersionId?: UuidWithAggregatesFilter<"AdminStoreTermsAcceptance"> | string
+    id?: StringWithAggregatesFilter<"AdminStoreTermsAcceptance"> | string
+    storeId?: StringWithAggregatesFilter<"AdminStoreTermsAcceptance"> | string
+    termsVersionId?: StringWithAggregatesFilter<"AdminStoreTermsAcceptance"> | string
     termsVersionCodeSnapshot?: StringWithAggregatesFilter<"AdminStoreTermsAcceptance"> | string
     termsChecksumSnapshot?: StringWithAggregatesFilter<"AdminStoreTermsAcceptance"> | string
     authorizedPersonName?: StringWithAggregatesFilter<"AdminStoreTermsAcceptance"> | string
@@ -77186,7 +76245,7 @@ export namespace Prisma {
     acceptedManually?: BoolWithAggregatesFilter<"AdminStoreTermsAcceptance"> | boolean
     acceptanceMethod?: StringWithAggregatesFilter<"AdminStoreTermsAcceptance"> | string
     acceptedAt?: DateTimeWithAggregatesFilter<"AdminStoreTermsAcceptance"> | Date | string
-    recordedByAdminId?: UuidWithAggregatesFilter<"AdminStoreTermsAcceptance"> | string
+    recordedByAdminId?: StringWithAggregatesFilter<"AdminStoreTermsAcceptance"> | string
     recordedByAdminName?: StringWithAggregatesFilter<"AdminStoreTermsAcceptance"> | string
     remarks?: StringNullableWithAggregatesFilter<"AdminStoreTermsAcceptance"> | string | null
   }
@@ -77195,33 +76254,33 @@ export namespace Prisma {
     AND?: AdminPurchaseItemSourceWhereInput | AdminPurchaseItemSourceWhereInput[]
     OR?: AdminPurchaseItemSourceWhereInput[]
     NOT?: AdminPurchaseItemSourceWhereInput | AdminPurchaseItemSourceWhereInput[]
-    id?: UuidFilter<"AdminPurchaseItemSource"> | string
-    purchaseId?: UuidFilter<"AdminPurchaseItemSource"> | string
+    id?: StringFilter<"AdminPurchaseItemSource"> | string
+    purchaseId?: StringFilter<"AdminPurchaseItemSource"> | string
     purchaseReference?: StringFilter<"AdminPurchaseItemSource"> | string
     purchaseItemRef?: StringFilter<"AdminPurchaseItemSource"> | string
-    productId?: UuidFilter<"AdminPurchaseItemSource"> | string
+    productId?: StringFilter<"AdminPurchaseItemSource"> | string
     productName?: StringFilter<"AdminPurchaseItemSource"> | string
     quantity?: IntFilter<"AdminPurchaseItemSource"> | number
     unitLabel?: StringFilter<"AdminPurchaseItemSource"> | string
     sourcingStatus?: StringFilter<"AdminPurchaseItemSource"> | string
-    originalStoreId?: UuidNullableFilter<"AdminPurchaseItemSource"> | string | null
+    originalStoreId?: StringNullableFilter<"AdminPurchaseItemSource"> | string | null
     originalStoreCode?: StringNullableFilter<"AdminPurchaseItemSource"> | string | null
     originalStoreName?: StringNullableFilter<"AdminPurchaseItemSource"> | string | null
-    originalOfferingId?: UuidNullableFilter<"AdminPurchaseItemSource"> | string | null
-    currentStoreId?: UuidNullableFilter<"AdminPurchaseItemSource"> | string | null
+    originalOfferingId?: StringNullableFilter<"AdminPurchaseItemSource"> | string | null
+    currentStoreId?: StringNullableFilter<"AdminPurchaseItemSource"> | string | null
     currentStoreCode?: StringNullableFilter<"AdminPurchaseItemSource"> | string | null
     currentStoreName?: StringNullableFilter<"AdminPurchaseItemSource"> | string | null
-    currentOfferingId?: UuidNullableFilter<"AdminPurchaseItemSource"> | string | null
-    acceptedUnitPrice?: DecimalFilter<"AdminPurchaseItemSource"> | Decimal | DecimalJsLike | number | string
-    acceptedLineTotal?: DecimalFilter<"AdminPurchaseItemSource"> | Decimal | DecimalJsLike | number | string
-    currentUnitPrice?: DecimalFilter<"AdminPurchaseItemSource"> | Decimal | DecimalJsLike | number | string
-    currentLineTotal?: DecimalFilter<"AdminPurchaseItemSource"> | Decimal | DecimalJsLike | number | string
-    pendingApprovalId?: UuidNullableFilter<"AdminPurchaseItemSource"> | string | null
+    currentOfferingId?: StringNullableFilter<"AdminPurchaseItemSource"> | string | null
+    acceptedUnitPricePaise?: BigIntFilter<"AdminPurchaseItemSource"> | bigint | number
+    acceptedLineTotalPaise?: BigIntFilter<"AdminPurchaseItemSource"> | bigint | number
+    currentUnitPricePaise?: BigIntFilter<"AdminPurchaseItemSource"> | bigint | number
+    currentLineTotalPaise?: BigIntFilter<"AdminPurchaseItemSource"> | bigint | number
+    pendingApprovalId?: StringNullableFilter<"AdminPurchaseItemSource"> | string | null
     lastPricingContextStatus?: StringFilter<"AdminPurchaseItemSource"> | string
     isConnectedStoreContext?: BoolFilter<"AdminPurchaseItemSource"> | boolean
     unavailabilityReason?: StringNullableFilter<"AdminPurchaseItemSource"> | string | null
     lastSwitchedAt?: DateTimeNullableFilter<"AdminPurchaseItemSource"> | Date | string | null
-    lastSwitchedByAdminId?: UuidNullableFilter<"AdminPurchaseItemSource"> | string | null
+    lastSwitchedByAdminId?: StringNullableFilter<"AdminPurchaseItemSource"> | string | null
     lastSwitchedByAdminName?: StringNullableFilter<"AdminPurchaseItemSource"> | string | null
     createdAt?: DateTimeFilter<"AdminPurchaseItemSource"> | Date | string
     updatedAt?: DateTimeFilter<"AdminPurchaseItemSource"> | Date | string
@@ -77245,10 +76304,10 @@ export namespace Prisma {
     currentStoreCode?: SortOrderInput | SortOrder
     currentStoreName?: SortOrderInput | SortOrder
     currentOfferingId?: SortOrderInput | SortOrder
-    acceptedUnitPrice?: SortOrder
-    acceptedLineTotal?: SortOrder
-    currentUnitPrice?: SortOrder
-    currentLineTotal?: SortOrder
+    acceptedUnitPricePaise?: SortOrder
+    acceptedLineTotalPaise?: SortOrder
+    currentUnitPricePaise?: SortOrder
+    currentLineTotalPaise?: SortOrder
     pendingApprovalId?: SortOrderInput | SortOrder
     lastPricingContextStatus?: SortOrder
     isConnectedStoreContext?: SortOrder
@@ -77266,32 +76325,32 @@ export namespace Prisma {
     AND?: AdminPurchaseItemSourceWhereInput | AdminPurchaseItemSourceWhereInput[]
     OR?: AdminPurchaseItemSourceWhereInput[]
     NOT?: AdminPurchaseItemSourceWhereInput | AdminPurchaseItemSourceWhereInput[]
-    purchaseId?: UuidFilter<"AdminPurchaseItemSource"> | string
+    purchaseId?: StringFilter<"AdminPurchaseItemSource"> | string
     purchaseReference?: StringFilter<"AdminPurchaseItemSource"> | string
     purchaseItemRef?: StringFilter<"AdminPurchaseItemSource"> | string
-    productId?: UuidFilter<"AdminPurchaseItemSource"> | string
+    productId?: StringFilter<"AdminPurchaseItemSource"> | string
     productName?: StringFilter<"AdminPurchaseItemSource"> | string
     quantity?: IntFilter<"AdminPurchaseItemSource"> | number
     unitLabel?: StringFilter<"AdminPurchaseItemSource"> | string
     sourcingStatus?: StringFilter<"AdminPurchaseItemSource"> | string
-    originalStoreId?: UuidNullableFilter<"AdminPurchaseItemSource"> | string | null
+    originalStoreId?: StringNullableFilter<"AdminPurchaseItemSource"> | string | null
     originalStoreCode?: StringNullableFilter<"AdminPurchaseItemSource"> | string | null
     originalStoreName?: StringNullableFilter<"AdminPurchaseItemSource"> | string | null
-    originalOfferingId?: UuidNullableFilter<"AdminPurchaseItemSource"> | string | null
-    currentStoreId?: UuidNullableFilter<"AdminPurchaseItemSource"> | string | null
+    originalOfferingId?: StringNullableFilter<"AdminPurchaseItemSource"> | string | null
+    currentStoreId?: StringNullableFilter<"AdminPurchaseItemSource"> | string | null
     currentStoreCode?: StringNullableFilter<"AdminPurchaseItemSource"> | string | null
     currentStoreName?: StringNullableFilter<"AdminPurchaseItemSource"> | string | null
-    currentOfferingId?: UuidNullableFilter<"AdminPurchaseItemSource"> | string | null
-    acceptedUnitPrice?: DecimalFilter<"AdminPurchaseItemSource"> | Decimal | DecimalJsLike | number | string
-    acceptedLineTotal?: DecimalFilter<"AdminPurchaseItemSource"> | Decimal | DecimalJsLike | number | string
-    currentUnitPrice?: DecimalFilter<"AdminPurchaseItemSource"> | Decimal | DecimalJsLike | number | string
-    currentLineTotal?: DecimalFilter<"AdminPurchaseItemSource"> | Decimal | DecimalJsLike | number | string
-    pendingApprovalId?: UuidNullableFilter<"AdminPurchaseItemSource"> | string | null
+    currentOfferingId?: StringNullableFilter<"AdminPurchaseItemSource"> | string | null
+    acceptedUnitPricePaise?: BigIntFilter<"AdminPurchaseItemSource"> | bigint | number
+    acceptedLineTotalPaise?: BigIntFilter<"AdminPurchaseItemSource"> | bigint | number
+    currentUnitPricePaise?: BigIntFilter<"AdminPurchaseItemSource"> | bigint | number
+    currentLineTotalPaise?: BigIntFilter<"AdminPurchaseItemSource"> | bigint | number
+    pendingApprovalId?: StringNullableFilter<"AdminPurchaseItemSource"> | string | null
     lastPricingContextStatus?: StringFilter<"AdminPurchaseItemSource"> | string
     isConnectedStoreContext?: BoolFilter<"AdminPurchaseItemSource"> | boolean
     unavailabilityReason?: StringNullableFilter<"AdminPurchaseItemSource"> | string | null
     lastSwitchedAt?: DateTimeNullableFilter<"AdminPurchaseItemSource"> | Date | string | null
-    lastSwitchedByAdminId?: UuidNullableFilter<"AdminPurchaseItemSource"> | string | null
+    lastSwitchedByAdminId?: StringNullableFilter<"AdminPurchaseItemSource"> | string | null
     lastSwitchedByAdminName?: StringNullableFilter<"AdminPurchaseItemSource"> | string | null
     createdAt?: DateTimeFilter<"AdminPurchaseItemSource"> | Date | string
     updatedAt?: DateTimeFilter<"AdminPurchaseItemSource"> | Date | string
@@ -77315,10 +76374,10 @@ export namespace Prisma {
     currentStoreCode?: SortOrderInput | SortOrder
     currentStoreName?: SortOrderInput | SortOrder
     currentOfferingId?: SortOrderInput | SortOrder
-    acceptedUnitPrice?: SortOrder
-    acceptedLineTotal?: SortOrder
-    currentUnitPrice?: SortOrder
-    currentLineTotal?: SortOrder
+    acceptedUnitPricePaise?: SortOrder
+    acceptedLineTotalPaise?: SortOrder
+    currentUnitPricePaise?: SortOrder
+    currentLineTotalPaise?: SortOrder
     pendingApprovalId?: SortOrderInput | SortOrder
     lastPricingContextStatus?: SortOrder
     isConnectedStoreContext?: SortOrder
@@ -77339,33 +76398,33 @@ export namespace Prisma {
     AND?: AdminPurchaseItemSourceScalarWhereWithAggregatesInput | AdminPurchaseItemSourceScalarWhereWithAggregatesInput[]
     OR?: AdminPurchaseItemSourceScalarWhereWithAggregatesInput[]
     NOT?: AdminPurchaseItemSourceScalarWhereWithAggregatesInput | AdminPurchaseItemSourceScalarWhereWithAggregatesInput[]
-    id?: UuidWithAggregatesFilter<"AdminPurchaseItemSource"> | string
-    purchaseId?: UuidWithAggregatesFilter<"AdminPurchaseItemSource"> | string
+    id?: StringWithAggregatesFilter<"AdminPurchaseItemSource"> | string
+    purchaseId?: StringWithAggregatesFilter<"AdminPurchaseItemSource"> | string
     purchaseReference?: StringWithAggregatesFilter<"AdminPurchaseItemSource"> | string
     purchaseItemRef?: StringWithAggregatesFilter<"AdminPurchaseItemSource"> | string
-    productId?: UuidWithAggregatesFilter<"AdminPurchaseItemSource"> | string
+    productId?: StringWithAggregatesFilter<"AdminPurchaseItemSource"> | string
     productName?: StringWithAggregatesFilter<"AdminPurchaseItemSource"> | string
     quantity?: IntWithAggregatesFilter<"AdminPurchaseItemSource"> | number
     unitLabel?: StringWithAggregatesFilter<"AdminPurchaseItemSource"> | string
     sourcingStatus?: StringWithAggregatesFilter<"AdminPurchaseItemSource"> | string
-    originalStoreId?: UuidNullableWithAggregatesFilter<"AdminPurchaseItemSource"> | string | null
+    originalStoreId?: StringNullableWithAggregatesFilter<"AdminPurchaseItemSource"> | string | null
     originalStoreCode?: StringNullableWithAggregatesFilter<"AdminPurchaseItemSource"> | string | null
     originalStoreName?: StringNullableWithAggregatesFilter<"AdminPurchaseItemSource"> | string | null
-    originalOfferingId?: UuidNullableWithAggregatesFilter<"AdminPurchaseItemSource"> | string | null
-    currentStoreId?: UuidNullableWithAggregatesFilter<"AdminPurchaseItemSource"> | string | null
+    originalOfferingId?: StringNullableWithAggregatesFilter<"AdminPurchaseItemSource"> | string | null
+    currentStoreId?: StringNullableWithAggregatesFilter<"AdminPurchaseItemSource"> | string | null
     currentStoreCode?: StringNullableWithAggregatesFilter<"AdminPurchaseItemSource"> | string | null
     currentStoreName?: StringNullableWithAggregatesFilter<"AdminPurchaseItemSource"> | string | null
-    currentOfferingId?: UuidNullableWithAggregatesFilter<"AdminPurchaseItemSource"> | string | null
-    acceptedUnitPrice?: DecimalWithAggregatesFilter<"AdminPurchaseItemSource"> | Decimal | DecimalJsLike | number | string
-    acceptedLineTotal?: DecimalWithAggregatesFilter<"AdminPurchaseItemSource"> | Decimal | DecimalJsLike | number | string
-    currentUnitPrice?: DecimalWithAggregatesFilter<"AdminPurchaseItemSource"> | Decimal | DecimalJsLike | number | string
-    currentLineTotal?: DecimalWithAggregatesFilter<"AdminPurchaseItemSource"> | Decimal | DecimalJsLike | number | string
-    pendingApprovalId?: UuidNullableWithAggregatesFilter<"AdminPurchaseItemSource"> | string | null
+    currentOfferingId?: StringNullableWithAggregatesFilter<"AdminPurchaseItemSource"> | string | null
+    acceptedUnitPricePaise?: BigIntWithAggregatesFilter<"AdminPurchaseItemSource"> | bigint | number
+    acceptedLineTotalPaise?: BigIntWithAggregatesFilter<"AdminPurchaseItemSource"> | bigint | number
+    currentUnitPricePaise?: BigIntWithAggregatesFilter<"AdminPurchaseItemSource"> | bigint | number
+    currentLineTotalPaise?: BigIntWithAggregatesFilter<"AdminPurchaseItemSource"> | bigint | number
+    pendingApprovalId?: StringNullableWithAggregatesFilter<"AdminPurchaseItemSource"> | string | null
     lastPricingContextStatus?: StringWithAggregatesFilter<"AdminPurchaseItemSource"> | string
     isConnectedStoreContext?: BoolWithAggregatesFilter<"AdminPurchaseItemSource"> | boolean
     unavailabilityReason?: StringNullableWithAggregatesFilter<"AdminPurchaseItemSource"> | string | null
     lastSwitchedAt?: DateTimeNullableWithAggregatesFilter<"AdminPurchaseItemSource"> | Date | string | null
-    lastSwitchedByAdminId?: UuidNullableWithAggregatesFilter<"AdminPurchaseItemSource"> | string | null
+    lastSwitchedByAdminId?: StringNullableWithAggregatesFilter<"AdminPurchaseItemSource"> | string | null
     lastSwitchedByAdminName?: StringNullableWithAggregatesFilter<"AdminPurchaseItemSource"> | string | null
     createdAt?: DateTimeWithAggregatesFilter<"AdminPurchaseItemSource"> | Date | string
     updatedAt?: DateTimeWithAggregatesFilter<"AdminPurchaseItemSource"> | Date | string
@@ -77375,25 +76434,25 @@ export namespace Prisma {
     AND?: AdminPurchasePaymentReconciliationWhereInput | AdminPurchasePaymentReconciliationWhereInput[]
     OR?: AdminPurchasePaymentReconciliationWhereInput[]
     NOT?: AdminPurchasePaymentReconciliationWhereInput | AdminPurchasePaymentReconciliationWhereInput[]
-    purchaseId?: UuidFilter<"AdminPurchasePaymentReconciliation"> | string
+    purchaseId?: StringFilter<"AdminPurchasePaymentReconciliation"> | string
     status?: StringFilter<"AdminPurchasePaymentReconciliation"> | string
-    originalTotal?: DecimalFilter<"AdminPurchasePaymentReconciliation"> | Decimal | DecimalJsLike | number | string
-    revisedAcceptedTotal?: DecimalFilter<"AdminPurchasePaymentReconciliation"> | Decimal | DecimalJsLike | number | string
-    collectedAmount?: DecimalFilter<"AdminPurchasePaymentReconciliation"> | Decimal | DecimalJsLike | number | string
-    overpaymentDelta?: DecimalFilter<"AdminPurchasePaymentReconciliation"> | Decimal | DecimalJsLike | number | string
-    settledOverpayment?: DecimalFilter<"AdminPurchasePaymentReconciliation"> | Decimal | DecimalJsLike | number | string
-    reconciledOverpayment?: DecimalFilter<"AdminPurchasePaymentReconciliation"> | Decimal | DecimalJsLike | number | string
-    remainingUnreconciled?: DecimalFilter<"AdminPurchasePaymentReconciliation"> | Decimal | DecimalJsLike | number | string
-    effectiveNetCollected?: DecimalFilter<"AdminPurchasePaymentReconciliation"> | Decimal | DecimalJsLike | number | string
-    additionalAmountDue?: DecimalFilter<"AdminPurchasePaymentReconciliation"> | Decimal | DecimalJsLike | number | string
+    originalTotalPaise?: BigIntFilter<"AdminPurchasePaymentReconciliation"> | bigint | number
+    revisedAcceptedTotalPaise?: BigIntFilter<"AdminPurchasePaymentReconciliation"> | bigint | number
+    collectedAmountPaise?: BigIntFilter<"AdminPurchasePaymentReconciliation"> | bigint | number
+    overpaymentDeltaPaise?: BigIntFilter<"AdminPurchasePaymentReconciliation"> | bigint | number
+    settledOverpaymentPaise?: BigIntFilter<"AdminPurchasePaymentReconciliation"> | bigint | number
+    reconciledOverpaymentPaise?: BigIntFilter<"AdminPurchasePaymentReconciliation"> | bigint | number
+    remainingUnreconciledPaise?: BigIntFilter<"AdminPurchasePaymentReconciliation"> | bigint | number
+    effectiveNetCollectedPaise?: BigIntFilter<"AdminPurchasePaymentReconciliation"> | bigint | number
+    additionalAmountDuePaise?: BigIntFilter<"AdminPurchasePaymentReconciliation"> | bigint | number
     reconciledVia?: StringNullableFilter<"AdminPurchasePaymentReconciliation"> | string | null
     reconciliationReference?: StringNullableFilter<"AdminPurchasePaymentReconciliation"> | string | null
     reconciliationNotes?: StringNullableFilter<"AdminPurchasePaymentReconciliation"> | string | null
     flaggedAt?: DateTimeNullableFilter<"AdminPurchasePaymentReconciliation"> | Date | string | null
-    flaggedByAdminId?: UuidNullableFilter<"AdminPurchasePaymentReconciliation"> | string | null
+    flaggedByAdminId?: StringNullableFilter<"AdminPurchasePaymentReconciliation"> | string | null
     flaggedByAdminName?: StringNullableFilter<"AdminPurchasePaymentReconciliation"> | string | null
     reconciledAt?: DateTimeNullableFilter<"AdminPurchasePaymentReconciliation"> | Date | string | null
-    reconciledByAdminId?: UuidNullableFilter<"AdminPurchasePaymentReconciliation"> | string | null
+    reconciledByAdminId?: StringNullableFilter<"AdminPurchasePaymentReconciliation"> | string | null
     reconciledByAdminName?: StringNullableFilter<"AdminPurchasePaymentReconciliation"> | string | null
     history?: JsonFilter<"AdminPurchasePaymentReconciliation">
     updatedAt?: DateTimeFilter<"AdminPurchasePaymentReconciliation"> | Date | string
@@ -77402,15 +76461,15 @@ export namespace Prisma {
   export type AdminPurchasePaymentReconciliationOrderByWithRelationInput = {
     purchaseId?: SortOrder
     status?: SortOrder
-    originalTotal?: SortOrder
-    revisedAcceptedTotal?: SortOrder
-    collectedAmount?: SortOrder
-    overpaymentDelta?: SortOrder
-    settledOverpayment?: SortOrder
-    reconciledOverpayment?: SortOrder
-    remainingUnreconciled?: SortOrder
-    effectiveNetCollected?: SortOrder
-    additionalAmountDue?: SortOrder
+    originalTotalPaise?: SortOrder
+    revisedAcceptedTotalPaise?: SortOrder
+    collectedAmountPaise?: SortOrder
+    overpaymentDeltaPaise?: SortOrder
+    settledOverpaymentPaise?: SortOrder
+    reconciledOverpaymentPaise?: SortOrder
+    remainingUnreconciledPaise?: SortOrder
+    effectiveNetCollectedPaise?: SortOrder
+    additionalAmountDuePaise?: SortOrder
     reconciledVia?: SortOrderInput | SortOrder
     reconciliationReference?: SortOrderInput | SortOrder
     reconciliationNotes?: SortOrderInput | SortOrder
@@ -77430,23 +76489,23 @@ export namespace Prisma {
     OR?: AdminPurchasePaymentReconciliationWhereInput[]
     NOT?: AdminPurchasePaymentReconciliationWhereInput | AdminPurchasePaymentReconciliationWhereInput[]
     status?: StringFilter<"AdminPurchasePaymentReconciliation"> | string
-    originalTotal?: DecimalFilter<"AdminPurchasePaymentReconciliation"> | Decimal | DecimalJsLike | number | string
-    revisedAcceptedTotal?: DecimalFilter<"AdminPurchasePaymentReconciliation"> | Decimal | DecimalJsLike | number | string
-    collectedAmount?: DecimalFilter<"AdminPurchasePaymentReconciliation"> | Decimal | DecimalJsLike | number | string
-    overpaymentDelta?: DecimalFilter<"AdminPurchasePaymentReconciliation"> | Decimal | DecimalJsLike | number | string
-    settledOverpayment?: DecimalFilter<"AdminPurchasePaymentReconciliation"> | Decimal | DecimalJsLike | number | string
-    reconciledOverpayment?: DecimalFilter<"AdminPurchasePaymentReconciliation"> | Decimal | DecimalJsLike | number | string
-    remainingUnreconciled?: DecimalFilter<"AdminPurchasePaymentReconciliation"> | Decimal | DecimalJsLike | number | string
-    effectiveNetCollected?: DecimalFilter<"AdminPurchasePaymentReconciliation"> | Decimal | DecimalJsLike | number | string
-    additionalAmountDue?: DecimalFilter<"AdminPurchasePaymentReconciliation"> | Decimal | DecimalJsLike | number | string
+    originalTotalPaise?: BigIntFilter<"AdminPurchasePaymentReconciliation"> | bigint | number
+    revisedAcceptedTotalPaise?: BigIntFilter<"AdminPurchasePaymentReconciliation"> | bigint | number
+    collectedAmountPaise?: BigIntFilter<"AdminPurchasePaymentReconciliation"> | bigint | number
+    overpaymentDeltaPaise?: BigIntFilter<"AdminPurchasePaymentReconciliation"> | bigint | number
+    settledOverpaymentPaise?: BigIntFilter<"AdminPurchasePaymentReconciliation"> | bigint | number
+    reconciledOverpaymentPaise?: BigIntFilter<"AdminPurchasePaymentReconciliation"> | bigint | number
+    remainingUnreconciledPaise?: BigIntFilter<"AdminPurchasePaymentReconciliation"> | bigint | number
+    effectiveNetCollectedPaise?: BigIntFilter<"AdminPurchasePaymentReconciliation"> | bigint | number
+    additionalAmountDuePaise?: BigIntFilter<"AdminPurchasePaymentReconciliation"> | bigint | number
     reconciledVia?: StringNullableFilter<"AdminPurchasePaymentReconciliation"> | string | null
     reconciliationReference?: StringNullableFilter<"AdminPurchasePaymentReconciliation"> | string | null
     reconciliationNotes?: StringNullableFilter<"AdminPurchasePaymentReconciliation"> | string | null
     flaggedAt?: DateTimeNullableFilter<"AdminPurchasePaymentReconciliation"> | Date | string | null
-    flaggedByAdminId?: UuidNullableFilter<"AdminPurchasePaymentReconciliation"> | string | null
+    flaggedByAdminId?: StringNullableFilter<"AdminPurchasePaymentReconciliation"> | string | null
     flaggedByAdminName?: StringNullableFilter<"AdminPurchasePaymentReconciliation"> | string | null
     reconciledAt?: DateTimeNullableFilter<"AdminPurchasePaymentReconciliation"> | Date | string | null
-    reconciledByAdminId?: UuidNullableFilter<"AdminPurchasePaymentReconciliation"> | string | null
+    reconciledByAdminId?: StringNullableFilter<"AdminPurchasePaymentReconciliation"> | string | null
     reconciledByAdminName?: StringNullableFilter<"AdminPurchasePaymentReconciliation"> | string | null
     history?: JsonFilter<"AdminPurchasePaymentReconciliation">
     updatedAt?: DateTimeFilter<"AdminPurchasePaymentReconciliation"> | Date | string
@@ -77455,15 +76514,15 @@ export namespace Prisma {
   export type AdminPurchasePaymentReconciliationOrderByWithAggregationInput = {
     purchaseId?: SortOrder
     status?: SortOrder
-    originalTotal?: SortOrder
-    revisedAcceptedTotal?: SortOrder
-    collectedAmount?: SortOrder
-    overpaymentDelta?: SortOrder
-    settledOverpayment?: SortOrder
-    reconciledOverpayment?: SortOrder
-    remainingUnreconciled?: SortOrder
-    effectiveNetCollected?: SortOrder
-    additionalAmountDue?: SortOrder
+    originalTotalPaise?: SortOrder
+    revisedAcceptedTotalPaise?: SortOrder
+    collectedAmountPaise?: SortOrder
+    overpaymentDeltaPaise?: SortOrder
+    settledOverpaymentPaise?: SortOrder
+    reconciledOverpaymentPaise?: SortOrder
+    remainingUnreconciledPaise?: SortOrder
+    effectiveNetCollectedPaise?: SortOrder
+    additionalAmountDuePaise?: SortOrder
     reconciledVia?: SortOrderInput | SortOrder
     reconciliationReference?: SortOrderInput | SortOrder
     reconciliationNotes?: SortOrderInput | SortOrder
@@ -77486,25 +76545,25 @@ export namespace Prisma {
     AND?: AdminPurchasePaymentReconciliationScalarWhereWithAggregatesInput | AdminPurchasePaymentReconciliationScalarWhereWithAggregatesInput[]
     OR?: AdminPurchasePaymentReconciliationScalarWhereWithAggregatesInput[]
     NOT?: AdminPurchasePaymentReconciliationScalarWhereWithAggregatesInput | AdminPurchasePaymentReconciliationScalarWhereWithAggregatesInput[]
-    purchaseId?: UuidWithAggregatesFilter<"AdminPurchasePaymentReconciliation"> | string
+    purchaseId?: StringWithAggregatesFilter<"AdminPurchasePaymentReconciliation"> | string
     status?: StringWithAggregatesFilter<"AdminPurchasePaymentReconciliation"> | string
-    originalTotal?: DecimalWithAggregatesFilter<"AdminPurchasePaymentReconciliation"> | Decimal | DecimalJsLike | number | string
-    revisedAcceptedTotal?: DecimalWithAggregatesFilter<"AdminPurchasePaymentReconciliation"> | Decimal | DecimalJsLike | number | string
-    collectedAmount?: DecimalWithAggregatesFilter<"AdminPurchasePaymentReconciliation"> | Decimal | DecimalJsLike | number | string
-    overpaymentDelta?: DecimalWithAggregatesFilter<"AdminPurchasePaymentReconciliation"> | Decimal | DecimalJsLike | number | string
-    settledOverpayment?: DecimalWithAggregatesFilter<"AdminPurchasePaymentReconciliation"> | Decimal | DecimalJsLike | number | string
-    reconciledOverpayment?: DecimalWithAggregatesFilter<"AdminPurchasePaymentReconciliation"> | Decimal | DecimalJsLike | number | string
-    remainingUnreconciled?: DecimalWithAggregatesFilter<"AdminPurchasePaymentReconciliation"> | Decimal | DecimalJsLike | number | string
-    effectiveNetCollected?: DecimalWithAggregatesFilter<"AdminPurchasePaymentReconciliation"> | Decimal | DecimalJsLike | number | string
-    additionalAmountDue?: DecimalWithAggregatesFilter<"AdminPurchasePaymentReconciliation"> | Decimal | DecimalJsLike | number | string
+    originalTotalPaise?: BigIntWithAggregatesFilter<"AdminPurchasePaymentReconciliation"> | bigint | number
+    revisedAcceptedTotalPaise?: BigIntWithAggregatesFilter<"AdminPurchasePaymentReconciliation"> | bigint | number
+    collectedAmountPaise?: BigIntWithAggregatesFilter<"AdminPurchasePaymentReconciliation"> | bigint | number
+    overpaymentDeltaPaise?: BigIntWithAggregatesFilter<"AdminPurchasePaymentReconciliation"> | bigint | number
+    settledOverpaymentPaise?: BigIntWithAggregatesFilter<"AdminPurchasePaymentReconciliation"> | bigint | number
+    reconciledOverpaymentPaise?: BigIntWithAggregatesFilter<"AdminPurchasePaymentReconciliation"> | bigint | number
+    remainingUnreconciledPaise?: BigIntWithAggregatesFilter<"AdminPurchasePaymentReconciliation"> | bigint | number
+    effectiveNetCollectedPaise?: BigIntWithAggregatesFilter<"AdminPurchasePaymentReconciliation"> | bigint | number
+    additionalAmountDuePaise?: BigIntWithAggregatesFilter<"AdminPurchasePaymentReconciliation"> | bigint | number
     reconciledVia?: StringNullableWithAggregatesFilter<"AdminPurchasePaymentReconciliation"> | string | null
     reconciliationReference?: StringNullableWithAggregatesFilter<"AdminPurchasePaymentReconciliation"> | string | null
     reconciliationNotes?: StringNullableWithAggregatesFilter<"AdminPurchasePaymentReconciliation"> | string | null
     flaggedAt?: DateTimeNullableWithAggregatesFilter<"AdminPurchasePaymentReconciliation"> | Date | string | null
-    flaggedByAdminId?: UuidNullableWithAggregatesFilter<"AdminPurchasePaymentReconciliation"> | string | null
+    flaggedByAdminId?: StringNullableWithAggregatesFilter<"AdminPurchasePaymentReconciliation"> | string | null
     flaggedByAdminName?: StringNullableWithAggregatesFilter<"AdminPurchasePaymentReconciliation"> | string | null
     reconciledAt?: DateTimeNullableWithAggregatesFilter<"AdminPurchasePaymentReconciliation"> | Date | string | null
-    reconciledByAdminId?: UuidNullableWithAggregatesFilter<"AdminPurchasePaymentReconciliation"> | string | null
+    reconciledByAdminId?: StringNullableWithAggregatesFilter<"AdminPurchasePaymentReconciliation"> | string | null
     reconciledByAdminName?: StringNullableWithAggregatesFilter<"AdminPurchasePaymentReconciliation"> | string | null
     history?: JsonWithAggregatesFilter<"AdminPurchasePaymentReconciliation">
     updatedAt?: DateTimeWithAggregatesFilter<"AdminPurchasePaymentReconciliation"> | Date | string
@@ -80101,24 +79160,8 @@ export namespace Prisma {
     code: string
     name: string
     branchArea: string
-    qrIdentifier?: string | null
+    qrIdentifier: string
     status?: $Enums.StoreStatus
-    ownerContactName?: string | null
-    phone?: string | null
-    email?: string | null
-    address?: string | null
-    latitude?: Decimal | DecimalJsLike | number | string | null
-    longitude?: Decimal | DecimalJsLike | number | string | null
-    storeType?: string | null
-    registrationType?: string | null
-    registrationNumber?: string | null
-    description?: string | null
-    statusReason?: string | null
-    statusUpdatedAt?: Date | string | null
-    statusUpdatedBy?: string | null
-    activatedAt?: Date | string | null
-    activatedBy?: string | null
-    onboardedByAdminId?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     memberships?: CustomerStoreMembershipCreateNestedManyWithoutStoreInput
@@ -80132,7 +79175,6 @@ export namespace Prisma {
     proposedStorePriceApprovals?: StorePriceApprovalCreateNestedManyWithoutProposedStoreInput
     previousStoreSourceChanges?: StoreSourceChangeCreateNestedManyWithoutPreviousStoreInput
     newStoreSourceChanges?: StoreSourceChangeCreateNestedManyWithoutNewStoreInput
-    termsAcceptances?: AdminStoreTermsAcceptanceCreateNestedManyWithoutStoreInput
   }
 
   export type StoreUncheckedCreateInput = {
@@ -80140,24 +79182,8 @@ export namespace Prisma {
     code: string
     name: string
     branchArea: string
-    qrIdentifier?: string | null
+    qrIdentifier: string
     status?: $Enums.StoreStatus
-    ownerContactName?: string | null
-    phone?: string | null
-    email?: string | null
-    address?: string | null
-    latitude?: Decimal | DecimalJsLike | number | string | null
-    longitude?: Decimal | DecimalJsLike | number | string | null
-    storeType?: string | null
-    registrationType?: string | null
-    registrationNumber?: string | null
-    description?: string | null
-    statusReason?: string | null
-    statusUpdatedAt?: Date | string | null
-    statusUpdatedBy?: string | null
-    activatedAt?: Date | string | null
-    activatedBy?: string | null
-    onboardedByAdminId?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     memberships?: CustomerStoreMembershipUncheckedCreateNestedManyWithoutStoreInput
@@ -80171,7 +79197,6 @@ export namespace Prisma {
     proposedStorePriceApprovals?: StorePriceApprovalUncheckedCreateNestedManyWithoutProposedStoreInput
     previousStoreSourceChanges?: StoreSourceChangeUncheckedCreateNestedManyWithoutPreviousStoreInput
     newStoreSourceChanges?: StoreSourceChangeUncheckedCreateNestedManyWithoutNewStoreInput
-    termsAcceptances?: AdminStoreTermsAcceptanceUncheckedCreateNestedManyWithoutStoreInput
   }
 
   export type StoreUpdateInput = {
@@ -80179,24 +79204,8 @@ export namespace Prisma {
     code?: StringFieldUpdateOperationsInput | string
     name?: StringFieldUpdateOperationsInput | string
     branchArea?: StringFieldUpdateOperationsInput | string
-    qrIdentifier?: NullableStringFieldUpdateOperationsInput | string | null
+    qrIdentifier?: StringFieldUpdateOperationsInput | string
     status?: EnumStoreStatusFieldUpdateOperationsInput | $Enums.StoreStatus
-    ownerContactName?: NullableStringFieldUpdateOperationsInput | string | null
-    phone?: NullableStringFieldUpdateOperationsInput | string | null
-    email?: NullableStringFieldUpdateOperationsInput | string | null
-    address?: NullableStringFieldUpdateOperationsInput | string | null
-    latitude?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
-    longitude?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
-    storeType?: NullableStringFieldUpdateOperationsInput | string | null
-    registrationType?: NullableStringFieldUpdateOperationsInput | string | null
-    registrationNumber?: NullableStringFieldUpdateOperationsInput | string | null
-    description?: NullableStringFieldUpdateOperationsInput | string | null
-    statusReason?: NullableStringFieldUpdateOperationsInput | string | null
-    statusUpdatedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-    statusUpdatedBy?: NullableStringFieldUpdateOperationsInput | string | null
-    activatedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-    activatedBy?: NullableStringFieldUpdateOperationsInput | string | null
-    onboardedByAdminId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     memberships?: CustomerStoreMembershipUpdateManyWithoutStoreNestedInput
@@ -80210,7 +79219,6 @@ export namespace Prisma {
     proposedStorePriceApprovals?: StorePriceApprovalUpdateManyWithoutProposedStoreNestedInput
     previousStoreSourceChanges?: StoreSourceChangeUpdateManyWithoutPreviousStoreNestedInput
     newStoreSourceChanges?: StoreSourceChangeUpdateManyWithoutNewStoreNestedInput
-    termsAcceptances?: AdminStoreTermsAcceptanceUpdateManyWithoutStoreNestedInput
   }
 
   export type StoreUncheckedUpdateInput = {
@@ -80218,24 +79226,8 @@ export namespace Prisma {
     code?: StringFieldUpdateOperationsInput | string
     name?: StringFieldUpdateOperationsInput | string
     branchArea?: StringFieldUpdateOperationsInput | string
-    qrIdentifier?: NullableStringFieldUpdateOperationsInput | string | null
+    qrIdentifier?: StringFieldUpdateOperationsInput | string
     status?: EnumStoreStatusFieldUpdateOperationsInput | $Enums.StoreStatus
-    ownerContactName?: NullableStringFieldUpdateOperationsInput | string | null
-    phone?: NullableStringFieldUpdateOperationsInput | string | null
-    email?: NullableStringFieldUpdateOperationsInput | string | null
-    address?: NullableStringFieldUpdateOperationsInput | string | null
-    latitude?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
-    longitude?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
-    storeType?: NullableStringFieldUpdateOperationsInput | string | null
-    registrationType?: NullableStringFieldUpdateOperationsInput | string | null
-    registrationNumber?: NullableStringFieldUpdateOperationsInput | string | null
-    description?: NullableStringFieldUpdateOperationsInput | string | null
-    statusReason?: NullableStringFieldUpdateOperationsInput | string | null
-    statusUpdatedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-    statusUpdatedBy?: NullableStringFieldUpdateOperationsInput | string | null
-    activatedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-    activatedBy?: NullableStringFieldUpdateOperationsInput | string | null
-    onboardedByAdminId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     memberships?: CustomerStoreMembershipUncheckedUpdateManyWithoutStoreNestedInput
@@ -80249,7 +79241,6 @@ export namespace Prisma {
     proposedStorePriceApprovals?: StorePriceApprovalUncheckedUpdateManyWithoutProposedStoreNestedInput
     previousStoreSourceChanges?: StoreSourceChangeUncheckedUpdateManyWithoutPreviousStoreNestedInput
     newStoreSourceChanges?: StoreSourceChangeUncheckedUpdateManyWithoutNewStoreNestedInput
-    termsAcceptances?: AdminStoreTermsAcceptanceUncheckedUpdateManyWithoutStoreNestedInput
   }
 
   export type StoreCreateManyInput = {
@@ -80257,24 +79248,8 @@ export namespace Prisma {
     code: string
     name: string
     branchArea: string
-    qrIdentifier?: string | null
+    qrIdentifier: string
     status?: $Enums.StoreStatus
-    ownerContactName?: string | null
-    phone?: string | null
-    email?: string | null
-    address?: string | null
-    latitude?: Decimal | DecimalJsLike | number | string | null
-    longitude?: Decimal | DecimalJsLike | number | string | null
-    storeType?: string | null
-    registrationType?: string | null
-    registrationNumber?: string | null
-    description?: string | null
-    statusReason?: string | null
-    statusUpdatedAt?: Date | string | null
-    statusUpdatedBy?: string | null
-    activatedAt?: Date | string | null
-    activatedBy?: string | null
-    onboardedByAdminId?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
   }
@@ -80284,24 +79259,8 @@ export namespace Prisma {
     code?: StringFieldUpdateOperationsInput | string
     name?: StringFieldUpdateOperationsInput | string
     branchArea?: StringFieldUpdateOperationsInput | string
-    qrIdentifier?: NullableStringFieldUpdateOperationsInput | string | null
+    qrIdentifier?: StringFieldUpdateOperationsInput | string
     status?: EnumStoreStatusFieldUpdateOperationsInput | $Enums.StoreStatus
-    ownerContactName?: NullableStringFieldUpdateOperationsInput | string | null
-    phone?: NullableStringFieldUpdateOperationsInput | string | null
-    email?: NullableStringFieldUpdateOperationsInput | string | null
-    address?: NullableStringFieldUpdateOperationsInput | string | null
-    latitude?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
-    longitude?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
-    storeType?: NullableStringFieldUpdateOperationsInput | string | null
-    registrationType?: NullableStringFieldUpdateOperationsInput | string | null
-    registrationNumber?: NullableStringFieldUpdateOperationsInput | string | null
-    description?: NullableStringFieldUpdateOperationsInput | string | null
-    statusReason?: NullableStringFieldUpdateOperationsInput | string | null
-    statusUpdatedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-    statusUpdatedBy?: NullableStringFieldUpdateOperationsInput | string | null
-    activatedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-    activatedBy?: NullableStringFieldUpdateOperationsInput | string | null
-    onboardedByAdminId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -80311,24 +79270,8 @@ export namespace Prisma {
     code?: StringFieldUpdateOperationsInput | string
     name?: StringFieldUpdateOperationsInput | string
     branchArea?: StringFieldUpdateOperationsInput | string
-    qrIdentifier?: NullableStringFieldUpdateOperationsInput | string | null
+    qrIdentifier?: StringFieldUpdateOperationsInput | string
     status?: EnumStoreStatusFieldUpdateOperationsInput | $Enums.StoreStatus
-    ownerContactName?: NullableStringFieldUpdateOperationsInput | string | null
-    phone?: NullableStringFieldUpdateOperationsInput | string | null
-    email?: NullableStringFieldUpdateOperationsInput | string | null
-    address?: NullableStringFieldUpdateOperationsInput | string | null
-    latitude?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
-    longitude?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
-    storeType?: NullableStringFieldUpdateOperationsInput | string | null
-    registrationType?: NullableStringFieldUpdateOperationsInput | string | null
-    registrationNumber?: NullableStringFieldUpdateOperationsInput | string | null
-    description?: NullableStringFieldUpdateOperationsInput | string | null
-    statusReason?: NullableStringFieldUpdateOperationsInput | string | null
-    statusUpdatedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-    statusUpdatedBy?: NullableStringFieldUpdateOperationsInput | string | null
-    activatedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-    activatedBy?: NullableStringFieldUpdateOperationsInput | string | null
-    onboardedByAdminId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -80583,8 +79526,6 @@ export namespace Prisma {
     basePrice: Decimal | DecimalJsLike | number | string
     isAvailable?: boolean
     isActive?: boolean
-    availabilityStatus?: $Enums.OfferingAvailabilityStatus | null
-    storeAttributes?: JsonNullValueInput | InputJsonValue
     createdAt?: Date | string
     updatedAt?: Date | string
     store: StoreCreateNestedOneWithoutProductOfferingsInput
@@ -80603,8 +79544,6 @@ export namespace Prisma {
     basePrice: Decimal | DecimalJsLike | number | string
     isAvailable?: boolean
     isActive?: boolean
-    availabilityStatus?: $Enums.OfferingAvailabilityStatus | null
-    storeAttributes?: JsonNullValueInput | InputJsonValue
     createdAt?: Date | string
     updatedAt?: Date | string
     purchases?: PurchaseUncheckedCreateNestedManyWithoutStoreProductOfferingInput
@@ -80619,8 +79558,6 @@ export namespace Prisma {
     basePrice?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     isAvailable?: BoolFieldUpdateOperationsInput | boolean
     isActive?: BoolFieldUpdateOperationsInput | boolean
-    availabilityStatus?: NullableEnumOfferingAvailabilityStatusFieldUpdateOperationsInput | $Enums.OfferingAvailabilityStatus | null
-    storeAttributes?: JsonNullValueInput | InputJsonValue
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     store?: StoreUpdateOneRequiredWithoutProductOfferingsNestedInput
@@ -80639,8 +79576,6 @@ export namespace Prisma {
     basePrice?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     isAvailable?: BoolFieldUpdateOperationsInput | boolean
     isActive?: BoolFieldUpdateOperationsInput | boolean
-    availabilityStatus?: NullableEnumOfferingAvailabilityStatusFieldUpdateOperationsInput | $Enums.OfferingAvailabilityStatus | null
-    storeAttributes?: JsonNullValueInput | InputJsonValue
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     purchases?: PurchaseUncheckedUpdateManyWithoutStoreProductOfferingNestedInput
@@ -80657,8 +79592,6 @@ export namespace Prisma {
     basePrice: Decimal | DecimalJsLike | number | string
     isAvailable?: boolean
     isActive?: boolean
-    availabilityStatus?: $Enums.OfferingAvailabilityStatus | null
-    storeAttributes?: JsonNullValueInput | InputJsonValue
     createdAt?: Date | string
     updatedAt?: Date | string
   }
@@ -80668,8 +79601,6 @@ export namespace Prisma {
     basePrice?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     isAvailable?: BoolFieldUpdateOperationsInput | boolean
     isActive?: BoolFieldUpdateOperationsInput | boolean
-    availabilityStatus?: NullableEnumOfferingAvailabilityStatusFieldUpdateOperationsInput | $Enums.OfferingAvailabilityStatus | null
-    storeAttributes?: JsonNullValueInput | InputJsonValue
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -80681,8 +79612,6 @@ export namespace Prisma {
     basePrice?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     isAvailable?: BoolFieldUpdateOperationsInput | boolean
     isActive?: BoolFieldUpdateOperationsInput | boolean
-    availabilityStatus?: NullableEnumOfferingAvailabilityStatusFieldUpdateOperationsInput | $Enums.OfferingAvailabilityStatus | null
-    storeAttributes?: JsonNullValueInput | InputJsonValue
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -80692,9 +79621,6 @@ export namespace Prisma {
     storePrice: Decimal | DecimalJsLike | number | string
     isAvailable?: boolean
     isActive?: boolean
-    availabilityStatus?: $Enums.OfferingAvailabilityStatus | null
-    offeringNotes?: string
-    serviceConfig?: JsonNullValueInput | InputJsonValue
     createdAt?: Date | string
     updatedAt?: Date | string
     store: StoreCreateNestedOneWithoutServiceOfferingsInput
@@ -80712,9 +79638,6 @@ export namespace Prisma {
     storePrice: Decimal | DecimalJsLike | number | string
     isAvailable?: boolean
     isActive?: boolean
-    availabilityStatus?: $Enums.OfferingAvailabilityStatus | null
-    offeringNotes?: string
-    serviceConfig?: JsonNullValueInput | InputJsonValue
     createdAt?: Date | string
     updatedAt?: Date | string
     bookings?: BookingUncheckedCreateNestedManyWithoutStoreServiceOfferingInput
@@ -80728,9 +79651,6 @@ export namespace Prisma {
     storePrice?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     isAvailable?: BoolFieldUpdateOperationsInput | boolean
     isActive?: BoolFieldUpdateOperationsInput | boolean
-    availabilityStatus?: NullableEnumOfferingAvailabilityStatusFieldUpdateOperationsInput | $Enums.OfferingAvailabilityStatus | null
-    offeringNotes?: StringFieldUpdateOperationsInput | string
-    serviceConfig?: JsonNullValueInput | InputJsonValue
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     store?: StoreUpdateOneRequiredWithoutServiceOfferingsNestedInput
@@ -80748,9 +79668,6 @@ export namespace Prisma {
     storePrice?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     isAvailable?: BoolFieldUpdateOperationsInput | boolean
     isActive?: BoolFieldUpdateOperationsInput | boolean
-    availabilityStatus?: NullableEnumOfferingAvailabilityStatusFieldUpdateOperationsInput | $Enums.OfferingAvailabilityStatus | null
-    offeringNotes?: StringFieldUpdateOperationsInput | string
-    serviceConfig?: JsonNullValueInput | InputJsonValue
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     bookings?: BookingUncheckedUpdateManyWithoutStoreServiceOfferingNestedInput
@@ -80766,9 +79683,6 @@ export namespace Prisma {
     storePrice: Decimal | DecimalJsLike | number | string
     isAvailable?: boolean
     isActive?: boolean
-    availabilityStatus?: $Enums.OfferingAvailabilityStatus | null
-    offeringNotes?: string
-    serviceConfig?: JsonNullValueInput | InputJsonValue
     createdAt?: Date | string
     updatedAt?: Date | string
   }
@@ -80778,9 +79692,6 @@ export namespace Prisma {
     storePrice?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     isAvailable?: BoolFieldUpdateOperationsInput | boolean
     isActive?: BoolFieldUpdateOperationsInput | boolean
-    availabilityStatus?: NullableEnumOfferingAvailabilityStatusFieldUpdateOperationsInput | $Enums.OfferingAvailabilityStatus | null
-    offeringNotes?: StringFieldUpdateOperationsInput | string
-    serviceConfig?: JsonNullValueInput | InputJsonValue
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -80792,9 +79703,6 @@ export namespace Prisma {
     storePrice?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     isAvailable?: BoolFieldUpdateOperationsInput | boolean
     isActive?: BoolFieldUpdateOperationsInput | boolean
-    availabilityStatus?: NullableEnumOfferingAvailabilityStatusFieldUpdateOperationsInput | $Enums.OfferingAvailabilityStatus | null
-    offeringNotes?: StringFieldUpdateOperationsInput | string
-    serviceConfig?: JsonNullValueInput | InputJsonValue
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -80811,23 +79719,6 @@ export namespace Prisma {
     reason: string
     status?: $Enums.StorePriceApprovalStatus
     customerNote?: string | null
-    purchaseItemRef?: string | null
-    orderReference?: string | null
-    originalStoreCode?: string | null
-    proposedStoreCode?: string | null
-    originalOfferingId?: string | null
-    orderTotalBefore?: Decimal | DecimalJsLike | number | string | null
-    orderTotalAfter?: Decimal | DecimalJsLike | number | string | null
-    isConnectedStore?: boolean | null
-    pricingContextStatus?: string | null
-    customerApprovalMethod?: string | null
-    customerApprovalReference?: string | null
-    decisionNotes?: string | null
-    requestedByAdminId?: string | null
-    requestedByAdminName?: string | null
-    requestedAt?: Date | string | null
-    decidedByAdminId?: string | null
-    decidedByAdminName?: string | null
     decidedAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -80859,23 +79750,6 @@ export namespace Prisma {
     reason: string
     status?: $Enums.StorePriceApprovalStatus
     customerNote?: string | null
-    purchaseItemRef?: string | null
-    orderReference?: string | null
-    originalStoreCode?: string | null
-    proposedStoreCode?: string | null
-    originalOfferingId?: string | null
-    orderTotalBefore?: Decimal | DecimalJsLike | number | string | null
-    orderTotalAfter?: Decimal | DecimalJsLike | number | string | null
-    isConnectedStore?: boolean | null
-    pricingContextStatus?: string | null
-    customerApprovalMethod?: string | null
-    customerApprovalReference?: string | null
-    decisionNotes?: string | null
-    requestedByAdminId?: string | null
-    requestedByAdminName?: string | null
-    requestedAt?: Date | string | null
-    decidedByAdminId?: string | null
-    decidedByAdminName?: string | null
     decidedAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -80893,23 +79767,6 @@ export namespace Prisma {
     reason?: StringFieldUpdateOperationsInput | string
     status?: EnumStorePriceApprovalStatusFieldUpdateOperationsInput | $Enums.StorePriceApprovalStatus
     customerNote?: NullableStringFieldUpdateOperationsInput | string | null
-    purchaseItemRef?: NullableStringFieldUpdateOperationsInput | string | null
-    orderReference?: NullableStringFieldUpdateOperationsInput | string | null
-    originalStoreCode?: NullableStringFieldUpdateOperationsInput | string | null
-    proposedStoreCode?: NullableStringFieldUpdateOperationsInput | string | null
-    originalOfferingId?: NullableStringFieldUpdateOperationsInput | string | null
-    orderTotalBefore?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
-    orderTotalAfter?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
-    isConnectedStore?: NullableBoolFieldUpdateOperationsInput | boolean | null
-    pricingContextStatus?: NullableStringFieldUpdateOperationsInput | string | null
-    customerApprovalMethod?: NullableStringFieldUpdateOperationsInput | string | null
-    customerApprovalReference?: NullableStringFieldUpdateOperationsInput | string | null
-    decisionNotes?: NullableStringFieldUpdateOperationsInput | string | null
-    requestedByAdminId?: NullableStringFieldUpdateOperationsInput | string | null
-    requestedByAdminName?: NullableStringFieldUpdateOperationsInput | string | null
-    requestedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-    decidedByAdminId?: NullableStringFieldUpdateOperationsInput | string | null
-    decidedByAdminName?: NullableStringFieldUpdateOperationsInput | string | null
     decidedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -80941,23 +79798,6 @@ export namespace Prisma {
     reason?: StringFieldUpdateOperationsInput | string
     status?: EnumStorePriceApprovalStatusFieldUpdateOperationsInput | $Enums.StorePriceApprovalStatus
     customerNote?: NullableStringFieldUpdateOperationsInput | string | null
-    purchaseItemRef?: NullableStringFieldUpdateOperationsInput | string | null
-    orderReference?: NullableStringFieldUpdateOperationsInput | string | null
-    originalStoreCode?: NullableStringFieldUpdateOperationsInput | string | null
-    proposedStoreCode?: NullableStringFieldUpdateOperationsInput | string | null
-    originalOfferingId?: NullableStringFieldUpdateOperationsInput | string | null
-    orderTotalBefore?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
-    orderTotalAfter?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
-    isConnectedStore?: NullableBoolFieldUpdateOperationsInput | boolean | null
-    pricingContextStatus?: NullableStringFieldUpdateOperationsInput | string | null
-    customerApprovalMethod?: NullableStringFieldUpdateOperationsInput | string | null
-    customerApprovalReference?: NullableStringFieldUpdateOperationsInput | string | null
-    decisionNotes?: NullableStringFieldUpdateOperationsInput | string | null
-    requestedByAdminId?: NullableStringFieldUpdateOperationsInput | string | null
-    requestedByAdminName?: NullableStringFieldUpdateOperationsInput | string | null
-    requestedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-    decidedByAdminId?: NullableStringFieldUpdateOperationsInput | string | null
-    decidedByAdminName?: NullableStringFieldUpdateOperationsInput | string | null
     decidedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -80982,23 +79822,6 @@ export namespace Prisma {
     reason: string
     status?: $Enums.StorePriceApprovalStatus
     customerNote?: string | null
-    purchaseItemRef?: string | null
-    orderReference?: string | null
-    originalStoreCode?: string | null
-    proposedStoreCode?: string | null
-    originalOfferingId?: string | null
-    orderTotalBefore?: Decimal | DecimalJsLike | number | string | null
-    orderTotalAfter?: Decimal | DecimalJsLike | number | string | null
-    isConnectedStore?: boolean | null
-    pricingContextStatus?: string | null
-    customerApprovalMethod?: string | null
-    customerApprovalReference?: string | null
-    decisionNotes?: string | null
-    requestedByAdminId?: string | null
-    requestedByAdminName?: string | null
-    requestedAt?: Date | string | null
-    decidedByAdminId?: string | null
-    decidedByAdminName?: string | null
     decidedAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -81016,23 +79839,6 @@ export namespace Prisma {
     reason?: StringFieldUpdateOperationsInput | string
     status?: EnumStorePriceApprovalStatusFieldUpdateOperationsInput | $Enums.StorePriceApprovalStatus
     customerNote?: NullableStringFieldUpdateOperationsInput | string | null
-    purchaseItemRef?: NullableStringFieldUpdateOperationsInput | string | null
-    orderReference?: NullableStringFieldUpdateOperationsInput | string | null
-    originalStoreCode?: NullableStringFieldUpdateOperationsInput | string | null
-    proposedStoreCode?: NullableStringFieldUpdateOperationsInput | string | null
-    originalOfferingId?: NullableStringFieldUpdateOperationsInput | string | null
-    orderTotalBefore?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
-    orderTotalAfter?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
-    isConnectedStore?: NullableBoolFieldUpdateOperationsInput | boolean | null
-    pricingContextStatus?: NullableStringFieldUpdateOperationsInput | string | null
-    customerApprovalMethod?: NullableStringFieldUpdateOperationsInput | string | null
-    customerApprovalReference?: NullableStringFieldUpdateOperationsInput | string | null
-    decisionNotes?: NullableStringFieldUpdateOperationsInput | string | null
-    requestedByAdminId?: NullableStringFieldUpdateOperationsInput | string | null
-    requestedByAdminName?: NullableStringFieldUpdateOperationsInput | string | null
-    requestedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-    decidedByAdminId?: NullableStringFieldUpdateOperationsInput | string | null
-    decidedByAdminName?: NullableStringFieldUpdateOperationsInput | string | null
     decidedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -81057,23 +79863,6 @@ export namespace Prisma {
     reason?: StringFieldUpdateOperationsInput | string
     status?: EnumStorePriceApprovalStatusFieldUpdateOperationsInput | $Enums.StorePriceApprovalStatus
     customerNote?: NullableStringFieldUpdateOperationsInput | string | null
-    purchaseItemRef?: NullableStringFieldUpdateOperationsInput | string | null
-    orderReference?: NullableStringFieldUpdateOperationsInput | string | null
-    originalStoreCode?: NullableStringFieldUpdateOperationsInput | string | null
-    proposedStoreCode?: NullableStringFieldUpdateOperationsInput | string | null
-    originalOfferingId?: NullableStringFieldUpdateOperationsInput | string | null
-    orderTotalBefore?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
-    orderTotalAfter?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
-    isConnectedStore?: NullableBoolFieldUpdateOperationsInput | boolean | null
-    pricingContextStatus?: NullableStringFieldUpdateOperationsInput | string | null
-    customerApprovalMethod?: NullableStringFieldUpdateOperationsInput | string | null
-    customerApprovalReference?: NullableStringFieldUpdateOperationsInput | string | null
-    decisionNotes?: NullableStringFieldUpdateOperationsInput | string | null
-    requestedByAdminId?: NullableStringFieldUpdateOperationsInput | string | null
-    requestedByAdminName?: NullableStringFieldUpdateOperationsInput | string | null
-    requestedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-    decidedByAdminId?: NullableStringFieldUpdateOperationsInput | string | null
-    decidedByAdminName?: NullableStringFieldUpdateOperationsInput | string | null
     decidedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -81081,24 +79870,11 @@ export namespace Prisma {
 
   export type StoreSourceChangeCreateInput = {
     id?: string
-    changeType?: $Enums.StoreSourceChangeType | null
-    eventType?: string | null
-    purchaseItemRef?: string | null
-    orderReference?: string | null
-    previousStoreCode?: string | null
+    changeType: $Enums.StoreSourceChangeType
     previousStoreNameSnapshot?: string | null
-    newStoreCode?: string | null
     newStoreNameSnapshot: string
     previousPrice: Decimal | DecimalJsLike | number | string
     newPrice: Decimal | DecimalJsLike | number | string
-    quantity?: Decimal | DecimalJsLike | number | string | null
-    orderTotalBefore?: Decimal | DecimalJsLike | number | string | null
-    orderTotalAfter?: Decimal | DecimalJsLike | number | string | null
-    isConnectedStore?: boolean | null
-    pricingContextStatus?: string | null
-    approvalId?: string | null
-    actorAdminId?: string | null
-    actorName?: string | null
     reason?: string | null
     createdAt?: Date | string
     purchase?: PurchaseCreateNestedOneWithoutStoreSourceChangesInput
@@ -81115,15 +79891,10 @@ export namespace Prisma {
     id?: string
     purchaseId?: string | null
     bookingId?: string | null
-    changeType?: $Enums.StoreSourceChangeType | null
-    eventType?: string | null
-    purchaseItemRef?: string | null
-    orderReference?: string | null
+    changeType: $Enums.StoreSourceChangeType
     previousStoreId?: string | null
-    previousStoreCode?: string | null
     previousStoreNameSnapshot?: string | null
     newStoreId: string
-    newStoreCode?: string | null
     newStoreNameSnapshot: string
     previousStoreProductOfferingId?: string | null
     newStoreProductOfferingId?: string | null
@@ -81131,38 +79902,17 @@ export namespace Prisma {
     newStoreServiceOfferingId?: string | null
     previousPrice: Decimal | DecimalJsLike | number | string
     newPrice: Decimal | DecimalJsLike | number | string
-    quantity?: Decimal | DecimalJsLike | number | string | null
-    orderTotalBefore?: Decimal | DecimalJsLike | number | string | null
-    orderTotalAfter?: Decimal | DecimalJsLike | number | string | null
-    isConnectedStore?: boolean | null
-    pricingContextStatus?: string | null
-    approvalId?: string | null
-    actorAdminId?: string | null
-    actorName?: string | null
     reason?: string | null
     createdAt?: Date | string
   }
 
   export type StoreSourceChangeUpdateInput = {
     id?: StringFieldUpdateOperationsInput | string
-    changeType?: NullableEnumStoreSourceChangeTypeFieldUpdateOperationsInput | $Enums.StoreSourceChangeType | null
-    eventType?: NullableStringFieldUpdateOperationsInput | string | null
-    purchaseItemRef?: NullableStringFieldUpdateOperationsInput | string | null
-    orderReference?: NullableStringFieldUpdateOperationsInput | string | null
-    previousStoreCode?: NullableStringFieldUpdateOperationsInput | string | null
+    changeType?: EnumStoreSourceChangeTypeFieldUpdateOperationsInput | $Enums.StoreSourceChangeType
     previousStoreNameSnapshot?: NullableStringFieldUpdateOperationsInput | string | null
-    newStoreCode?: NullableStringFieldUpdateOperationsInput | string | null
     newStoreNameSnapshot?: StringFieldUpdateOperationsInput | string
     previousPrice?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     newPrice?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
-    quantity?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
-    orderTotalBefore?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
-    orderTotalAfter?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
-    isConnectedStore?: NullableBoolFieldUpdateOperationsInput | boolean | null
-    pricingContextStatus?: NullableStringFieldUpdateOperationsInput | string | null
-    approvalId?: NullableStringFieldUpdateOperationsInput | string | null
-    actorAdminId?: NullableStringFieldUpdateOperationsInput | string | null
-    actorName?: NullableStringFieldUpdateOperationsInput | string | null
     reason?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     purchase?: PurchaseUpdateOneWithoutStoreSourceChangesNestedInput
@@ -81179,15 +79929,10 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     purchaseId?: NullableStringFieldUpdateOperationsInput | string | null
     bookingId?: NullableStringFieldUpdateOperationsInput | string | null
-    changeType?: NullableEnumStoreSourceChangeTypeFieldUpdateOperationsInput | $Enums.StoreSourceChangeType | null
-    eventType?: NullableStringFieldUpdateOperationsInput | string | null
-    purchaseItemRef?: NullableStringFieldUpdateOperationsInput | string | null
-    orderReference?: NullableStringFieldUpdateOperationsInput | string | null
+    changeType?: EnumStoreSourceChangeTypeFieldUpdateOperationsInput | $Enums.StoreSourceChangeType
     previousStoreId?: NullableStringFieldUpdateOperationsInput | string | null
-    previousStoreCode?: NullableStringFieldUpdateOperationsInput | string | null
     previousStoreNameSnapshot?: NullableStringFieldUpdateOperationsInput | string | null
     newStoreId?: StringFieldUpdateOperationsInput | string
-    newStoreCode?: NullableStringFieldUpdateOperationsInput | string | null
     newStoreNameSnapshot?: StringFieldUpdateOperationsInput | string
     previousStoreProductOfferingId?: NullableStringFieldUpdateOperationsInput | string | null
     newStoreProductOfferingId?: NullableStringFieldUpdateOperationsInput | string | null
@@ -81195,14 +79940,6 @@ export namespace Prisma {
     newStoreServiceOfferingId?: NullableStringFieldUpdateOperationsInput | string | null
     previousPrice?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     newPrice?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
-    quantity?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
-    orderTotalBefore?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
-    orderTotalAfter?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
-    isConnectedStore?: NullableBoolFieldUpdateOperationsInput | boolean | null
-    pricingContextStatus?: NullableStringFieldUpdateOperationsInput | string | null
-    approvalId?: NullableStringFieldUpdateOperationsInput | string | null
-    actorAdminId?: NullableStringFieldUpdateOperationsInput | string | null
-    actorName?: NullableStringFieldUpdateOperationsInput | string | null
     reason?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -81211,15 +79948,10 @@ export namespace Prisma {
     id?: string
     purchaseId?: string | null
     bookingId?: string | null
-    changeType?: $Enums.StoreSourceChangeType | null
-    eventType?: string | null
-    purchaseItemRef?: string | null
-    orderReference?: string | null
+    changeType: $Enums.StoreSourceChangeType
     previousStoreId?: string | null
-    previousStoreCode?: string | null
     previousStoreNameSnapshot?: string | null
     newStoreId: string
-    newStoreCode?: string | null
     newStoreNameSnapshot: string
     previousStoreProductOfferingId?: string | null
     newStoreProductOfferingId?: string | null
@@ -81227,38 +79959,17 @@ export namespace Prisma {
     newStoreServiceOfferingId?: string | null
     previousPrice: Decimal | DecimalJsLike | number | string
     newPrice: Decimal | DecimalJsLike | number | string
-    quantity?: Decimal | DecimalJsLike | number | string | null
-    orderTotalBefore?: Decimal | DecimalJsLike | number | string | null
-    orderTotalAfter?: Decimal | DecimalJsLike | number | string | null
-    isConnectedStore?: boolean | null
-    pricingContextStatus?: string | null
-    approvalId?: string | null
-    actorAdminId?: string | null
-    actorName?: string | null
     reason?: string | null
     createdAt?: Date | string
   }
 
   export type StoreSourceChangeUpdateManyMutationInput = {
     id?: StringFieldUpdateOperationsInput | string
-    changeType?: NullableEnumStoreSourceChangeTypeFieldUpdateOperationsInput | $Enums.StoreSourceChangeType | null
-    eventType?: NullableStringFieldUpdateOperationsInput | string | null
-    purchaseItemRef?: NullableStringFieldUpdateOperationsInput | string | null
-    orderReference?: NullableStringFieldUpdateOperationsInput | string | null
-    previousStoreCode?: NullableStringFieldUpdateOperationsInput | string | null
+    changeType?: EnumStoreSourceChangeTypeFieldUpdateOperationsInput | $Enums.StoreSourceChangeType
     previousStoreNameSnapshot?: NullableStringFieldUpdateOperationsInput | string | null
-    newStoreCode?: NullableStringFieldUpdateOperationsInput | string | null
     newStoreNameSnapshot?: StringFieldUpdateOperationsInput | string
     previousPrice?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     newPrice?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
-    quantity?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
-    orderTotalBefore?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
-    orderTotalAfter?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
-    isConnectedStore?: NullableBoolFieldUpdateOperationsInput | boolean | null
-    pricingContextStatus?: NullableStringFieldUpdateOperationsInput | string | null
-    approvalId?: NullableStringFieldUpdateOperationsInput | string | null
-    actorAdminId?: NullableStringFieldUpdateOperationsInput | string | null
-    actorName?: NullableStringFieldUpdateOperationsInput | string | null
     reason?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -81267,15 +79978,10 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     purchaseId?: NullableStringFieldUpdateOperationsInput | string | null
     bookingId?: NullableStringFieldUpdateOperationsInput | string | null
-    changeType?: NullableEnumStoreSourceChangeTypeFieldUpdateOperationsInput | $Enums.StoreSourceChangeType | null
-    eventType?: NullableStringFieldUpdateOperationsInput | string | null
-    purchaseItemRef?: NullableStringFieldUpdateOperationsInput | string | null
-    orderReference?: NullableStringFieldUpdateOperationsInput | string | null
+    changeType?: EnumStoreSourceChangeTypeFieldUpdateOperationsInput | $Enums.StoreSourceChangeType
     previousStoreId?: NullableStringFieldUpdateOperationsInput | string | null
-    previousStoreCode?: NullableStringFieldUpdateOperationsInput | string | null
     previousStoreNameSnapshot?: NullableStringFieldUpdateOperationsInput | string | null
     newStoreId?: StringFieldUpdateOperationsInput | string
-    newStoreCode?: NullableStringFieldUpdateOperationsInput | string | null
     newStoreNameSnapshot?: StringFieldUpdateOperationsInput | string
     previousStoreProductOfferingId?: NullableStringFieldUpdateOperationsInput | string | null
     newStoreProductOfferingId?: NullableStringFieldUpdateOperationsInput | string | null
@@ -81283,14 +79989,6 @@ export namespace Prisma {
     newStoreServiceOfferingId?: NullableStringFieldUpdateOperationsInput | string | null
     previousPrice?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     newPrice?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
-    quantity?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
-    orderTotalBefore?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
-    orderTotalAfter?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
-    isConnectedStore?: NullableBoolFieldUpdateOperationsInput | boolean | null
-    pricingContextStatus?: NullableStringFieldUpdateOperationsInput | string | null
-    approvalId?: NullableStringFieldUpdateOperationsInput | string | null
-    actorAdminId?: NullableStringFieldUpdateOperationsInput | string | null
-    actorName?: NullableStringFieldUpdateOperationsInput | string | null
     reason?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -81663,10 +80361,12 @@ export namespace Prisma {
     id?: string
     productId: string
     productName: string
-    delta: number
-    beforeQty: number
-    afterQty: number
+    adjustmentType: string
+    quantityDelta: number
+    previousStock: number
+    newStock: number
     reason: string
+    actorAdminId: string
     actorName: string
     createdAt?: Date | string
   }
@@ -81675,10 +80375,12 @@ export namespace Prisma {
     id?: string
     productId: string
     productName: string
-    delta: number
-    beforeQty: number
-    afterQty: number
+    adjustmentType: string
+    quantityDelta: number
+    previousStock: number
+    newStock: number
     reason: string
+    actorAdminId: string
     actorName: string
     createdAt?: Date | string
   }
@@ -81687,10 +80389,12 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     productId?: StringFieldUpdateOperationsInput | string
     productName?: StringFieldUpdateOperationsInput | string
-    delta?: IntFieldUpdateOperationsInput | number
-    beforeQty?: IntFieldUpdateOperationsInput | number
-    afterQty?: IntFieldUpdateOperationsInput | number
+    adjustmentType?: StringFieldUpdateOperationsInput | string
+    quantityDelta?: IntFieldUpdateOperationsInput | number
+    previousStock?: IntFieldUpdateOperationsInput | number
+    newStock?: IntFieldUpdateOperationsInput | number
     reason?: StringFieldUpdateOperationsInput | string
+    actorAdminId?: StringFieldUpdateOperationsInput | string
     actorName?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -81699,10 +80403,12 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     productId?: StringFieldUpdateOperationsInput | string
     productName?: StringFieldUpdateOperationsInput | string
-    delta?: IntFieldUpdateOperationsInput | number
-    beforeQty?: IntFieldUpdateOperationsInput | number
-    afterQty?: IntFieldUpdateOperationsInput | number
+    adjustmentType?: StringFieldUpdateOperationsInput | string
+    quantityDelta?: IntFieldUpdateOperationsInput | number
+    previousStock?: IntFieldUpdateOperationsInput | number
+    newStock?: IntFieldUpdateOperationsInput | number
     reason?: StringFieldUpdateOperationsInput | string
+    actorAdminId?: StringFieldUpdateOperationsInput | string
     actorName?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -81711,10 +80417,12 @@ export namespace Prisma {
     id?: string
     productId: string
     productName: string
-    delta: number
-    beforeQty: number
-    afterQty: number
+    adjustmentType: string
+    quantityDelta: number
+    previousStock: number
+    newStock: number
     reason: string
+    actorAdminId: string
     actorName: string
     createdAt?: Date | string
   }
@@ -81723,10 +80431,12 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     productId?: StringFieldUpdateOperationsInput | string
     productName?: StringFieldUpdateOperationsInput | string
-    delta?: IntFieldUpdateOperationsInput | number
-    beforeQty?: IntFieldUpdateOperationsInput | number
-    afterQty?: IntFieldUpdateOperationsInput | number
+    adjustmentType?: StringFieldUpdateOperationsInput | string
+    quantityDelta?: IntFieldUpdateOperationsInput | number
+    previousStock?: IntFieldUpdateOperationsInput | number
+    newStock?: IntFieldUpdateOperationsInput | number
     reason?: StringFieldUpdateOperationsInput | string
+    actorAdminId?: StringFieldUpdateOperationsInput | string
     actorName?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -81735,10 +80445,12 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     productId?: StringFieldUpdateOperationsInput | string
     productName?: StringFieldUpdateOperationsInput | string
-    delta?: IntFieldUpdateOperationsInput | number
-    beforeQty?: IntFieldUpdateOperationsInput | number
-    afterQty?: IntFieldUpdateOperationsInput | number
+    adjustmentType?: StringFieldUpdateOperationsInput | string
+    quantityDelta?: IntFieldUpdateOperationsInput | number
+    previousStock?: IntFieldUpdateOperationsInput | number
+    newStock?: IntFieldUpdateOperationsInput | number
     reason?: StringFieldUpdateOperationsInput | string
+    actorAdminId?: StringFieldUpdateOperationsInput | string
     actorName?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -81747,11 +80459,12 @@ export namespace Prisma {
     id?: string
     title: string
     message: string
-    audienceType: string
-    recipientIds: JsonNullValueInput | InputJsonValue
+    targetAudience: string
+    targetCustomerIds: JsonNullValueInput | InputJsonValue
     recipientCount: number
     sentByAdminId: string
     sentByName: string
+    deliveryStatus?: string
     createdAt?: Date | string
   }
 
@@ -81759,11 +80472,12 @@ export namespace Prisma {
     id?: string
     title: string
     message: string
-    audienceType: string
-    recipientIds: JsonNullValueInput | InputJsonValue
+    targetAudience: string
+    targetCustomerIds: JsonNullValueInput | InputJsonValue
     recipientCount: number
     sentByAdminId: string
     sentByName: string
+    deliveryStatus?: string
     createdAt?: Date | string
   }
 
@@ -81771,11 +80485,12 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     title?: StringFieldUpdateOperationsInput | string
     message?: StringFieldUpdateOperationsInput | string
-    audienceType?: StringFieldUpdateOperationsInput | string
-    recipientIds?: JsonNullValueInput | InputJsonValue
+    targetAudience?: StringFieldUpdateOperationsInput | string
+    targetCustomerIds?: JsonNullValueInput | InputJsonValue
     recipientCount?: IntFieldUpdateOperationsInput | number
     sentByAdminId?: StringFieldUpdateOperationsInput | string
     sentByName?: StringFieldUpdateOperationsInput | string
+    deliveryStatus?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
@@ -81783,11 +80498,12 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     title?: StringFieldUpdateOperationsInput | string
     message?: StringFieldUpdateOperationsInput | string
-    audienceType?: StringFieldUpdateOperationsInput | string
-    recipientIds?: JsonNullValueInput | InputJsonValue
+    targetAudience?: StringFieldUpdateOperationsInput | string
+    targetCustomerIds?: JsonNullValueInput | InputJsonValue
     recipientCount?: IntFieldUpdateOperationsInput | number
     sentByAdminId?: StringFieldUpdateOperationsInput | string
     sentByName?: StringFieldUpdateOperationsInput | string
+    deliveryStatus?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
@@ -81795,11 +80511,12 @@ export namespace Prisma {
     id?: string
     title: string
     message: string
-    audienceType: string
-    recipientIds: JsonNullValueInput | InputJsonValue
+    targetAudience: string
+    targetCustomerIds: JsonNullValueInput | InputJsonValue
     recipientCount: number
     sentByAdminId: string
     sentByName: string
+    deliveryStatus?: string
     createdAt?: Date | string
   }
 
@@ -81807,11 +80524,12 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     title?: StringFieldUpdateOperationsInput | string
     message?: StringFieldUpdateOperationsInput | string
-    audienceType?: StringFieldUpdateOperationsInput | string
-    recipientIds?: JsonNullValueInput | InputJsonValue
+    targetAudience?: StringFieldUpdateOperationsInput | string
+    targetCustomerIds?: JsonNullValueInput | InputJsonValue
     recipientCount?: IntFieldUpdateOperationsInput | number
     sentByAdminId?: StringFieldUpdateOperationsInput | string
     sentByName?: StringFieldUpdateOperationsInput | string
+    deliveryStatus?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
@@ -81819,11 +80537,12 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     title?: StringFieldUpdateOperationsInput | string
     message?: StringFieldUpdateOperationsInput | string
-    audienceType?: StringFieldUpdateOperationsInput | string
-    recipientIds?: JsonNullValueInput | InputJsonValue
+    targetAudience?: StringFieldUpdateOperationsInput | string
+    targetCustomerIds?: JsonNullValueInput | InputJsonValue
     recipientCount?: IntFieldUpdateOperationsInput | number
     sentByAdminId?: StringFieldUpdateOperationsInput | string
     sentByName?: StringFieldUpdateOperationsInput | string
+    deliveryStatus?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
@@ -81831,7 +80550,8 @@ export namespace Prisma {
     fileAssetId: string
     checksum: string
     dataUrl: string
-    uploadedBy: string
+    uploadedById: string
+    uploadedByName: string
     createdAt?: Date | string
   }
 
@@ -81839,7 +80559,8 @@ export namespace Prisma {
     fileAssetId: string
     checksum: string
     dataUrl: string
-    uploadedBy: string
+    uploadedById: string
+    uploadedByName: string
     createdAt?: Date | string
   }
 
@@ -81847,7 +80568,8 @@ export namespace Prisma {
     fileAssetId?: StringFieldUpdateOperationsInput | string
     checksum?: StringFieldUpdateOperationsInput | string
     dataUrl?: StringFieldUpdateOperationsInput | string
-    uploadedBy?: StringFieldUpdateOperationsInput | string
+    uploadedById?: StringFieldUpdateOperationsInput | string
+    uploadedByName?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
@@ -81855,7 +80577,8 @@ export namespace Prisma {
     fileAssetId?: StringFieldUpdateOperationsInput | string
     checksum?: StringFieldUpdateOperationsInput | string
     dataUrl?: StringFieldUpdateOperationsInput | string
-    uploadedBy?: StringFieldUpdateOperationsInput | string
+    uploadedById?: StringFieldUpdateOperationsInput | string
+    uploadedByName?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
@@ -81863,7 +80586,8 @@ export namespace Prisma {
     fileAssetId: string
     checksum: string
     dataUrl: string
-    uploadedBy: string
+    uploadedById: string
+    uploadedByName: string
     createdAt?: Date | string
   }
 
@@ -81871,7 +80595,8 @@ export namespace Prisma {
     fileAssetId?: StringFieldUpdateOperationsInput | string
     checksum?: StringFieldUpdateOperationsInput | string
     dataUrl?: StringFieldUpdateOperationsInput | string
-    uploadedBy?: StringFieldUpdateOperationsInput | string
+    uploadedById?: StringFieldUpdateOperationsInput | string
+    uploadedByName?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
@@ -81879,7 +80604,8 @@ export namespace Prisma {
     fileAssetId?: StringFieldUpdateOperationsInput | string
     checksum?: StringFieldUpdateOperationsInput | string
     dataUrl?: StringFieldUpdateOperationsInput | string
-    uploadedBy?: StringFieldUpdateOperationsInput | string
+    uploadedById?: StringFieldUpdateOperationsInput | string
+    uploadedByName?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
@@ -81931,6 +80657,7 @@ export namespace Prisma {
     variant?: string
     packSize?: string
     mrpApplicable?: boolean
+    mrpPaise?: bigint | number | null
     attributes?: JsonNullValueInput | InputJsonValue
     updatedAt?: Date | string
   }
@@ -81941,6 +80668,7 @@ export namespace Prisma {
     variant?: string
     packSize?: string
     mrpApplicable?: boolean
+    mrpPaise?: bigint | number | null
     attributes?: JsonNullValueInput | InputJsonValue
     updatedAt?: Date | string
   }
@@ -81951,6 +80679,7 @@ export namespace Prisma {
     variant?: StringFieldUpdateOperationsInput | string
     packSize?: StringFieldUpdateOperationsInput | string
     mrpApplicable?: BoolFieldUpdateOperationsInput | boolean
+    mrpPaise?: NullableBigIntFieldUpdateOperationsInput | bigint | number | null
     attributes?: JsonNullValueInput | InputJsonValue
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -81961,6 +80690,7 @@ export namespace Prisma {
     variant?: StringFieldUpdateOperationsInput | string
     packSize?: StringFieldUpdateOperationsInput | string
     mrpApplicable?: BoolFieldUpdateOperationsInput | boolean
+    mrpPaise?: NullableBigIntFieldUpdateOperationsInput | bigint | number | null
     attributes?: JsonNullValueInput | InputJsonValue
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -81971,6 +80701,7 @@ export namespace Prisma {
     variant?: string
     packSize?: string
     mrpApplicable?: boolean
+    mrpPaise?: bigint | number | null
     attributes?: JsonNullValueInput | InputJsonValue
     updatedAt?: Date | string
   }
@@ -81981,6 +80712,7 @@ export namespace Prisma {
     variant?: StringFieldUpdateOperationsInput | string
     packSize?: StringFieldUpdateOperationsInput | string
     mrpApplicable?: BoolFieldUpdateOperationsInput | boolean
+    mrpPaise?: NullableBigIntFieldUpdateOperationsInput | bigint | number | null
     attributes?: JsonNullValueInput | InputJsonValue
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -81991,6 +80723,7 @@ export namespace Prisma {
     variant?: StringFieldUpdateOperationsInput | string
     packSize?: StringFieldUpdateOperationsInput | string
     mrpApplicable?: BoolFieldUpdateOperationsInput | boolean
+    mrpPaise?: NullableBigIntFieldUpdateOperationsInput | bigint | number | null
     attributes?: JsonNullValueInput | InputJsonValue
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -82074,8 +80807,8 @@ export namespace Prisma {
     itemId: string
     itemName?: string
     eventType: string
-    previousPrice?: Decimal | DecimalJsLike | number | string | null
-    newPrice?: Decimal | DecimalJsLike | number | string | null
+    previousPricePaise?: bigint | number | null
+    newPricePaise?: bigint | number | null
     previousAvailability?: string | null
     newAvailability?: string | null
     reason?: string | null
@@ -82093,8 +80826,8 @@ export namespace Prisma {
     itemId: string
     itemName?: string
     eventType: string
-    previousPrice?: Decimal | DecimalJsLike | number | string | null
-    newPrice?: Decimal | DecimalJsLike | number | string | null
+    previousPricePaise?: bigint | number | null
+    newPricePaise?: bigint | number | null
     previousAvailability?: string | null
     newAvailability?: string | null
     reason?: string | null
@@ -82112,8 +80845,8 @@ export namespace Prisma {
     itemId?: StringFieldUpdateOperationsInput | string
     itemName?: StringFieldUpdateOperationsInput | string
     eventType?: StringFieldUpdateOperationsInput | string
-    previousPrice?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
-    newPrice?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    previousPricePaise?: NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+    newPricePaise?: NullableBigIntFieldUpdateOperationsInput | bigint | number | null
     previousAvailability?: NullableStringFieldUpdateOperationsInput | string | null
     newAvailability?: NullableStringFieldUpdateOperationsInput | string | null
     reason?: NullableStringFieldUpdateOperationsInput | string | null
@@ -82131,8 +80864,8 @@ export namespace Prisma {
     itemId?: StringFieldUpdateOperationsInput | string
     itemName?: StringFieldUpdateOperationsInput | string
     eventType?: StringFieldUpdateOperationsInput | string
-    previousPrice?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
-    newPrice?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    previousPricePaise?: NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+    newPricePaise?: NullableBigIntFieldUpdateOperationsInput | bigint | number | null
     previousAvailability?: NullableStringFieldUpdateOperationsInput | string | null
     newAvailability?: NullableStringFieldUpdateOperationsInput | string | null
     reason?: NullableStringFieldUpdateOperationsInput | string | null
@@ -82150,8 +80883,8 @@ export namespace Prisma {
     itemId: string
     itemName?: string
     eventType: string
-    previousPrice?: Decimal | DecimalJsLike | number | string | null
-    newPrice?: Decimal | DecimalJsLike | number | string | null
+    previousPricePaise?: bigint | number | null
+    newPricePaise?: bigint | number | null
     previousAvailability?: string | null
     newAvailability?: string | null
     reason?: string | null
@@ -82169,8 +80902,8 @@ export namespace Prisma {
     itemId?: StringFieldUpdateOperationsInput | string
     itemName?: StringFieldUpdateOperationsInput | string
     eventType?: StringFieldUpdateOperationsInput | string
-    previousPrice?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
-    newPrice?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    previousPricePaise?: NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+    newPricePaise?: NullableBigIntFieldUpdateOperationsInput | bigint | number | null
     previousAvailability?: NullableStringFieldUpdateOperationsInput | string | null
     newAvailability?: NullableStringFieldUpdateOperationsInput | string | null
     reason?: NullableStringFieldUpdateOperationsInput | string | null
@@ -82188,8 +80921,8 @@ export namespace Prisma {
     itemId?: StringFieldUpdateOperationsInput | string
     itemName?: StringFieldUpdateOperationsInput | string
     eventType?: StringFieldUpdateOperationsInput | string
-    previousPrice?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
-    newPrice?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
+    previousPricePaise?: NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+    newPricePaise?: NullableBigIntFieldUpdateOperationsInput | bigint | number | null
     previousAvailability?: NullableStringFieldUpdateOperationsInput | string | null
     newAvailability?: NullableStringFieldUpdateOperationsInput | string | null
     reason?: NullableStringFieldUpdateOperationsInput | string | null
@@ -82302,6 +81035,7 @@ export namespace Prisma {
 
   export type AdminStoreTermsAcceptanceCreateInput = {
     id?: string
+    storeId: string
     termsVersionCodeSnapshot: string
     termsChecksumSnapshot: string
     authorizedPersonName: string
@@ -82312,7 +81046,6 @@ export namespace Prisma {
     recordedByAdminId: string
     recordedByAdminName: string
     remarks?: string | null
-    store: StoreCreateNestedOneWithoutTermsAcceptancesInput
     termsVersion: AdminStoreTermsVersionCreateNestedOneWithoutAcceptancesInput
   }
 
@@ -82334,6 +81067,7 @@ export namespace Prisma {
 
   export type AdminStoreTermsAcceptanceUpdateInput = {
     id?: StringFieldUpdateOperationsInput | string
+    storeId?: StringFieldUpdateOperationsInput | string
     termsVersionCodeSnapshot?: StringFieldUpdateOperationsInput | string
     termsChecksumSnapshot?: StringFieldUpdateOperationsInput | string
     authorizedPersonName?: StringFieldUpdateOperationsInput | string
@@ -82344,7 +81078,6 @@ export namespace Prisma {
     recordedByAdminId?: StringFieldUpdateOperationsInput | string
     recordedByAdminName?: StringFieldUpdateOperationsInput | string
     remarks?: NullableStringFieldUpdateOperationsInput | string | null
-    store?: StoreUpdateOneRequiredWithoutTermsAcceptancesNestedInput
     termsVersion?: AdminStoreTermsVersionUpdateOneRequiredWithoutAcceptancesNestedInput
   }
 
@@ -82382,6 +81115,7 @@ export namespace Prisma {
 
   export type AdminStoreTermsAcceptanceUpdateManyMutationInput = {
     id?: StringFieldUpdateOperationsInput | string
+    storeId?: StringFieldUpdateOperationsInput | string
     termsVersionCodeSnapshot?: StringFieldUpdateOperationsInput | string
     termsChecksumSnapshot?: StringFieldUpdateOperationsInput | string
     authorizedPersonName?: StringFieldUpdateOperationsInput | string
@@ -82428,10 +81162,10 @@ export namespace Prisma {
     currentStoreCode?: string | null
     currentStoreName?: string | null
     currentOfferingId?: string | null
-    acceptedUnitPrice: Decimal | DecimalJsLike | number | string
-    acceptedLineTotal: Decimal | DecimalJsLike | number | string
-    currentUnitPrice: Decimal | DecimalJsLike | number | string
-    currentLineTotal: Decimal | DecimalJsLike | number | string
+    acceptedUnitPricePaise: bigint | number
+    acceptedLineTotalPaise: bigint | number
+    currentUnitPricePaise: bigint | number
+    currentLineTotalPaise: bigint | number
     pendingApprovalId?: string | null
     lastPricingContextStatus?: string
     isConnectedStoreContext?: boolean
@@ -82461,10 +81195,10 @@ export namespace Prisma {
     currentStoreCode?: string | null
     currentStoreName?: string | null
     currentOfferingId?: string | null
-    acceptedUnitPrice: Decimal | DecimalJsLike | number | string
-    acceptedLineTotal: Decimal | DecimalJsLike | number | string
-    currentUnitPrice: Decimal | DecimalJsLike | number | string
-    currentLineTotal: Decimal | DecimalJsLike | number | string
+    acceptedUnitPricePaise: bigint | number
+    acceptedLineTotalPaise: bigint | number
+    currentUnitPricePaise: bigint | number
+    currentLineTotalPaise: bigint | number
     pendingApprovalId?: string | null
     lastPricingContextStatus?: string
     isConnectedStoreContext?: boolean
@@ -82494,10 +81228,10 @@ export namespace Prisma {
     currentStoreCode?: NullableStringFieldUpdateOperationsInput | string | null
     currentStoreName?: NullableStringFieldUpdateOperationsInput | string | null
     currentOfferingId?: NullableStringFieldUpdateOperationsInput | string | null
-    acceptedUnitPrice?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
-    acceptedLineTotal?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
-    currentUnitPrice?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
-    currentLineTotal?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    acceptedUnitPricePaise?: BigIntFieldUpdateOperationsInput | bigint | number
+    acceptedLineTotalPaise?: BigIntFieldUpdateOperationsInput | bigint | number
+    currentUnitPricePaise?: BigIntFieldUpdateOperationsInput | bigint | number
+    currentLineTotalPaise?: BigIntFieldUpdateOperationsInput | bigint | number
     pendingApprovalId?: NullableStringFieldUpdateOperationsInput | string | null
     lastPricingContextStatus?: StringFieldUpdateOperationsInput | string
     isConnectedStoreContext?: BoolFieldUpdateOperationsInput | boolean
@@ -82527,10 +81261,10 @@ export namespace Prisma {
     currentStoreCode?: NullableStringFieldUpdateOperationsInput | string | null
     currentStoreName?: NullableStringFieldUpdateOperationsInput | string | null
     currentOfferingId?: NullableStringFieldUpdateOperationsInput | string | null
-    acceptedUnitPrice?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
-    acceptedLineTotal?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
-    currentUnitPrice?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
-    currentLineTotal?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    acceptedUnitPricePaise?: BigIntFieldUpdateOperationsInput | bigint | number
+    acceptedLineTotalPaise?: BigIntFieldUpdateOperationsInput | bigint | number
+    currentUnitPricePaise?: BigIntFieldUpdateOperationsInput | bigint | number
+    currentLineTotalPaise?: BigIntFieldUpdateOperationsInput | bigint | number
     pendingApprovalId?: NullableStringFieldUpdateOperationsInput | string | null
     lastPricingContextStatus?: StringFieldUpdateOperationsInput | string
     isConnectedStoreContext?: BoolFieldUpdateOperationsInput | boolean
@@ -82560,10 +81294,10 @@ export namespace Prisma {
     currentStoreCode?: string | null
     currentStoreName?: string | null
     currentOfferingId?: string | null
-    acceptedUnitPrice: Decimal | DecimalJsLike | number | string
-    acceptedLineTotal: Decimal | DecimalJsLike | number | string
-    currentUnitPrice: Decimal | DecimalJsLike | number | string
-    currentLineTotal: Decimal | DecimalJsLike | number | string
+    acceptedUnitPricePaise: bigint | number
+    acceptedLineTotalPaise: bigint | number
+    currentUnitPricePaise: bigint | number
+    currentLineTotalPaise: bigint | number
     pendingApprovalId?: string | null
     lastPricingContextStatus?: string
     isConnectedStoreContext?: boolean
@@ -82593,10 +81327,10 @@ export namespace Prisma {
     currentStoreCode?: NullableStringFieldUpdateOperationsInput | string | null
     currentStoreName?: NullableStringFieldUpdateOperationsInput | string | null
     currentOfferingId?: NullableStringFieldUpdateOperationsInput | string | null
-    acceptedUnitPrice?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
-    acceptedLineTotal?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
-    currentUnitPrice?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
-    currentLineTotal?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    acceptedUnitPricePaise?: BigIntFieldUpdateOperationsInput | bigint | number
+    acceptedLineTotalPaise?: BigIntFieldUpdateOperationsInput | bigint | number
+    currentUnitPricePaise?: BigIntFieldUpdateOperationsInput | bigint | number
+    currentLineTotalPaise?: BigIntFieldUpdateOperationsInput | bigint | number
     pendingApprovalId?: NullableStringFieldUpdateOperationsInput | string | null
     lastPricingContextStatus?: StringFieldUpdateOperationsInput | string
     isConnectedStoreContext?: BoolFieldUpdateOperationsInput | boolean
@@ -82626,10 +81360,10 @@ export namespace Prisma {
     currentStoreCode?: NullableStringFieldUpdateOperationsInput | string | null
     currentStoreName?: NullableStringFieldUpdateOperationsInput | string | null
     currentOfferingId?: NullableStringFieldUpdateOperationsInput | string | null
-    acceptedUnitPrice?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
-    acceptedLineTotal?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
-    currentUnitPrice?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
-    currentLineTotal?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    acceptedUnitPricePaise?: BigIntFieldUpdateOperationsInput | bigint | number
+    acceptedLineTotalPaise?: BigIntFieldUpdateOperationsInput | bigint | number
+    currentUnitPricePaise?: BigIntFieldUpdateOperationsInput | bigint | number
+    currentLineTotalPaise?: BigIntFieldUpdateOperationsInput | bigint | number
     pendingApprovalId?: NullableStringFieldUpdateOperationsInput | string | null
     lastPricingContextStatus?: StringFieldUpdateOperationsInput | string
     isConnectedStoreContext?: BoolFieldUpdateOperationsInput | boolean
@@ -82644,15 +81378,15 @@ export namespace Prisma {
   export type AdminPurchasePaymentReconciliationCreateInput = {
     purchaseId: string
     status?: string
-    originalTotal: Decimal | DecimalJsLike | number | string
-    revisedAcceptedTotal: Decimal | DecimalJsLike | number | string
-    collectedAmount: Decimal | DecimalJsLike | number | string
-    overpaymentDelta?: Decimal | DecimalJsLike | number | string
-    settledOverpayment?: Decimal | DecimalJsLike | number | string
-    reconciledOverpayment?: Decimal | DecimalJsLike | number | string
-    remainingUnreconciled?: Decimal | DecimalJsLike | number | string
-    effectiveNetCollected?: Decimal | DecimalJsLike | number | string
-    additionalAmountDue?: Decimal | DecimalJsLike | number | string
+    originalTotalPaise: bigint | number
+    revisedAcceptedTotalPaise: bigint | number
+    collectedAmountPaise: bigint | number
+    overpaymentDeltaPaise?: bigint | number
+    settledOverpaymentPaise?: bigint | number
+    reconciledOverpaymentPaise?: bigint | number
+    remainingUnreconciledPaise?: bigint | number
+    effectiveNetCollectedPaise?: bigint | number
+    additionalAmountDuePaise?: bigint | number
     reconciledVia?: string | null
     reconciliationReference?: string | null
     reconciliationNotes?: string | null
@@ -82669,15 +81403,15 @@ export namespace Prisma {
   export type AdminPurchasePaymentReconciliationUncheckedCreateInput = {
     purchaseId: string
     status?: string
-    originalTotal: Decimal | DecimalJsLike | number | string
-    revisedAcceptedTotal: Decimal | DecimalJsLike | number | string
-    collectedAmount: Decimal | DecimalJsLike | number | string
-    overpaymentDelta?: Decimal | DecimalJsLike | number | string
-    settledOverpayment?: Decimal | DecimalJsLike | number | string
-    reconciledOverpayment?: Decimal | DecimalJsLike | number | string
-    remainingUnreconciled?: Decimal | DecimalJsLike | number | string
-    effectiveNetCollected?: Decimal | DecimalJsLike | number | string
-    additionalAmountDue?: Decimal | DecimalJsLike | number | string
+    originalTotalPaise: bigint | number
+    revisedAcceptedTotalPaise: bigint | number
+    collectedAmountPaise: bigint | number
+    overpaymentDeltaPaise?: bigint | number
+    settledOverpaymentPaise?: bigint | number
+    reconciledOverpaymentPaise?: bigint | number
+    remainingUnreconciledPaise?: bigint | number
+    effectiveNetCollectedPaise?: bigint | number
+    additionalAmountDuePaise?: bigint | number
     reconciledVia?: string | null
     reconciliationReference?: string | null
     reconciliationNotes?: string | null
@@ -82694,15 +81428,15 @@ export namespace Prisma {
   export type AdminPurchasePaymentReconciliationUpdateInput = {
     purchaseId?: StringFieldUpdateOperationsInput | string
     status?: StringFieldUpdateOperationsInput | string
-    originalTotal?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
-    revisedAcceptedTotal?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
-    collectedAmount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
-    overpaymentDelta?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
-    settledOverpayment?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
-    reconciledOverpayment?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
-    remainingUnreconciled?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
-    effectiveNetCollected?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
-    additionalAmountDue?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    originalTotalPaise?: BigIntFieldUpdateOperationsInput | bigint | number
+    revisedAcceptedTotalPaise?: BigIntFieldUpdateOperationsInput | bigint | number
+    collectedAmountPaise?: BigIntFieldUpdateOperationsInput | bigint | number
+    overpaymentDeltaPaise?: BigIntFieldUpdateOperationsInput | bigint | number
+    settledOverpaymentPaise?: BigIntFieldUpdateOperationsInput | bigint | number
+    reconciledOverpaymentPaise?: BigIntFieldUpdateOperationsInput | bigint | number
+    remainingUnreconciledPaise?: BigIntFieldUpdateOperationsInput | bigint | number
+    effectiveNetCollectedPaise?: BigIntFieldUpdateOperationsInput | bigint | number
+    additionalAmountDuePaise?: BigIntFieldUpdateOperationsInput | bigint | number
     reconciledVia?: NullableStringFieldUpdateOperationsInput | string | null
     reconciliationReference?: NullableStringFieldUpdateOperationsInput | string | null
     reconciliationNotes?: NullableStringFieldUpdateOperationsInput | string | null
@@ -82719,15 +81453,15 @@ export namespace Prisma {
   export type AdminPurchasePaymentReconciliationUncheckedUpdateInput = {
     purchaseId?: StringFieldUpdateOperationsInput | string
     status?: StringFieldUpdateOperationsInput | string
-    originalTotal?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
-    revisedAcceptedTotal?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
-    collectedAmount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
-    overpaymentDelta?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
-    settledOverpayment?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
-    reconciledOverpayment?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
-    remainingUnreconciled?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
-    effectiveNetCollected?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
-    additionalAmountDue?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    originalTotalPaise?: BigIntFieldUpdateOperationsInput | bigint | number
+    revisedAcceptedTotalPaise?: BigIntFieldUpdateOperationsInput | bigint | number
+    collectedAmountPaise?: BigIntFieldUpdateOperationsInput | bigint | number
+    overpaymentDeltaPaise?: BigIntFieldUpdateOperationsInput | bigint | number
+    settledOverpaymentPaise?: BigIntFieldUpdateOperationsInput | bigint | number
+    reconciledOverpaymentPaise?: BigIntFieldUpdateOperationsInput | bigint | number
+    remainingUnreconciledPaise?: BigIntFieldUpdateOperationsInput | bigint | number
+    effectiveNetCollectedPaise?: BigIntFieldUpdateOperationsInput | bigint | number
+    additionalAmountDuePaise?: BigIntFieldUpdateOperationsInput | bigint | number
     reconciledVia?: NullableStringFieldUpdateOperationsInput | string | null
     reconciliationReference?: NullableStringFieldUpdateOperationsInput | string | null
     reconciliationNotes?: NullableStringFieldUpdateOperationsInput | string | null
@@ -82744,15 +81478,15 @@ export namespace Prisma {
   export type AdminPurchasePaymentReconciliationCreateManyInput = {
     purchaseId: string
     status?: string
-    originalTotal: Decimal | DecimalJsLike | number | string
-    revisedAcceptedTotal: Decimal | DecimalJsLike | number | string
-    collectedAmount: Decimal | DecimalJsLike | number | string
-    overpaymentDelta?: Decimal | DecimalJsLike | number | string
-    settledOverpayment?: Decimal | DecimalJsLike | number | string
-    reconciledOverpayment?: Decimal | DecimalJsLike | number | string
-    remainingUnreconciled?: Decimal | DecimalJsLike | number | string
-    effectiveNetCollected?: Decimal | DecimalJsLike | number | string
-    additionalAmountDue?: Decimal | DecimalJsLike | number | string
+    originalTotalPaise: bigint | number
+    revisedAcceptedTotalPaise: bigint | number
+    collectedAmountPaise: bigint | number
+    overpaymentDeltaPaise?: bigint | number
+    settledOverpaymentPaise?: bigint | number
+    reconciledOverpaymentPaise?: bigint | number
+    remainingUnreconciledPaise?: bigint | number
+    effectiveNetCollectedPaise?: bigint | number
+    additionalAmountDuePaise?: bigint | number
     reconciledVia?: string | null
     reconciliationReference?: string | null
     reconciliationNotes?: string | null
@@ -82769,15 +81503,15 @@ export namespace Prisma {
   export type AdminPurchasePaymentReconciliationUpdateManyMutationInput = {
     purchaseId?: StringFieldUpdateOperationsInput | string
     status?: StringFieldUpdateOperationsInput | string
-    originalTotal?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
-    revisedAcceptedTotal?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
-    collectedAmount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
-    overpaymentDelta?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
-    settledOverpayment?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
-    reconciledOverpayment?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
-    remainingUnreconciled?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
-    effectiveNetCollected?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
-    additionalAmountDue?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    originalTotalPaise?: BigIntFieldUpdateOperationsInput | bigint | number
+    revisedAcceptedTotalPaise?: BigIntFieldUpdateOperationsInput | bigint | number
+    collectedAmountPaise?: BigIntFieldUpdateOperationsInput | bigint | number
+    overpaymentDeltaPaise?: BigIntFieldUpdateOperationsInput | bigint | number
+    settledOverpaymentPaise?: BigIntFieldUpdateOperationsInput | bigint | number
+    reconciledOverpaymentPaise?: BigIntFieldUpdateOperationsInput | bigint | number
+    remainingUnreconciledPaise?: BigIntFieldUpdateOperationsInput | bigint | number
+    effectiveNetCollectedPaise?: BigIntFieldUpdateOperationsInput | bigint | number
+    additionalAmountDuePaise?: BigIntFieldUpdateOperationsInput | bigint | number
     reconciledVia?: NullableStringFieldUpdateOperationsInput | string | null
     reconciliationReference?: NullableStringFieldUpdateOperationsInput | string | null
     reconciliationNotes?: NullableStringFieldUpdateOperationsInput | string | null
@@ -82794,15 +81528,15 @@ export namespace Prisma {
   export type AdminPurchasePaymentReconciliationUncheckedUpdateManyInput = {
     purchaseId?: StringFieldUpdateOperationsInput | string
     status?: StringFieldUpdateOperationsInput | string
-    originalTotal?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
-    revisedAcceptedTotal?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
-    collectedAmount?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
-    overpaymentDelta?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
-    settledOverpayment?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
-    reconciledOverpayment?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
-    remainingUnreconciled?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
-    effectiveNetCollected?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
-    additionalAmountDue?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
+    originalTotalPaise?: BigIntFieldUpdateOperationsInput | bigint | number
+    revisedAcceptedTotalPaise?: BigIntFieldUpdateOperationsInput | bigint | number
+    collectedAmountPaise?: BigIntFieldUpdateOperationsInput | bigint | number
+    overpaymentDeltaPaise?: BigIntFieldUpdateOperationsInput | bigint | number
+    settledOverpaymentPaise?: BigIntFieldUpdateOperationsInput | bigint | number
+    reconciledOverpaymentPaise?: BigIntFieldUpdateOperationsInput | bigint | number
+    remainingUnreconciledPaise?: BigIntFieldUpdateOperationsInput | bigint | number
+    effectiveNetCollectedPaise?: BigIntFieldUpdateOperationsInput | bigint | number
+    additionalAmountDuePaise?: BigIntFieldUpdateOperationsInput | bigint | number
     reconciledVia?: NullableStringFieldUpdateOperationsInput | string | null
     reconciliationReference?: NullableStringFieldUpdateOperationsInput | string | null
     reconciliationNotes?: NullableStringFieldUpdateOperationsInput | string | null
@@ -85039,16 +83773,6 @@ export namespace Prisma {
     not?: NestedEnumStoreStatusFilter<$PrismaModel> | $Enums.StoreStatus
   }
 
-  export type AdminStoreTermsAcceptanceListRelationFilter = {
-    every?: AdminStoreTermsAcceptanceWhereInput
-    some?: AdminStoreTermsAcceptanceWhereInput
-    none?: AdminStoreTermsAcceptanceWhereInput
-  }
-
-  export type AdminStoreTermsAcceptanceOrderByRelationAggregateInput = {
-    _count?: SortOrder
-  }
-
   export type StoreCountOrderByAggregateInput = {
     id?: SortOrder
     code?: SortOrder
@@ -85056,29 +83780,8 @@ export namespace Prisma {
     branchArea?: SortOrder
     qrIdentifier?: SortOrder
     status?: SortOrder
-    ownerContactName?: SortOrder
-    phone?: SortOrder
-    email?: SortOrder
-    address?: SortOrder
-    latitude?: SortOrder
-    longitude?: SortOrder
-    storeType?: SortOrder
-    registrationType?: SortOrder
-    registrationNumber?: SortOrder
-    description?: SortOrder
-    statusReason?: SortOrder
-    statusUpdatedAt?: SortOrder
-    statusUpdatedBy?: SortOrder
-    activatedAt?: SortOrder
-    activatedBy?: SortOrder
-    onboardedByAdminId?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
-  }
-
-  export type StoreAvgOrderByAggregateInput = {
-    latitude?: SortOrder
-    longitude?: SortOrder
   }
 
   export type StoreMaxOrderByAggregateInput = {
@@ -85088,22 +83791,6 @@ export namespace Prisma {
     branchArea?: SortOrder
     qrIdentifier?: SortOrder
     status?: SortOrder
-    ownerContactName?: SortOrder
-    phone?: SortOrder
-    email?: SortOrder
-    address?: SortOrder
-    latitude?: SortOrder
-    longitude?: SortOrder
-    storeType?: SortOrder
-    registrationType?: SortOrder
-    registrationNumber?: SortOrder
-    description?: SortOrder
-    statusReason?: SortOrder
-    statusUpdatedAt?: SortOrder
-    statusUpdatedBy?: SortOrder
-    activatedAt?: SortOrder
-    activatedBy?: SortOrder
-    onboardedByAdminId?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
   }
@@ -85115,29 +83802,8 @@ export namespace Prisma {
     branchArea?: SortOrder
     qrIdentifier?: SortOrder
     status?: SortOrder
-    ownerContactName?: SortOrder
-    phone?: SortOrder
-    email?: SortOrder
-    address?: SortOrder
-    latitude?: SortOrder
-    longitude?: SortOrder
-    storeType?: SortOrder
-    registrationType?: SortOrder
-    registrationNumber?: SortOrder
-    description?: SortOrder
-    statusReason?: SortOrder
-    statusUpdatedAt?: SortOrder
-    statusUpdatedBy?: SortOrder
-    activatedAt?: SortOrder
-    activatedBy?: SortOrder
-    onboardedByAdminId?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
-  }
-
-  export type StoreSumOrderByAggregateInput = {
-    latitude?: SortOrder
-    longitude?: SortOrder
   }
 
   export type EnumStoreStatusWithAggregatesFilter<$PrismaModel = never> = {
@@ -85351,13 +84017,6 @@ export namespace Prisma {
     createdAt?: SortOrder
   }
 
-  export type EnumOfferingAvailabilityStatusNullableFilter<$PrismaModel = never> = {
-    equals?: $Enums.OfferingAvailabilityStatus | EnumOfferingAvailabilityStatusFieldRefInput<$PrismaModel> | null
-    in?: $Enums.OfferingAvailabilityStatus[] | ListEnumOfferingAvailabilityStatusFieldRefInput<$PrismaModel> | null
-    notIn?: $Enums.OfferingAvailabilityStatus[] | ListEnumOfferingAvailabilityStatusFieldRefInput<$PrismaModel> | null
-    not?: NestedEnumOfferingAvailabilityStatusNullableFilter<$PrismaModel> | $Enums.OfferingAvailabilityStatus | null
-  }
-
   export type StoreProductOfferingStoreIdProductIdCompoundUniqueInput = {
     storeId: string
     productId: string
@@ -85370,8 +84029,6 @@ export namespace Prisma {
     basePrice?: SortOrder
     isAvailable?: SortOrder
     isActive?: SortOrder
-    availabilityStatus?: SortOrder
-    storeAttributes?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
   }
@@ -85387,7 +84044,6 @@ export namespace Prisma {
     basePrice?: SortOrder
     isAvailable?: SortOrder
     isActive?: SortOrder
-    availabilityStatus?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
   }
@@ -85399,23 +84055,12 @@ export namespace Prisma {
     basePrice?: SortOrder
     isAvailable?: SortOrder
     isActive?: SortOrder
-    availabilityStatus?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
   }
 
   export type StoreProductOfferingSumOrderByAggregateInput = {
     basePrice?: SortOrder
-  }
-
-  export type EnumOfferingAvailabilityStatusNullableWithAggregatesFilter<$PrismaModel = never> = {
-    equals?: $Enums.OfferingAvailabilityStatus | EnumOfferingAvailabilityStatusFieldRefInput<$PrismaModel> | null
-    in?: $Enums.OfferingAvailabilityStatus[] | ListEnumOfferingAvailabilityStatusFieldRefInput<$PrismaModel> | null
-    notIn?: $Enums.OfferingAvailabilityStatus[] | ListEnumOfferingAvailabilityStatusFieldRefInput<$PrismaModel> | null
-    not?: NestedEnumOfferingAvailabilityStatusNullableWithAggregatesFilter<$PrismaModel> | $Enums.OfferingAvailabilityStatus | null
-    _count?: NestedIntNullableFilter<$PrismaModel>
-    _min?: NestedEnumOfferingAvailabilityStatusNullableFilter<$PrismaModel>
-    _max?: NestedEnumOfferingAvailabilityStatusNullableFilter<$PrismaModel>
   }
 
   export type StoreServiceOfferingStoreIdServiceIdCompoundUniqueInput = {
@@ -85430,9 +84075,6 @@ export namespace Prisma {
     storePrice?: SortOrder
     isAvailable?: SortOrder
     isActive?: SortOrder
-    availabilityStatus?: SortOrder
-    offeringNotes?: SortOrder
-    serviceConfig?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
   }
@@ -85448,8 +84090,6 @@ export namespace Prisma {
     storePrice?: SortOrder
     isAvailable?: SortOrder
     isActive?: SortOrder
-    availabilityStatus?: SortOrder
-    offeringNotes?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
   }
@@ -85461,8 +84101,6 @@ export namespace Prisma {
     storePrice?: SortOrder
     isAvailable?: SortOrder
     isActive?: SortOrder
-    availabilityStatus?: SortOrder
-    offeringNotes?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
   }
@@ -85483,11 +84121,6 @@ export namespace Prisma {
     in?: $Enums.StorePriceApprovalStatus[] | ListEnumStorePriceApprovalStatusFieldRefInput<$PrismaModel>
     notIn?: $Enums.StorePriceApprovalStatus[] | ListEnumStorePriceApprovalStatusFieldRefInput<$PrismaModel>
     not?: NestedEnumStorePriceApprovalStatusFilter<$PrismaModel> | $Enums.StorePriceApprovalStatus
-  }
-
-  export type BoolNullableFilter<$PrismaModel = never> = {
-    equals?: boolean | BooleanFieldRefInput<$PrismaModel> | null
-    not?: NestedBoolNullableFilter<$PrismaModel> | boolean | null
   }
 
   export type PurchaseNullableScalarRelationFilter = {
@@ -85519,23 +84152,6 @@ export namespace Prisma {
     reason?: SortOrder
     status?: SortOrder
     customerNote?: SortOrder
-    purchaseItemRef?: SortOrder
-    orderReference?: SortOrder
-    originalStoreCode?: SortOrder
-    proposedStoreCode?: SortOrder
-    originalOfferingId?: SortOrder
-    orderTotalBefore?: SortOrder
-    orderTotalAfter?: SortOrder
-    isConnectedStore?: SortOrder
-    pricingContextStatus?: SortOrder
-    customerApprovalMethod?: SortOrder
-    customerApprovalReference?: SortOrder
-    decisionNotes?: SortOrder
-    requestedByAdminId?: SortOrder
-    requestedByAdminName?: SortOrder
-    requestedAt?: SortOrder
-    decidedByAdminId?: SortOrder
-    decidedByAdminName?: SortOrder
     decidedAt?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
@@ -85546,8 +84162,6 @@ export namespace Prisma {
     proposedPrice?: SortOrder
     priceDifference?: SortOrder
     quantity?: SortOrder
-    orderTotalBefore?: SortOrder
-    orderTotalAfter?: SortOrder
   }
 
   export type StorePriceApprovalMaxOrderByAggregateInput = {
@@ -85569,23 +84183,6 @@ export namespace Prisma {
     reason?: SortOrder
     status?: SortOrder
     customerNote?: SortOrder
-    purchaseItemRef?: SortOrder
-    orderReference?: SortOrder
-    originalStoreCode?: SortOrder
-    proposedStoreCode?: SortOrder
-    originalOfferingId?: SortOrder
-    orderTotalBefore?: SortOrder
-    orderTotalAfter?: SortOrder
-    isConnectedStore?: SortOrder
-    pricingContextStatus?: SortOrder
-    customerApprovalMethod?: SortOrder
-    customerApprovalReference?: SortOrder
-    decisionNotes?: SortOrder
-    requestedByAdminId?: SortOrder
-    requestedByAdminName?: SortOrder
-    requestedAt?: SortOrder
-    decidedByAdminId?: SortOrder
-    decidedByAdminName?: SortOrder
     decidedAt?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
@@ -85610,23 +84207,6 @@ export namespace Prisma {
     reason?: SortOrder
     status?: SortOrder
     customerNote?: SortOrder
-    purchaseItemRef?: SortOrder
-    orderReference?: SortOrder
-    originalStoreCode?: SortOrder
-    proposedStoreCode?: SortOrder
-    originalOfferingId?: SortOrder
-    orderTotalBefore?: SortOrder
-    orderTotalAfter?: SortOrder
-    isConnectedStore?: SortOrder
-    pricingContextStatus?: SortOrder
-    customerApprovalMethod?: SortOrder
-    customerApprovalReference?: SortOrder
-    decisionNotes?: SortOrder
-    requestedByAdminId?: SortOrder
-    requestedByAdminName?: SortOrder
-    requestedAt?: SortOrder
-    decidedByAdminId?: SortOrder
-    decidedByAdminName?: SortOrder
     decidedAt?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
@@ -85637,8 +84217,6 @@ export namespace Prisma {
     proposedPrice?: SortOrder
     priceDifference?: SortOrder
     quantity?: SortOrder
-    orderTotalBefore?: SortOrder
-    orderTotalAfter?: SortOrder
   }
 
   export type EnumStorePriceApprovalScopeWithAggregatesFilter<$PrismaModel = never> = {
@@ -85661,19 +84239,11 @@ export namespace Prisma {
     _max?: NestedEnumStorePriceApprovalStatusFilter<$PrismaModel>
   }
 
-  export type BoolNullableWithAggregatesFilter<$PrismaModel = never> = {
-    equals?: boolean | BooleanFieldRefInput<$PrismaModel> | null
-    not?: NestedBoolNullableWithAggregatesFilter<$PrismaModel> | boolean | null
-    _count?: NestedIntNullableFilter<$PrismaModel>
-    _min?: NestedBoolNullableFilter<$PrismaModel>
-    _max?: NestedBoolNullableFilter<$PrismaModel>
-  }
-
-  export type EnumStoreSourceChangeTypeNullableFilter<$PrismaModel = never> = {
-    equals?: $Enums.StoreSourceChangeType | EnumStoreSourceChangeTypeFieldRefInput<$PrismaModel> | null
-    in?: $Enums.StoreSourceChangeType[] | ListEnumStoreSourceChangeTypeFieldRefInput<$PrismaModel> | null
-    notIn?: $Enums.StoreSourceChangeType[] | ListEnumStoreSourceChangeTypeFieldRefInput<$PrismaModel> | null
-    not?: NestedEnumStoreSourceChangeTypeNullableFilter<$PrismaModel> | $Enums.StoreSourceChangeType | null
+  export type EnumStoreSourceChangeTypeFilter<$PrismaModel = never> = {
+    equals?: $Enums.StoreSourceChangeType | EnumStoreSourceChangeTypeFieldRefInput<$PrismaModel>
+    in?: $Enums.StoreSourceChangeType[] | ListEnumStoreSourceChangeTypeFieldRefInput<$PrismaModel>
+    notIn?: $Enums.StoreSourceChangeType[] | ListEnumStoreSourceChangeTypeFieldRefInput<$PrismaModel>
+    not?: NestedEnumStoreSourceChangeTypeFilter<$PrismaModel> | $Enums.StoreSourceChangeType
   }
 
   export type StoreSourceChangeCountOrderByAggregateInput = {
@@ -85681,14 +84251,9 @@ export namespace Prisma {
     purchaseId?: SortOrder
     bookingId?: SortOrder
     changeType?: SortOrder
-    eventType?: SortOrder
-    purchaseItemRef?: SortOrder
-    orderReference?: SortOrder
     previousStoreId?: SortOrder
-    previousStoreCode?: SortOrder
     previousStoreNameSnapshot?: SortOrder
     newStoreId?: SortOrder
-    newStoreCode?: SortOrder
     newStoreNameSnapshot?: SortOrder
     previousStoreProductOfferingId?: SortOrder
     newStoreProductOfferingId?: SortOrder
@@ -85696,14 +84261,6 @@ export namespace Prisma {
     newStoreServiceOfferingId?: SortOrder
     previousPrice?: SortOrder
     newPrice?: SortOrder
-    quantity?: SortOrder
-    orderTotalBefore?: SortOrder
-    orderTotalAfter?: SortOrder
-    isConnectedStore?: SortOrder
-    pricingContextStatus?: SortOrder
-    approvalId?: SortOrder
-    actorAdminId?: SortOrder
-    actorName?: SortOrder
     reason?: SortOrder
     createdAt?: SortOrder
   }
@@ -85711,9 +84268,6 @@ export namespace Prisma {
   export type StoreSourceChangeAvgOrderByAggregateInput = {
     previousPrice?: SortOrder
     newPrice?: SortOrder
-    quantity?: SortOrder
-    orderTotalBefore?: SortOrder
-    orderTotalAfter?: SortOrder
   }
 
   export type StoreSourceChangeMaxOrderByAggregateInput = {
@@ -85721,14 +84275,9 @@ export namespace Prisma {
     purchaseId?: SortOrder
     bookingId?: SortOrder
     changeType?: SortOrder
-    eventType?: SortOrder
-    purchaseItemRef?: SortOrder
-    orderReference?: SortOrder
     previousStoreId?: SortOrder
-    previousStoreCode?: SortOrder
     previousStoreNameSnapshot?: SortOrder
     newStoreId?: SortOrder
-    newStoreCode?: SortOrder
     newStoreNameSnapshot?: SortOrder
     previousStoreProductOfferingId?: SortOrder
     newStoreProductOfferingId?: SortOrder
@@ -85736,14 +84285,6 @@ export namespace Prisma {
     newStoreServiceOfferingId?: SortOrder
     previousPrice?: SortOrder
     newPrice?: SortOrder
-    quantity?: SortOrder
-    orderTotalBefore?: SortOrder
-    orderTotalAfter?: SortOrder
-    isConnectedStore?: SortOrder
-    pricingContextStatus?: SortOrder
-    approvalId?: SortOrder
-    actorAdminId?: SortOrder
-    actorName?: SortOrder
     reason?: SortOrder
     createdAt?: SortOrder
   }
@@ -85753,14 +84294,9 @@ export namespace Prisma {
     purchaseId?: SortOrder
     bookingId?: SortOrder
     changeType?: SortOrder
-    eventType?: SortOrder
-    purchaseItemRef?: SortOrder
-    orderReference?: SortOrder
     previousStoreId?: SortOrder
-    previousStoreCode?: SortOrder
     previousStoreNameSnapshot?: SortOrder
     newStoreId?: SortOrder
-    newStoreCode?: SortOrder
     newStoreNameSnapshot?: SortOrder
     previousStoreProductOfferingId?: SortOrder
     newStoreProductOfferingId?: SortOrder
@@ -85768,14 +84304,6 @@ export namespace Prisma {
     newStoreServiceOfferingId?: SortOrder
     previousPrice?: SortOrder
     newPrice?: SortOrder
-    quantity?: SortOrder
-    orderTotalBefore?: SortOrder
-    orderTotalAfter?: SortOrder
-    isConnectedStore?: SortOrder
-    pricingContextStatus?: SortOrder
-    approvalId?: SortOrder
-    actorAdminId?: SortOrder
-    actorName?: SortOrder
     reason?: SortOrder
     createdAt?: SortOrder
   }
@@ -85783,19 +84311,16 @@ export namespace Prisma {
   export type StoreSourceChangeSumOrderByAggregateInput = {
     previousPrice?: SortOrder
     newPrice?: SortOrder
-    quantity?: SortOrder
-    orderTotalBefore?: SortOrder
-    orderTotalAfter?: SortOrder
   }
 
-  export type EnumStoreSourceChangeTypeNullableWithAggregatesFilter<$PrismaModel = never> = {
-    equals?: $Enums.StoreSourceChangeType | EnumStoreSourceChangeTypeFieldRefInput<$PrismaModel> | null
-    in?: $Enums.StoreSourceChangeType[] | ListEnumStoreSourceChangeTypeFieldRefInput<$PrismaModel> | null
-    notIn?: $Enums.StoreSourceChangeType[] | ListEnumStoreSourceChangeTypeFieldRefInput<$PrismaModel> | null
-    not?: NestedEnumStoreSourceChangeTypeNullableWithAggregatesFilter<$PrismaModel> | $Enums.StoreSourceChangeType | null
-    _count?: NestedIntNullableFilter<$PrismaModel>
-    _min?: NestedEnumStoreSourceChangeTypeNullableFilter<$PrismaModel>
-    _max?: NestedEnumStoreSourceChangeTypeNullableFilter<$PrismaModel>
+  export type EnumStoreSourceChangeTypeWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: $Enums.StoreSourceChangeType | EnumStoreSourceChangeTypeFieldRefInput<$PrismaModel>
+    in?: $Enums.StoreSourceChangeType[] | ListEnumStoreSourceChangeTypeFieldRefInput<$PrismaModel>
+    notIn?: $Enums.StoreSourceChangeType[] | ListEnumStoreSourceChangeTypeFieldRefInput<$PrismaModel>
+    not?: NestedEnumStoreSourceChangeTypeWithAggregatesFilter<$PrismaModel> | $Enums.StoreSourceChangeType
+    _count?: NestedIntFilter<$PrismaModel>
+    _min?: NestedEnumStoreSourceChangeTypeFilter<$PrismaModel>
+    _max?: NestedEnumStoreSourceChangeTypeFilter<$PrismaModel>
   }
 
   export type InternalAuditLogCountOrderByAggregateInput = {
@@ -86004,28 +84529,32 @@ export namespace Prisma {
     id?: SortOrder
     productId?: SortOrder
     productName?: SortOrder
-    delta?: SortOrder
-    beforeQty?: SortOrder
-    afterQty?: SortOrder
+    adjustmentType?: SortOrder
+    quantityDelta?: SortOrder
+    previousStock?: SortOrder
+    newStock?: SortOrder
     reason?: SortOrder
+    actorAdminId?: SortOrder
     actorName?: SortOrder
     createdAt?: SortOrder
   }
 
   export type AdminStockAdjustmentAvgOrderByAggregateInput = {
-    delta?: SortOrder
-    beforeQty?: SortOrder
-    afterQty?: SortOrder
+    quantityDelta?: SortOrder
+    previousStock?: SortOrder
+    newStock?: SortOrder
   }
 
   export type AdminStockAdjustmentMaxOrderByAggregateInput = {
     id?: SortOrder
     productId?: SortOrder
     productName?: SortOrder
-    delta?: SortOrder
-    beforeQty?: SortOrder
-    afterQty?: SortOrder
+    adjustmentType?: SortOrder
+    quantityDelta?: SortOrder
+    previousStock?: SortOrder
+    newStock?: SortOrder
     reason?: SortOrder
+    actorAdminId?: SortOrder
     actorName?: SortOrder
     createdAt?: SortOrder
   }
@@ -86034,29 +84563,32 @@ export namespace Prisma {
     id?: SortOrder
     productId?: SortOrder
     productName?: SortOrder
-    delta?: SortOrder
-    beforeQty?: SortOrder
-    afterQty?: SortOrder
+    adjustmentType?: SortOrder
+    quantityDelta?: SortOrder
+    previousStock?: SortOrder
+    newStock?: SortOrder
     reason?: SortOrder
+    actorAdminId?: SortOrder
     actorName?: SortOrder
     createdAt?: SortOrder
   }
 
   export type AdminStockAdjustmentSumOrderByAggregateInput = {
-    delta?: SortOrder
-    beforeQty?: SortOrder
-    afterQty?: SortOrder
+    quantityDelta?: SortOrder
+    previousStock?: SortOrder
+    newStock?: SortOrder
   }
 
   export type AdminNotificationCampaignCountOrderByAggregateInput = {
     id?: SortOrder
     title?: SortOrder
     message?: SortOrder
-    audienceType?: SortOrder
-    recipientIds?: SortOrder
+    targetAudience?: SortOrder
+    targetCustomerIds?: SortOrder
     recipientCount?: SortOrder
     sentByAdminId?: SortOrder
     sentByName?: SortOrder
+    deliveryStatus?: SortOrder
     createdAt?: SortOrder
   }
 
@@ -86068,10 +84600,11 @@ export namespace Prisma {
     id?: SortOrder
     title?: SortOrder
     message?: SortOrder
-    audienceType?: SortOrder
+    targetAudience?: SortOrder
     recipientCount?: SortOrder
     sentByAdminId?: SortOrder
     sentByName?: SortOrder
+    deliveryStatus?: SortOrder
     createdAt?: SortOrder
   }
 
@@ -86079,10 +84612,11 @@ export namespace Prisma {
     id?: SortOrder
     title?: SortOrder
     message?: SortOrder
-    audienceType?: SortOrder
+    targetAudience?: SortOrder
     recipientCount?: SortOrder
     sentByAdminId?: SortOrder
     sentByName?: SortOrder
+    deliveryStatus?: SortOrder
     createdAt?: SortOrder
   }
 
@@ -86094,7 +84628,8 @@ export namespace Prisma {
     fileAssetId?: SortOrder
     checksum?: SortOrder
     dataUrl?: SortOrder
-    uploadedBy?: SortOrder
+    uploadedById?: SortOrder
+    uploadedByName?: SortOrder
     createdAt?: SortOrder
   }
 
@@ -86102,7 +84637,8 @@ export namespace Prisma {
     fileAssetId?: SortOrder
     checksum?: SortOrder
     dataUrl?: SortOrder
-    uploadedBy?: SortOrder
+    uploadedById?: SortOrder
+    uploadedByName?: SortOrder
     createdAt?: SortOrder
   }
 
@@ -86110,7 +84646,8 @@ export namespace Prisma {
     fileAssetId?: SortOrder
     checksum?: SortOrder
     dataUrl?: SortOrder
-    uploadedBy?: SortOrder
+    uploadedById?: SortOrder
+    uploadedByName?: SortOrder
     createdAt?: SortOrder
   }
 
@@ -86130,14 +84667,30 @@ export namespace Prisma {
     updatedAt?: SortOrder
   }
 
+  export type BigIntNullableFilter<$PrismaModel = never> = {
+    equals?: bigint | number | BigIntFieldRefInput<$PrismaModel> | null
+    in?: bigint[] | number[] | ListBigIntFieldRefInput<$PrismaModel> | null
+    notIn?: bigint[] | number[] | ListBigIntFieldRefInput<$PrismaModel> | null
+    lt?: bigint | number | BigIntFieldRefInput<$PrismaModel>
+    lte?: bigint | number | BigIntFieldRefInput<$PrismaModel>
+    gt?: bigint | number | BigIntFieldRefInput<$PrismaModel>
+    gte?: bigint | number | BigIntFieldRefInput<$PrismaModel>
+    not?: NestedBigIntNullableFilter<$PrismaModel> | bigint | number | null
+  }
+
   export type AdminProductCatalogExtCountOrderByAggregateInput = {
     productId?: SortOrder
     brand?: SortOrder
     variant?: SortOrder
     packSize?: SortOrder
     mrpApplicable?: SortOrder
+    mrpPaise?: SortOrder
     attributes?: SortOrder
     updatedAt?: SortOrder
+  }
+
+  export type AdminProductCatalogExtAvgOrderByAggregateInput = {
+    mrpPaise?: SortOrder
   }
 
   export type AdminProductCatalogExtMaxOrderByAggregateInput = {
@@ -86146,6 +84699,7 @@ export namespace Prisma {
     variant?: SortOrder
     packSize?: SortOrder
     mrpApplicable?: SortOrder
+    mrpPaise?: SortOrder
     updatedAt?: SortOrder
   }
 
@@ -86155,7 +84709,28 @@ export namespace Prisma {
     variant?: SortOrder
     packSize?: SortOrder
     mrpApplicable?: SortOrder
+    mrpPaise?: SortOrder
     updatedAt?: SortOrder
+  }
+
+  export type AdminProductCatalogExtSumOrderByAggregateInput = {
+    mrpPaise?: SortOrder
+  }
+
+  export type BigIntNullableWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: bigint | number | BigIntFieldRefInput<$PrismaModel> | null
+    in?: bigint[] | number[] | ListBigIntFieldRefInput<$PrismaModel> | null
+    notIn?: bigint[] | number[] | ListBigIntFieldRefInput<$PrismaModel> | null
+    lt?: bigint | number | BigIntFieldRefInput<$PrismaModel>
+    lte?: bigint | number | BigIntFieldRefInput<$PrismaModel>
+    gt?: bigint | number | BigIntFieldRefInput<$PrismaModel>
+    gte?: bigint | number | BigIntFieldRefInput<$PrismaModel>
+    not?: NestedBigIntNullableWithAggregatesFilter<$PrismaModel> | bigint | number | null
+    _count?: NestedIntNullableFilter<$PrismaModel>
+    _avg?: NestedFloatNullableFilter<$PrismaModel>
+    _sum?: NestedBigIntNullableFilter<$PrismaModel>
+    _min?: NestedBigIntNullableFilter<$PrismaModel>
+    _max?: NestedBigIntNullableFilter<$PrismaModel>
   }
 
   export type AdminServiceCatalogExtCountOrderByAggregateInput = {
@@ -86191,8 +84766,8 @@ export namespace Prisma {
     itemId?: SortOrder
     itemName?: SortOrder
     eventType?: SortOrder
-    previousPrice?: SortOrder
-    newPrice?: SortOrder
+    previousPricePaise?: SortOrder
+    newPricePaise?: SortOrder
     previousAvailability?: SortOrder
     newAvailability?: SortOrder
     reason?: SortOrder
@@ -86202,8 +84777,8 @@ export namespace Prisma {
   }
 
   export type AdminOfferingAuditHistoryAvgOrderByAggregateInput = {
-    previousPrice?: SortOrder
-    newPrice?: SortOrder
+    previousPricePaise?: SortOrder
+    newPricePaise?: SortOrder
   }
 
   export type AdminOfferingAuditHistoryMaxOrderByAggregateInput = {
@@ -86215,8 +84790,8 @@ export namespace Prisma {
     itemId?: SortOrder
     itemName?: SortOrder
     eventType?: SortOrder
-    previousPrice?: SortOrder
-    newPrice?: SortOrder
+    previousPricePaise?: SortOrder
+    newPricePaise?: SortOrder
     previousAvailability?: SortOrder
     newAvailability?: SortOrder
     reason?: SortOrder
@@ -86234,8 +84809,8 @@ export namespace Prisma {
     itemId?: SortOrder
     itemName?: SortOrder
     eventType?: SortOrder
-    previousPrice?: SortOrder
-    newPrice?: SortOrder
+    previousPricePaise?: SortOrder
+    newPricePaise?: SortOrder
     previousAvailability?: SortOrder
     newAvailability?: SortOrder
     reason?: SortOrder
@@ -86245,8 +84820,18 @@ export namespace Prisma {
   }
 
   export type AdminOfferingAuditHistorySumOrderByAggregateInput = {
-    previousPrice?: SortOrder
-    newPrice?: SortOrder
+    previousPricePaise?: SortOrder
+    newPricePaise?: SortOrder
+  }
+
+  export type AdminStoreTermsAcceptanceListRelationFilter = {
+    every?: AdminStoreTermsAcceptanceWhereInput
+    some?: AdminStoreTermsAcceptanceWhereInput
+    none?: AdminStoreTermsAcceptanceWhereInput
+  }
+
+  export type AdminStoreTermsAcceptanceOrderByRelationAggregateInput = {
+    _count?: SortOrder
   }
 
   export type AdminStoreTermsVersionCountOrderByAggregateInput = {
@@ -86344,6 +84929,17 @@ export namespace Prisma {
     remarks?: SortOrder
   }
 
+  export type BigIntFilter<$PrismaModel = never> = {
+    equals?: bigint | number | BigIntFieldRefInput<$PrismaModel>
+    in?: bigint[] | number[] | ListBigIntFieldRefInput<$PrismaModel>
+    notIn?: bigint[] | number[] | ListBigIntFieldRefInput<$PrismaModel>
+    lt?: bigint | number | BigIntFieldRefInput<$PrismaModel>
+    lte?: bigint | number | BigIntFieldRefInput<$PrismaModel>
+    gt?: bigint | number | BigIntFieldRefInput<$PrismaModel>
+    gte?: bigint | number | BigIntFieldRefInput<$PrismaModel>
+    not?: NestedBigIntFilter<$PrismaModel> | bigint | number
+  }
+
   export type AdminPurchaseItemSourcePurchaseIdPurchaseItemRefCompoundUniqueInput = {
     purchaseId: string
     purchaseItemRef: string
@@ -86367,10 +84963,10 @@ export namespace Prisma {
     currentStoreCode?: SortOrder
     currentStoreName?: SortOrder
     currentOfferingId?: SortOrder
-    acceptedUnitPrice?: SortOrder
-    acceptedLineTotal?: SortOrder
-    currentUnitPrice?: SortOrder
-    currentLineTotal?: SortOrder
+    acceptedUnitPricePaise?: SortOrder
+    acceptedLineTotalPaise?: SortOrder
+    currentUnitPricePaise?: SortOrder
+    currentLineTotalPaise?: SortOrder
     pendingApprovalId?: SortOrder
     lastPricingContextStatus?: SortOrder
     isConnectedStoreContext?: SortOrder
@@ -86384,10 +84980,10 @@ export namespace Prisma {
 
   export type AdminPurchaseItemSourceAvgOrderByAggregateInput = {
     quantity?: SortOrder
-    acceptedUnitPrice?: SortOrder
-    acceptedLineTotal?: SortOrder
-    currentUnitPrice?: SortOrder
-    currentLineTotal?: SortOrder
+    acceptedUnitPricePaise?: SortOrder
+    acceptedLineTotalPaise?: SortOrder
+    currentUnitPricePaise?: SortOrder
+    currentLineTotalPaise?: SortOrder
   }
 
   export type AdminPurchaseItemSourceMaxOrderByAggregateInput = {
@@ -86408,10 +85004,10 @@ export namespace Prisma {
     currentStoreCode?: SortOrder
     currentStoreName?: SortOrder
     currentOfferingId?: SortOrder
-    acceptedUnitPrice?: SortOrder
-    acceptedLineTotal?: SortOrder
-    currentUnitPrice?: SortOrder
-    currentLineTotal?: SortOrder
+    acceptedUnitPricePaise?: SortOrder
+    acceptedLineTotalPaise?: SortOrder
+    currentUnitPricePaise?: SortOrder
+    currentLineTotalPaise?: SortOrder
     pendingApprovalId?: SortOrder
     lastPricingContextStatus?: SortOrder
     isConnectedStoreContext?: SortOrder
@@ -86441,10 +85037,10 @@ export namespace Prisma {
     currentStoreCode?: SortOrder
     currentStoreName?: SortOrder
     currentOfferingId?: SortOrder
-    acceptedUnitPrice?: SortOrder
-    acceptedLineTotal?: SortOrder
-    currentUnitPrice?: SortOrder
-    currentLineTotal?: SortOrder
+    acceptedUnitPricePaise?: SortOrder
+    acceptedLineTotalPaise?: SortOrder
+    currentUnitPricePaise?: SortOrder
+    currentLineTotalPaise?: SortOrder
     pendingApprovalId?: SortOrder
     lastPricingContextStatus?: SortOrder
     isConnectedStoreContext?: SortOrder
@@ -86458,24 +85054,40 @@ export namespace Prisma {
 
   export type AdminPurchaseItemSourceSumOrderByAggregateInput = {
     quantity?: SortOrder
-    acceptedUnitPrice?: SortOrder
-    acceptedLineTotal?: SortOrder
-    currentUnitPrice?: SortOrder
-    currentLineTotal?: SortOrder
+    acceptedUnitPricePaise?: SortOrder
+    acceptedLineTotalPaise?: SortOrder
+    currentUnitPricePaise?: SortOrder
+    currentLineTotalPaise?: SortOrder
+  }
+
+  export type BigIntWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: bigint | number | BigIntFieldRefInput<$PrismaModel>
+    in?: bigint[] | number[] | ListBigIntFieldRefInput<$PrismaModel>
+    notIn?: bigint[] | number[] | ListBigIntFieldRefInput<$PrismaModel>
+    lt?: bigint | number | BigIntFieldRefInput<$PrismaModel>
+    lte?: bigint | number | BigIntFieldRefInput<$PrismaModel>
+    gt?: bigint | number | BigIntFieldRefInput<$PrismaModel>
+    gte?: bigint | number | BigIntFieldRefInput<$PrismaModel>
+    not?: NestedBigIntWithAggregatesFilter<$PrismaModel> | bigint | number
+    _count?: NestedIntFilter<$PrismaModel>
+    _avg?: NestedFloatFilter<$PrismaModel>
+    _sum?: NestedBigIntFilter<$PrismaModel>
+    _min?: NestedBigIntFilter<$PrismaModel>
+    _max?: NestedBigIntFilter<$PrismaModel>
   }
 
   export type AdminPurchasePaymentReconciliationCountOrderByAggregateInput = {
     purchaseId?: SortOrder
     status?: SortOrder
-    originalTotal?: SortOrder
-    revisedAcceptedTotal?: SortOrder
-    collectedAmount?: SortOrder
-    overpaymentDelta?: SortOrder
-    settledOverpayment?: SortOrder
-    reconciledOverpayment?: SortOrder
-    remainingUnreconciled?: SortOrder
-    effectiveNetCollected?: SortOrder
-    additionalAmountDue?: SortOrder
+    originalTotalPaise?: SortOrder
+    revisedAcceptedTotalPaise?: SortOrder
+    collectedAmountPaise?: SortOrder
+    overpaymentDeltaPaise?: SortOrder
+    settledOverpaymentPaise?: SortOrder
+    reconciledOverpaymentPaise?: SortOrder
+    remainingUnreconciledPaise?: SortOrder
+    effectiveNetCollectedPaise?: SortOrder
+    additionalAmountDuePaise?: SortOrder
     reconciledVia?: SortOrder
     reconciliationReference?: SortOrder
     reconciliationNotes?: SortOrder
@@ -86490,29 +85102,29 @@ export namespace Prisma {
   }
 
   export type AdminPurchasePaymentReconciliationAvgOrderByAggregateInput = {
-    originalTotal?: SortOrder
-    revisedAcceptedTotal?: SortOrder
-    collectedAmount?: SortOrder
-    overpaymentDelta?: SortOrder
-    settledOverpayment?: SortOrder
-    reconciledOverpayment?: SortOrder
-    remainingUnreconciled?: SortOrder
-    effectiveNetCollected?: SortOrder
-    additionalAmountDue?: SortOrder
+    originalTotalPaise?: SortOrder
+    revisedAcceptedTotalPaise?: SortOrder
+    collectedAmountPaise?: SortOrder
+    overpaymentDeltaPaise?: SortOrder
+    settledOverpaymentPaise?: SortOrder
+    reconciledOverpaymentPaise?: SortOrder
+    remainingUnreconciledPaise?: SortOrder
+    effectiveNetCollectedPaise?: SortOrder
+    additionalAmountDuePaise?: SortOrder
   }
 
   export type AdminPurchasePaymentReconciliationMaxOrderByAggregateInput = {
     purchaseId?: SortOrder
     status?: SortOrder
-    originalTotal?: SortOrder
-    revisedAcceptedTotal?: SortOrder
-    collectedAmount?: SortOrder
-    overpaymentDelta?: SortOrder
-    settledOverpayment?: SortOrder
-    reconciledOverpayment?: SortOrder
-    remainingUnreconciled?: SortOrder
-    effectiveNetCollected?: SortOrder
-    additionalAmountDue?: SortOrder
+    originalTotalPaise?: SortOrder
+    revisedAcceptedTotalPaise?: SortOrder
+    collectedAmountPaise?: SortOrder
+    overpaymentDeltaPaise?: SortOrder
+    settledOverpaymentPaise?: SortOrder
+    reconciledOverpaymentPaise?: SortOrder
+    remainingUnreconciledPaise?: SortOrder
+    effectiveNetCollectedPaise?: SortOrder
+    additionalAmountDuePaise?: SortOrder
     reconciledVia?: SortOrder
     reconciliationReference?: SortOrder
     reconciliationNotes?: SortOrder
@@ -86528,15 +85140,15 @@ export namespace Prisma {
   export type AdminPurchasePaymentReconciliationMinOrderByAggregateInput = {
     purchaseId?: SortOrder
     status?: SortOrder
-    originalTotal?: SortOrder
-    revisedAcceptedTotal?: SortOrder
-    collectedAmount?: SortOrder
-    overpaymentDelta?: SortOrder
-    settledOverpayment?: SortOrder
-    reconciledOverpayment?: SortOrder
-    remainingUnreconciled?: SortOrder
-    effectiveNetCollected?: SortOrder
-    additionalAmountDue?: SortOrder
+    originalTotalPaise?: SortOrder
+    revisedAcceptedTotalPaise?: SortOrder
+    collectedAmountPaise?: SortOrder
+    overpaymentDeltaPaise?: SortOrder
+    settledOverpaymentPaise?: SortOrder
+    reconciledOverpaymentPaise?: SortOrder
+    remainingUnreconciledPaise?: SortOrder
+    effectiveNetCollectedPaise?: SortOrder
+    additionalAmountDuePaise?: SortOrder
     reconciledVia?: SortOrder
     reconciliationReference?: SortOrder
     reconciliationNotes?: SortOrder
@@ -86550,15 +85162,15 @@ export namespace Prisma {
   }
 
   export type AdminPurchasePaymentReconciliationSumOrderByAggregateInput = {
-    originalTotal?: SortOrder
-    revisedAcceptedTotal?: SortOrder
-    collectedAmount?: SortOrder
-    overpaymentDelta?: SortOrder
-    settledOverpayment?: SortOrder
-    reconciledOverpayment?: SortOrder
-    remainingUnreconciled?: SortOrder
-    effectiveNetCollected?: SortOrder
-    additionalAmountDue?: SortOrder
+    originalTotalPaise?: SortOrder
+    revisedAcceptedTotalPaise?: SortOrder
+    collectedAmountPaise?: SortOrder
+    overpaymentDeltaPaise?: SortOrder
+    settledOverpaymentPaise?: SortOrder
+    reconciledOverpaymentPaise?: SortOrder
+    remainingUnreconciledPaise?: SortOrder
+    effectiveNetCollectedPaise?: SortOrder
+    additionalAmountDuePaise?: SortOrder
   }
 
   export type ServiceCategoryCreateNestedManyWithoutImageAssetInput = {
@@ -89760,13 +88372,6 @@ export namespace Prisma {
     connect?: StoreSourceChangeWhereUniqueInput | StoreSourceChangeWhereUniqueInput[]
   }
 
-  export type AdminStoreTermsAcceptanceCreateNestedManyWithoutStoreInput = {
-    create?: XOR<AdminStoreTermsAcceptanceCreateWithoutStoreInput, AdminStoreTermsAcceptanceUncheckedCreateWithoutStoreInput> | AdminStoreTermsAcceptanceCreateWithoutStoreInput[] | AdminStoreTermsAcceptanceUncheckedCreateWithoutStoreInput[]
-    connectOrCreate?: AdminStoreTermsAcceptanceCreateOrConnectWithoutStoreInput | AdminStoreTermsAcceptanceCreateOrConnectWithoutStoreInput[]
-    createMany?: AdminStoreTermsAcceptanceCreateManyStoreInputEnvelope
-    connect?: AdminStoreTermsAcceptanceWhereUniqueInput | AdminStoreTermsAcceptanceWhereUniqueInput[]
-  }
-
   export type CustomerStoreMembershipUncheckedCreateNestedManyWithoutStoreInput = {
     create?: XOR<CustomerStoreMembershipCreateWithoutStoreInput, CustomerStoreMembershipUncheckedCreateWithoutStoreInput> | CustomerStoreMembershipCreateWithoutStoreInput[] | CustomerStoreMembershipUncheckedCreateWithoutStoreInput[]
     connectOrCreate?: CustomerStoreMembershipCreateOrConnectWithoutStoreInput | CustomerStoreMembershipCreateOrConnectWithoutStoreInput[]
@@ -89842,13 +88447,6 @@ export namespace Prisma {
     connectOrCreate?: StoreSourceChangeCreateOrConnectWithoutNewStoreInput | StoreSourceChangeCreateOrConnectWithoutNewStoreInput[]
     createMany?: StoreSourceChangeCreateManyNewStoreInputEnvelope
     connect?: StoreSourceChangeWhereUniqueInput | StoreSourceChangeWhereUniqueInput[]
-  }
-
-  export type AdminStoreTermsAcceptanceUncheckedCreateNestedManyWithoutStoreInput = {
-    create?: XOR<AdminStoreTermsAcceptanceCreateWithoutStoreInput, AdminStoreTermsAcceptanceUncheckedCreateWithoutStoreInput> | AdminStoreTermsAcceptanceCreateWithoutStoreInput[] | AdminStoreTermsAcceptanceUncheckedCreateWithoutStoreInput[]
-    connectOrCreate?: AdminStoreTermsAcceptanceCreateOrConnectWithoutStoreInput | AdminStoreTermsAcceptanceCreateOrConnectWithoutStoreInput[]
-    createMany?: AdminStoreTermsAcceptanceCreateManyStoreInputEnvelope
-    connect?: AdminStoreTermsAcceptanceWhereUniqueInput | AdminStoreTermsAcceptanceWhereUniqueInput[]
   }
 
   export type EnumStoreStatusFieldUpdateOperationsInput = {
@@ -90009,20 +88607,6 @@ export namespace Prisma {
     deleteMany?: StoreSourceChangeScalarWhereInput | StoreSourceChangeScalarWhereInput[]
   }
 
-  export type AdminStoreTermsAcceptanceUpdateManyWithoutStoreNestedInput = {
-    create?: XOR<AdminStoreTermsAcceptanceCreateWithoutStoreInput, AdminStoreTermsAcceptanceUncheckedCreateWithoutStoreInput> | AdminStoreTermsAcceptanceCreateWithoutStoreInput[] | AdminStoreTermsAcceptanceUncheckedCreateWithoutStoreInput[]
-    connectOrCreate?: AdminStoreTermsAcceptanceCreateOrConnectWithoutStoreInput | AdminStoreTermsAcceptanceCreateOrConnectWithoutStoreInput[]
-    upsert?: AdminStoreTermsAcceptanceUpsertWithWhereUniqueWithoutStoreInput | AdminStoreTermsAcceptanceUpsertWithWhereUniqueWithoutStoreInput[]
-    createMany?: AdminStoreTermsAcceptanceCreateManyStoreInputEnvelope
-    set?: AdminStoreTermsAcceptanceWhereUniqueInput | AdminStoreTermsAcceptanceWhereUniqueInput[]
-    disconnect?: AdminStoreTermsAcceptanceWhereUniqueInput | AdminStoreTermsAcceptanceWhereUniqueInput[]
-    delete?: AdminStoreTermsAcceptanceWhereUniqueInput | AdminStoreTermsAcceptanceWhereUniqueInput[]
-    connect?: AdminStoreTermsAcceptanceWhereUniqueInput | AdminStoreTermsAcceptanceWhereUniqueInput[]
-    update?: AdminStoreTermsAcceptanceUpdateWithWhereUniqueWithoutStoreInput | AdminStoreTermsAcceptanceUpdateWithWhereUniqueWithoutStoreInput[]
-    updateMany?: AdminStoreTermsAcceptanceUpdateManyWithWhereWithoutStoreInput | AdminStoreTermsAcceptanceUpdateManyWithWhereWithoutStoreInput[]
-    deleteMany?: AdminStoreTermsAcceptanceScalarWhereInput | AdminStoreTermsAcceptanceScalarWhereInput[]
-  }
-
   export type CustomerStoreMembershipUncheckedUpdateManyWithoutStoreNestedInput = {
     create?: XOR<CustomerStoreMembershipCreateWithoutStoreInput, CustomerStoreMembershipUncheckedCreateWithoutStoreInput> | CustomerStoreMembershipCreateWithoutStoreInput[] | CustomerStoreMembershipUncheckedCreateWithoutStoreInput[]
     connectOrCreate?: CustomerStoreMembershipCreateOrConnectWithoutStoreInput | CustomerStoreMembershipCreateOrConnectWithoutStoreInput[]
@@ -90175,20 +88759,6 @@ export namespace Prisma {
     update?: StoreSourceChangeUpdateWithWhereUniqueWithoutNewStoreInput | StoreSourceChangeUpdateWithWhereUniqueWithoutNewStoreInput[]
     updateMany?: StoreSourceChangeUpdateManyWithWhereWithoutNewStoreInput | StoreSourceChangeUpdateManyWithWhereWithoutNewStoreInput[]
     deleteMany?: StoreSourceChangeScalarWhereInput | StoreSourceChangeScalarWhereInput[]
-  }
-
-  export type AdminStoreTermsAcceptanceUncheckedUpdateManyWithoutStoreNestedInput = {
-    create?: XOR<AdminStoreTermsAcceptanceCreateWithoutStoreInput, AdminStoreTermsAcceptanceUncheckedCreateWithoutStoreInput> | AdminStoreTermsAcceptanceCreateWithoutStoreInput[] | AdminStoreTermsAcceptanceUncheckedCreateWithoutStoreInput[]
-    connectOrCreate?: AdminStoreTermsAcceptanceCreateOrConnectWithoutStoreInput | AdminStoreTermsAcceptanceCreateOrConnectWithoutStoreInput[]
-    upsert?: AdminStoreTermsAcceptanceUpsertWithWhereUniqueWithoutStoreInput | AdminStoreTermsAcceptanceUpsertWithWhereUniqueWithoutStoreInput[]
-    createMany?: AdminStoreTermsAcceptanceCreateManyStoreInputEnvelope
-    set?: AdminStoreTermsAcceptanceWhereUniqueInput | AdminStoreTermsAcceptanceWhereUniqueInput[]
-    disconnect?: AdminStoreTermsAcceptanceWhereUniqueInput | AdminStoreTermsAcceptanceWhereUniqueInput[]
-    delete?: AdminStoreTermsAcceptanceWhereUniqueInput | AdminStoreTermsAcceptanceWhereUniqueInput[]
-    connect?: AdminStoreTermsAcceptanceWhereUniqueInput | AdminStoreTermsAcceptanceWhereUniqueInput[]
-    update?: AdminStoreTermsAcceptanceUpdateWithWhereUniqueWithoutStoreInput | AdminStoreTermsAcceptanceUpdateWithWhereUniqueWithoutStoreInput[]
-    updateMany?: AdminStoreTermsAcceptanceUpdateManyWithWhereWithoutStoreInput | AdminStoreTermsAcceptanceUpdateManyWithWhereWithoutStoreInput[]
-    deleteMany?: AdminStoreTermsAcceptanceScalarWhereInput | AdminStoreTermsAcceptanceScalarWhereInput[]
   }
 
   export type CustomerCreateNestedOneWithoutStoreMembershipsInput = {
@@ -90481,10 +89051,6 @@ export namespace Prisma {
     connectOrCreate?: StoreSourceChangeCreateOrConnectWithoutNewStoreProductOfferingInput | StoreSourceChangeCreateOrConnectWithoutNewStoreProductOfferingInput[]
     createMany?: StoreSourceChangeCreateManyNewStoreProductOfferingInputEnvelope
     connect?: StoreSourceChangeWhereUniqueInput | StoreSourceChangeWhereUniqueInput[]
-  }
-
-  export type NullableEnumOfferingAvailabilityStatusFieldUpdateOperationsInput = {
-    set?: $Enums.OfferingAvailabilityStatus | null
   }
 
   export type StoreUpdateOneRequiredWithoutProductOfferingsNestedInput = {
@@ -90889,10 +89455,6 @@ export namespace Prisma {
     set?: $Enums.StorePriceApprovalStatus
   }
 
-  export type NullableBoolFieldUpdateOperationsInput = {
-    set?: boolean | null
-  }
-
   export type CustomerUpdateOneRequiredWithoutStorePriceApprovalsNestedInput = {
     create?: XOR<CustomerCreateWithoutStorePriceApprovalsInput, CustomerUncheckedCreateWithoutStorePriceApprovalsInput>
     connectOrCreate?: CustomerCreateOrConnectWithoutStorePriceApprovalsInput
@@ -91007,8 +89569,8 @@ export namespace Prisma {
     connect?: StoreServiceOfferingWhereUniqueInput
   }
 
-  export type NullableEnumStoreSourceChangeTypeFieldUpdateOperationsInput = {
-    set?: $Enums.StoreSourceChangeType | null
+  export type EnumStoreSourceChangeTypeFieldUpdateOperationsInput = {
+    set?: $Enums.StoreSourceChangeType
   }
 
   export type PurchaseUpdateOneWithoutStoreSourceChangesNestedInput = {
@@ -91089,6 +89651,14 @@ export namespace Prisma {
     update?: XOR<XOR<StoreServiceOfferingUpdateToOneWithWhereWithoutNewSourceChangesInput, StoreServiceOfferingUpdateWithoutNewSourceChangesInput>, StoreServiceOfferingUncheckedUpdateWithoutNewSourceChangesInput>
   }
 
+  export type NullableBigIntFieldUpdateOperationsInput = {
+    set?: bigint | number | null
+    increment?: bigint | number
+    decrement?: bigint | number
+    multiply?: bigint | number
+    divide?: bigint | number
+  }
+
   export type AdminStoreTermsAcceptanceCreateNestedManyWithoutTermsVersionInput = {
     create?: XOR<AdminStoreTermsAcceptanceCreateWithoutTermsVersionInput, AdminStoreTermsAcceptanceUncheckedCreateWithoutTermsVersionInput> | AdminStoreTermsAcceptanceCreateWithoutTermsVersionInput[] | AdminStoreTermsAcceptanceUncheckedCreateWithoutTermsVersionInput[]
     connectOrCreate?: AdminStoreTermsAcceptanceCreateOrConnectWithoutTermsVersionInput | AdminStoreTermsAcceptanceCreateOrConnectWithoutTermsVersionInput[]
@@ -91131,24 +89701,10 @@ export namespace Prisma {
     deleteMany?: AdminStoreTermsAcceptanceScalarWhereInput | AdminStoreTermsAcceptanceScalarWhereInput[]
   }
 
-  export type StoreCreateNestedOneWithoutTermsAcceptancesInput = {
-    create?: XOR<StoreCreateWithoutTermsAcceptancesInput, StoreUncheckedCreateWithoutTermsAcceptancesInput>
-    connectOrCreate?: StoreCreateOrConnectWithoutTermsAcceptancesInput
-    connect?: StoreWhereUniqueInput
-  }
-
   export type AdminStoreTermsVersionCreateNestedOneWithoutAcceptancesInput = {
     create?: XOR<AdminStoreTermsVersionCreateWithoutAcceptancesInput, AdminStoreTermsVersionUncheckedCreateWithoutAcceptancesInput>
     connectOrCreate?: AdminStoreTermsVersionCreateOrConnectWithoutAcceptancesInput
     connect?: AdminStoreTermsVersionWhereUniqueInput
-  }
-
-  export type StoreUpdateOneRequiredWithoutTermsAcceptancesNestedInput = {
-    create?: XOR<StoreCreateWithoutTermsAcceptancesInput, StoreUncheckedCreateWithoutTermsAcceptancesInput>
-    connectOrCreate?: StoreCreateOrConnectWithoutTermsAcceptancesInput
-    upsert?: StoreUpsertWithoutTermsAcceptancesInput
-    connect?: StoreWhereUniqueInput
-    update?: XOR<XOR<StoreUpdateToOneWithWhereWithoutTermsAcceptancesInput, StoreUpdateWithoutTermsAcceptancesInput>, StoreUncheckedUpdateWithoutTermsAcceptancesInput>
   }
 
   export type AdminStoreTermsVersionUpdateOneRequiredWithoutAcceptancesNestedInput = {
@@ -91157,6 +89713,14 @@ export namespace Prisma {
     upsert?: AdminStoreTermsVersionUpsertWithoutAcceptancesInput
     connect?: AdminStoreTermsVersionWhereUniqueInput
     update?: XOR<XOR<AdminStoreTermsVersionUpdateToOneWithWhereWithoutAcceptancesInput, AdminStoreTermsVersionUpdateWithoutAcceptancesInput>, AdminStoreTermsVersionUncheckedUpdateWithoutAcceptancesInput>
+  }
+
+  export type BigIntFieldUpdateOperationsInput = {
+    set?: bigint | number
+    increment?: bigint | number
+    decrement?: bigint | number
+    multiply?: bigint | number
+    divide?: bigint | number
   }
 
   export type NestedUuidFilter<$PrismaModel = never> = {
@@ -91776,23 +90340,6 @@ export namespace Prisma {
     _max?: NestedEnumStoreLeaveScheduleActionFilter<$PrismaModel>
   }
 
-  export type NestedEnumOfferingAvailabilityStatusNullableFilter<$PrismaModel = never> = {
-    equals?: $Enums.OfferingAvailabilityStatus | EnumOfferingAvailabilityStatusFieldRefInput<$PrismaModel> | null
-    in?: $Enums.OfferingAvailabilityStatus[] | ListEnumOfferingAvailabilityStatusFieldRefInput<$PrismaModel> | null
-    notIn?: $Enums.OfferingAvailabilityStatus[] | ListEnumOfferingAvailabilityStatusFieldRefInput<$PrismaModel> | null
-    not?: NestedEnumOfferingAvailabilityStatusNullableFilter<$PrismaModel> | $Enums.OfferingAvailabilityStatus | null
-  }
-
-  export type NestedEnumOfferingAvailabilityStatusNullableWithAggregatesFilter<$PrismaModel = never> = {
-    equals?: $Enums.OfferingAvailabilityStatus | EnumOfferingAvailabilityStatusFieldRefInput<$PrismaModel> | null
-    in?: $Enums.OfferingAvailabilityStatus[] | ListEnumOfferingAvailabilityStatusFieldRefInput<$PrismaModel> | null
-    notIn?: $Enums.OfferingAvailabilityStatus[] | ListEnumOfferingAvailabilityStatusFieldRefInput<$PrismaModel> | null
-    not?: NestedEnumOfferingAvailabilityStatusNullableWithAggregatesFilter<$PrismaModel> | $Enums.OfferingAvailabilityStatus | null
-    _count?: NestedIntNullableFilter<$PrismaModel>
-    _min?: NestedEnumOfferingAvailabilityStatusNullableFilter<$PrismaModel>
-    _max?: NestedEnumOfferingAvailabilityStatusNullableFilter<$PrismaModel>
-  }
-
   export type NestedEnumStorePriceApprovalScopeFilter<$PrismaModel = never> = {
     equals?: $Enums.StorePriceApprovalScope | EnumStorePriceApprovalScopeFieldRefInput<$PrismaModel>
     in?: $Enums.StorePriceApprovalScope[] | ListEnumStorePriceApprovalScopeFieldRefInput<$PrismaModel>
@@ -91805,11 +90352,6 @@ export namespace Prisma {
     in?: $Enums.StorePriceApprovalStatus[] | ListEnumStorePriceApprovalStatusFieldRefInput<$PrismaModel>
     notIn?: $Enums.StorePriceApprovalStatus[] | ListEnumStorePriceApprovalStatusFieldRefInput<$PrismaModel>
     not?: NestedEnumStorePriceApprovalStatusFilter<$PrismaModel> | $Enums.StorePriceApprovalStatus
-  }
-
-  export type NestedBoolNullableFilter<$PrismaModel = never> = {
-    equals?: boolean | BooleanFieldRefInput<$PrismaModel> | null
-    not?: NestedBoolNullableFilter<$PrismaModel> | boolean | null
   }
 
   export type NestedEnumStorePriceApprovalScopeWithAggregatesFilter<$PrismaModel = never> = {
@@ -91832,29 +90374,21 @@ export namespace Prisma {
     _max?: NestedEnumStorePriceApprovalStatusFilter<$PrismaModel>
   }
 
-  export type NestedBoolNullableWithAggregatesFilter<$PrismaModel = never> = {
-    equals?: boolean | BooleanFieldRefInput<$PrismaModel> | null
-    not?: NestedBoolNullableWithAggregatesFilter<$PrismaModel> | boolean | null
-    _count?: NestedIntNullableFilter<$PrismaModel>
-    _min?: NestedBoolNullableFilter<$PrismaModel>
-    _max?: NestedBoolNullableFilter<$PrismaModel>
+  export type NestedEnumStoreSourceChangeTypeFilter<$PrismaModel = never> = {
+    equals?: $Enums.StoreSourceChangeType | EnumStoreSourceChangeTypeFieldRefInput<$PrismaModel>
+    in?: $Enums.StoreSourceChangeType[] | ListEnumStoreSourceChangeTypeFieldRefInput<$PrismaModel>
+    notIn?: $Enums.StoreSourceChangeType[] | ListEnumStoreSourceChangeTypeFieldRefInput<$PrismaModel>
+    not?: NestedEnumStoreSourceChangeTypeFilter<$PrismaModel> | $Enums.StoreSourceChangeType
   }
 
-  export type NestedEnumStoreSourceChangeTypeNullableFilter<$PrismaModel = never> = {
-    equals?: $Enums.StoreSourceChangeType | EnumStoreSourceChangeTypeFieldRefInput<$PrismaModel> | null
-    in?: $Enums.StoreSourceChangeType[] | ListEnumStoreSourceChangeTypeFieldRefInput<$PrismaModel> | null
-    notIn?: $Enums.StoreSourceChangeType[] | ListEnumStoreSourceChangeTypeFieldRefInput<$PrismaModel> | null
-    not?: NestedEnumStoreSourceChangeTypeNullableFilter<$PrismaModel> | $Enums.StoreSourceChangeType | null
-  }
-
-  export type NestedEnumStoreSourceChangeTypeNullableWithAggregatesFilter<$PrismaModel = never> = {
-    equals?: $Enums.StoreSourceChangeType | EnumStoreSourceChangeTypeFieldRefInput<$PrismaModel> | null
-    in?: $Enums.StoreSourceChangeType[] | ListEnumStoreSourceChangeTypeFieldRefInput<$PrismaModel> | null
-    notIn?: $Enums.StoreSourceChangeType[] | ListEnumStoreSourceChangeTypeFieldRefInput<$PrismaModel> | null
-    not?: NestedEnumStoreSourceChangeTypeNullableWithAggregatesFilter<$PrismaModel> | $Enums.StoreSourceChangeType | null
-    _count?: NestedIntNullableFilter<$PrismaModel>
-    _min?: NestedEnumStoreSourceChangeTypeNullableFilter<$PrismaModel>
-    _max?: NestedEnumStoreSourceChangeTypeNullableFilter<$PrismaModel>
+  export type NestedEnumStoreSourceChangeTypeWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: $Enums.StoreSourceChangeType | EnumStoreSourceChangeTypeFieldRefInput<$PrismaModel>
+    in?: $Enums.StoreSourceChangeType[] | ListEnumStoreSourceChangeTypeFieldRefInput<$PrismaModel>
+    notIn?: $Enums.StoreSourceChangeType[] | ListEnumStoreSourceChangeTypeFieldRefInput<$PrismaModel>
+    not?: NestedEnumStoreSourceChangeTypeWithAggregatesFilter<$PrismaModel> | $Enums.StoreSourceChangeType
+    _count?: NestedIntFilter<$PrismaModel>
+    _min?: NestedEnumStoreSourceChangeTypeFilter<$PrismaModel>
+    _max?: NestedEnumStoreSourceChangeTypeFilter<$PrismaModel>
   }
   export type NestedJsonNullableFilter<$PrismaModel = never> =
     | PatchUndefined<
@@ -91878,6 +90412,60 @@ export namespace Prisma {
     gt?: InputJsonValue | JsonFieldRefInput<$PrismaModel>
     gte?: InputJsonValue | JsonFieldRefInput<$PrismaModel>
     not?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | JsonNullValueFilter
+  }
+
+  export type NestedBigIntNullableFilter<$PrismaModel = never> = {
+    equals?: bigint | number | BigIntFieldRefInput<$PrismaModel> | null
+    in?: bigint[] | number[] | ListBigIntFieldRefInput<$PrismaModel> | null
+    notIn?: bigint[] | number[] | ListBigIntFieldRefInput<$PrismaModel> | null
+    lt?: bigint | number | BigIntFieldRefInput<$PrismaModel>
+    lte?: bigint | number | BigIntFieldRefInput<$PrismaModel>
+    gt?: bigint | number | BigIntFieldRefInput<$PrismaModel>
+    gte?: bigint | number | BigIntFieldRefInput<$PrismaModel>
+    not?: NestedBigIntNullableFilter<$PrismaModel> | bigint | number | null
+  }
+
+  export type NestedBigIntNullableWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: bigint | number | BigIntFieldRefInput<$PrismaModel> | null
+    in?: bigint[] | number[] | ListBigIntFieldRefInput<$PrismaModel> | null
+    notIn?: bigint[] | number[] | ListBigIntFieldRefInput<$PrismaModel> | null
+    lt?: bigint | number | BigIntFieldRefInput<$PrismaModel>
+    lte?: bigint | number | BigIntFieldRefInput<$PrismaModel>
+    gt?: bigint | number | BigIntFieldRefInput<$PrismaModel>
+    gte?: bigint | number | BigIntFieldRefInput<$PrismaModel>
+    not?: NestedBigIntNullableWithAggregatesFilter<$PrismaModel> | bigint | number | null
+    _count?: NestedIntNullableFilter<$PrismaModel>
+    _avg?: NestedFloatNullableFilter<$PrismaModel>
+    _sum?: NestedBigIntNullableFilter<$PrismaModel>
+    _min?: NestedBigIntNullableFilter<$PrismaModel>
+    _max?: NestedBigIntNullableFilter<$PrismaModel>
+  }
+
+  export type NestedBigIntFilter<$PrismaModel = never> = {
+    equals?: bigint | number | BigIntFieldRefInput<$PrismaModel>
+    in?: bigint[] | number[] | ListBigIntFieldRefInput<$PrismaModel>
+    notIn?: bigint[] | number[] | ListBigIntFieldRefInput<$PrismaModel>
+    lt?: bigint | number | BigIntFieldRefInput<$PrismaModel>
+    lte?: bigint | number | BigIntFieldRefInput<$PrismaModel>
+    gt?: bigint | number | BigIntFieldRefInput<$PrismaModel>
+    gte?: bigint | number | BigIntFieldRefInput<$PrismaModel>
+    not?: NestedBigIntFilter<$PrismaModel> | bigint | number
+  }
+
+  export type NestedBigIntWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: bigint | number | BigIntFieldRefInput<$PrismaModel>
+    in?: bigint[] | number[] | ListBigIntFieldRefInput<$PrismaModel>
+    notIn?: bigint[] | number[] | ListBigIntFieldRefInput<$PrismaModel>
+    lt?: bigint | number | BigIntFieldRefInput<$PrismaModel>
+    lte?: bigint | number | BigIntFieldRefInput<$PrismaModel>
+    gt?: bigint | number | BigIntFieldRefInput<$PrismaModel>
+    gte?: bigint | number | BigIntFieldRefInput<$PrismaModel>
+    not?: NestedBigIntWithAggregatesFilter<$PrismaModel> | bigint | number
+    _count?: NestedIntFilter<$PrismaModel>
+    _avg?: NestedFloatFilter<$PrismaModel>
+    _sum?: NestedBigIntFilter<$PrismaModel>
+    _min?: NestedBigIntFilter<$PrismaModel>
+    _max?: NestedBigIntFilter<$PrismaModel>
   }
 
   export type ServiceCategoryCreateWithoutImageAssetInput = {
@@ -92670,23 +91258,6 @@ export namespace Prisma {
     reason: string
     status?: $Enums.StorePriceApprovalStatus
     customerNote?: string | null
-    purchaseItemRef?: string | null
-    orderReference?: string | null
-    originalStoreCode?: string | null
-    proposedStoreCode?: string | null
-    originalOfferingId?: string | null
-    orderTotalBefore?: Decimal | DecimalJsLike | number | string | null
-    orderTotalAfter?: Decimal | DecimalJsLike | number | string | null
-    isConnectedStore?: boolean | null
-    pricingContextStatus?: string | null
-    customerApprovalMethod?: string | null
-    customerApprovalReference?: string | null
-    decisionNotes?: string | null
-    requestedByAdminId?: string | null
-    requestedByAdminName?: string | null
-    requestedAt?: Date | string | null
-    decidedByAdminId?: string | null
-    decidedByAdminName?: string | null
     decidedAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -92716,23 +91287,6 @@ export namespace Prisma {
     reason: string
     status?: $Enums.StorePriceApprovalStatus
     customerNote?: string | null
-    purchaseItemRef?: string | null
-    orderReference?: string | null
-    originalStoreCode?: string | null
-    proposedStoreCode?: string | null
-    originalOfferingId?: string | null
-    orderTotalBefore?: Decimal | DecimalJsLike | number | string | null
-    orderTotalAfter?: Decimal | DecimalJsLike | number | string | null
-    isConnectedStore?: boolean | null
-    pricingContextStatus?: string | null
-    customerApprovalMethod?: string | null
-    customerApprovalReference?: string | null
-    decisionNotes?: string | null
-    requestedByAdminId?: string | null
-    requestedByAdminName?: string | null
-    requestedAt?: Date | string | null
-    decidedByAdminId?: string | null
-    decidedByAdminName?: string | null
     decidedAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -93106,23 +91660,6 @@ export namespace Prisma {
     reason?: StringFilter<"StorePriceApproval"> | string
     status?: EnumStorePriceApprovalStatusFilter<"StorePriceApproval"> | $Enums.StorePriceApprovalStatus
     customerNote?: StringNullableFilter<"StorePriceApproval"> | string | null
-    purchaseItemRef?: StringNullableFilter<"StorePriceApproval"> | string | null
-    orderReference?: StringNullableFilter<"StorePriceApproval"> | string | null
-    originalStoreCode?: StringNullableFilter<"StorePriceApproval"> | string | null
-    proposedStoreCode?: StringNullableFilter<"StorePriceApproval"> | string | null
-    originalOfferingId?: UuidNullableFilter<"StorePriceApproval"> | string | null
-    orderTotalBefore?: DecimalNullableFilter<"StorePriceApproval"> | Decimal | DecimalJsLike | number | string | null
-    orderTotalAfter?: DecimalNullableFilter<"StorePriceApproval"> | Decimal | DecimalJsLike | number | string | null
-    isConnectedStore?: BoolNullableFilter<"StorePriceApproval"> | boolean | null
-    pricingContextStatus?: StringNullableFilter<"StorePriceApproval"> | string | null
-    customerApprovalMethod?: StringNullableFilter<"StorePriceApproval"> | string | null
-    customerApprovalReference?: StringNullableFilter<"StorePriceApproval"> | string | null
-    decisionNotes?: StringNullableFilter<"StorePriceApproval"> | string | null
-    requestedByAdminId?: UuidNullableFilter<"StorePriceApproval"> | string | null
-    requestedByAdminName?: StringNullableFilter<"StorePriceApproval"> | string | null
-    requestedAt?: DateTimeNullableFilter<"StorePriceApproval"> | Date | string | null
-    decidedByAdminId?: UuidNullableFilter<"StorePriceApproval"> | string | null
-    decidedByAdminName?: StringNullableFilter<"StorePriceApproval"> | string | null
     decidedAt?: DateTimeNullableFilter<"StorePriceApproval"> | Date | string | null
     createdAt?: DateTimeFilter<"StorePriceApproval"> | Date | string
     updatedAt?: DateTimeFilter<"StorePriceApproval"> | Date | string
@@ -94062,9 +92599,6 @@ export namespace Prisma {
     storePrice: Decimal | DecimalJsLike | number | string
     isAvailable?: boolean
     isActive?: boolean
-    availabilityStatus?: $Enums.OfferingAvailabilityStatus | null
-    offeringNotes?: string
-    serviceConfig?: JsonNullValueInput | InputJsonValue
     createdAt?: Date | string
     updatedAt?: Date | string
     store: StoreCreateNestedOneWithoutServiceOfferingsInput
@@ -94080,9 +92614,6 @@ export namespace Prisma {
     storePrice: Decimal | DecimalJsLike | number | string
     isAvailable?: boolean
     isActive?: boolean
-    availabilityStatus?: $Enums.OfferingAvailabilityStatus | null
-    offeringNotes?: string
-    serviceConfig?: JsonNullValueInput | InputJsonValue
     createdAt?: Date | string
     updatedAt?: Date | string
     bookings?: BookingUncheckedCreateNestedManyWithoutStoreServiceOfferingInput
@@ -94238,9 +92769,6 @@ export namespace Prisma {
     storePrice?: DecimalFilter<"StoreServiceOffering"> | Decimal | DecimalJsLike | number | string
     isAvailable?: BoolFilter<"StoreServiceOffering"> | boolean
     isActive?: BoolFilter<"StoreServiceOffering"> | boolean
-    availabilityStatus?: EnumOfferingAvailabilityStatusNullableFilter<"StoreServiceOffering"> | $Enums.OfferingAvailabilityStatus | null
-    offeringNotes?: StringFilter<"StoreServiceOffering"> | string
-    serviceConfig?: JsonFilter<"StoreServiceOffering">
     createdAt?: DateTimeFilter<"StoreServiceOffering"> | Date | string
     updatedAt?: DateTimeFilter<"StoreServiceOffering"> | Date | string
   }
@@ -94557,24 +93085,8 @@ export namespace Prisma {
     code: string
     name: string
     branchArea: string
-    qrIdentifier?: string | null
+    qrIdentifier: string
     status?: $Enums.StoreStatus
-    ownerContactName?: string | null
-    phone?: string | null
-    email?: string | null
-    address?: string | null
-    latitude?: Decimal | DecimalJsLike | number | string | null
-    longitude?: Decimal | DecimalJsLike | number | string | null
-    storeType?: string | null
-    registrationType?: string | null
-    registrationNumber?: string | null
-    description?: string | null
-    statusReason?: string | null
-    statusUpdatedAt?: Date | string | null
-    statusUpdatedBy?: string | null
-    activatedAt?: Date | string | null
-    activatedBy?: string | null
-    onboardedByAdminId?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     memberships?: CustomerStoreMembershipCreateNestedManyWithoutStoreInput
@@ -94587,7 +93099,6 @@ export namespace Prisma {
     proposedStorePriceApprovals?: StorePriceApprovalCreateNestedManyWithoutProposedStoreInput
     previousStoreSourceChanges?: StoreSourceChangeCreateNestedManyWithoutPreviousStoreInput
     newStoreSourceChanges?: StoreSourceChangeCreateNestedManyWithoutNewStoreInput
-    termsAcceptances?: AdminStoreTermsAcceptanceCreateNestedManyWithoutStoreInput
   }
 
   export type StoreUncheckedCreateWithoutBookingsInput = {
@@ -94595,24 +93106,8 @@ export namespace Prisma {
     code: string
     name: string
     branchArea: string
-    qrIdentifier?: string | null
+    qrIdentifier: string
     status?: $Enums.StoreStatus
-    ownerContactName?: string | null
-    phone?: string | null
-    email?: string | null
-    address?: string | null
-    latitude?: Decimal | DecimalJsLike | number | string | null
-    longitude?: Decimal | DecimalJsLike | number | string | null
-    storeType?: string | null
-    registrationType?: string | null
-    registrationNumber?: string | null
-    description?: string | null
-    statusReason?: string | null
-    statusUpdatedAt?: Date | string | null
-    statusUpdatedBy?: string | null
-    activatedAt?: Date | string | null
-    activatedBy?: string | null
-    onboardedByAdminId?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     memberships?: CustomerStoreMembershipUncheckedCreateNestedManyWithoutStoreInput
@@ -94625,7 +93120,6 @@ export namespace Prisma {
     proposedStorePriceApprovals?: StorePriceApprovalUncheckedCreateNestedManyWithoutProposedStoreInput
     previousStoreSourceChanges?: StoreSourceChangeUncheckedCreateNestedManyWithoutPreviousStoreInput
     newStoreSourceChanges?: StoreSourceChangeUncheckedCreateNestedManyWithoutNewStoreInput
-    termsAcceptances?: AdminStoreTermsAcceptanceUncheckedCreateNestedManyWithoutStoreInput
   }
 
   export type StoreCreateOrConnectWithoutBookingsInput = {
@@ -94638,9 +93132,6 @@ export namespace Prisma {
     storePrice: Decimal | DecimalJsLike | number | string
     isAvailable?: boolean
     isActive?: boolean
-    availabilityStatus?: $Enums.OfferingAvailabilityStatus | null
-    offeringNotes?: string
-    serviceConfig?: JsonNullValueInput | InputJsonValue
     createdAt?: Date | string
     updatedAt?: Date | string
     store: StoreCreateNestedOneWithoutServiceOfferingsInput
@@ -94657,9 +93148,6 @@ export namespace Prisma {
     storePrice: Decimal | DecimalJsLike | number | string
     isAvailable?: boolean
     isActive?: boolean
-    availabilityStatus?: $Enums.OfferingAvailabilityStatus | null
-    offeringNotes?: string
-    serviceConfig?: JsonNullValueInput | InputJsonValue
     createdAt?: Date | string
     updatedAt?: Date | string
     proposedPriceApprovals?: StorePriceApprovalUncheckedCreateNestedManyWithoutProposedStoreServiceOfferingInput
@@ -94710,23 +93198,6 @@ export namespace Prisma {
     reason: string
     status?: $Enums.StorePriceApprovalStatus
     customerNote?: string | null
-    purchaseItemRef?: string | null
-    orderReference?: string | null
-    originalStoreCode?: string | null
-    proposedStoreCode?: string | null
-    originalOfferingId?: string | null
-    orderTotalBefore?: Decimal | DecimalJsLike | number | string | null
-    orderTotalAfter?: Decimal | DecimalJsLike | number | string | null
-    isConnectedStore?: boolean | null
-    pricingContextStatus?: string | null
-    customerApprovalMethod?: string | null
-    customerApprovalReference?: string | null
-    decisionNotes?: string | null
-    requestedByAdminId?: string | null
-    requestedByAdminName?: string | null
-    requestedAt?: Date | string | null
-    decidedByAdminId?: string | null
-    decidedByAdminName?: string | null
     decidedAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -94756,23 +93227,6 @@ export namespace Prisma {
     reason: string
     status?: $Enums.StorePriceApprovalStatus
     customerNote?: string | null
-    purchaseItemRef?: string | null
-    orderReference?: string | null
-    originalStoreCode?: string | null
-    proposedStoreCode?: string | null
-    originalOfferingId?: string | null
-    orderTotalBefore?: Decimal | DecimalJsLike | number | string | null
-    orderTotalAfter?: Decimal | DecimalJsLike | number | string | null
-    isConnectedStore?: boolean | null
-    pricingContextStatus?: string | null
-    customerApprovalMethod?: string | null
-    customerApprovalReference?: string | null
-    decisionNotes?: string | null
-    requestedByAdminId?: string | null
-    requestedByAdminName?: string | null
-    requestedAt?: Date | string | null
-    decidedByAdminId?: string | null
-    decidedByAdminName?: string | null
     decidedAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -94790,24 +93244,11 @@ export namespace Prisma {
 
   export type StoreSourceChangeCreateWithoutBookingInput = {
     id?: string
-    changeType?: $Enums.StoreSourceChangeType | null
-    eventType?: string | null
-    purchaseItemRef?: string | null
-    orderReference?: string | null
-    previousStoreCode?: string | null
+    changeType: $Enums.StoreSourceChangeType
     previousStoreNameSnapshot?: string | null
-    newStoreCode?: string | null
     newStoreNameSnapshot: string
     previousPrice: Decimal | DecimalJsLike | number | string
     newPrice: Decimal | DecimalJsLike | number | string
-    quantity?: Decimal | DecimalJsLike | number | string | null
-    orderTotalBefore?: Decimal | DecimalJsLike | number | string | null
-    orderTotalAfter?: Decimal | DecimalJsLike | number | string | null
-    isConnectedStore?: boolean | null
-    pricingContextStatus?: string | null
-    approvalId?: string | null
-    actorAdminId?: string | null
-    actorName?: string | null
     reason?: string | null
     createdAt?: Date | string
     purchase?: PurchaseCreateNestedOneWithoutStoreSourceChangesInput
@@ -94822,15 +93263,10 @@ export namespace Prisma {
   export type StoreSourceChangeUncheckedCreateWithoutBookingInput = {
     id?: string
     purchaseId?: string | null
-    changeType?: $Enums.StoreSourceChangeType | null
-    eventType?: string | null
-    purchaseItemRef?: string | null
-    orderReference?: string | null
+    changeType: $Enums.StoreSourceChangeType
     previousStoreId?: string | null
-    previousStoreCode?: string | null
     previousStoreNameSnapshot?: string | null
     newStoreId: string
-    newStoreCode?: string | null
     newStoreNameSnapshot: string
     previousStoreProductOfferingId?: string | null
     newStoreProductOfferingId?: string | null
@@ -94838,14 +93274,6 @@ export namespace Prisma {
     newStoreServiceOfferingId?: string | null
     previousPrice: Decimal | DecimalJsLike | number | string
     newPrice: Decimal | DecimalJsLike | number | string
-    quantity?: Decimal | DecimalJsLike | number | string | null
-    orderTotalBefore?: Decimal | DecimalJsLike | number | string | null
-    orderTotalAfter?: Decimal | DecimalJsLike | number | string | null
-    isConnectedStore?: boolean | null
-    pricingContextStatus?: string | null
-    approvalId?: string | null
-    actorAdminId?: string | null
-    actorName?: string | null
     reason?: string | null
     createdAt?: Date | string
   }
@@ -95021,24 +93449,8 @@ export namespace Prisma {
     code?: StringFieldUpdateOperationsInput | string
     name?: StringFieldUpdateOperationsInput | string
     branchArea?: StringFieldUpdateOperationsInput | string
-    qrIdentifier?: NullableStringFieldUpdateOperationsInput | string | null
+    qrIdentifier?: StringFieldUpdateOperationsInput | string
     status?: EnumStoreStatusFieldUpdateOperationsInput | $Enums.StoreStatus
-    ownerContactName?: NullableStringFieldUpdateOperationsInput | string | null
-    phone?: NullableStringFieldUpdateOperationsInput | string | null
-    email?: NullableStringFieldUpdateOperationsInput | string | null
-    address?: NullableStringFieldUpdateOperationsInput | string | null
-    latitude?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
-    longitude?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
-    storeType?: NullableStringFieldUpdateOperationsInput | string | null
-    registrationType?: NullableStringFieldUpdateOperationsInput | string | null
-    registrationNumber?: NullableStringFieldUpdateOperationsInput | string | null
-    description?: NullableStringFieldUpdateOperationsInput | string | null
-    statusReason?: NullableStringFieldUpdateOperationsInput | string | null
-    statusUpdatedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-    statusUpdatedBy?: NullableStringFieldUpdateOperationsInput | string | null
-    activatedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-    activatedBy?: NullableStringFieldUpdateOperationsInput | string | null
-    onboardedByAdminId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     memberships?: CustomerStoreMembershipUpdateManyWithoutStoreNestedInput
@@ -95051,7 +93463,6 @@ export namespace Prisma {
     proposedStorePriceApprovals?: StorePriceApprovalUpdateManyWithoutProposedStoreNestedInput
     previousStoreSourceChanges?: StoreSourceChangeUpdateManyWithoutPreviousStoreNestedInput
     newStoreSourceChanges?: StoreSourceChangeUpdateManyWithoutNewStoreNestedInput
-    termsAcceptances?: AdminStoreTermsAcceptanceUpdateManyWithoutStoreNestedInput
   }
 
   export type StoreUncheckedUpdateWithoutBookingsInput = {
@@ -95059,24 +93470,8 @@ export namespace Prisma {
     code?: StringFieldUpdateOperationsInput | string
     name?: StringFieldUpdateOperationsInput | string
     branchArea?: StringFieldUpdateOperationsInput | string
-    qrIdentifier?: NullableStringFieldUpdateOperationsInput | string | null
+    qrIdentifier?: StringFieldUpdateOperationsInput | string
     status?: EnumStoreStatusFieldUpdateOperationsInput | $Enums.StoreStatus
-    ownerContactName?: NullableStringFieldUpdateOperationsInput | string | null
-    phone?: NullableStringFieldUpdateOperationsInput | string | null
-    email?: NullableStringFieldUpdateOperationsInput | string | null
-    address?: NullableStringFieldUpdateOperationsInput | string | null
-    latitude?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
-    longitude?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
-    storeType?: NullableStringFieldUpdateOperationsInput | string | null
-    registrationType?: NullableStringFieldUpdateOperationsInput | string | null
-    registrationNumber?: NullableStringFieldUpdateOperationsInput | string | null
-    description?: NullableStringFieldUpdateOperationsInput | string | null
-    statusReason?: NullableStringFieldUpdateOperationsInput | string | null
-    statusUpdatedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-    statusUpdatedBy?: NullableStringFieldUpdateOperationsInput | string | null
-    activatedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-    activatedBy?: NullableStringFieldUpdateOperationsInput | string | null
-    onboardedByAdminId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     memberships?: CustomerStoreMembershipUncheckedUpdateManyWithoutStoreNestedInput
@@ -95089,7 +93484,6 @@ export namespace Prisma {
     proposedStorePriceApprovals?: StorePriceApprovalUncheckedUpdateManyWithoutProposedStoreNestedInput
     previousStoreSourceChanges?: StoreSourceChangeUncheckedUpdateManyWithoutPreviousStoreNestedInput
     newStoreSourceChanges?: StoreSourceChangeUncheckedUpdateManyWithoutNewStoreNestedInput
-    termsAcceptances?: AdminStoreTermsAcceptanceUncheckedUpdateManyWithoutStoreNestedInput
   }
 
   export type StoreServiceOfferingUpsertWithoutBookingsInput = {
@@ -95108,9 +93502,6 @@ export namespace Prisma {
     storePrice?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     isAvailable?: BoolFieldUpdateOperationsInput | boolean
     isActive?: BoolFieldUpdateOperationsInput | boolean
-    availabilityStatus?: NullableEnumOfferingAvailabilityStatusFieldUpdateOperationsInput | $Enums.OfferingAvailabilityStatus | null
-    offeringNotes?: StringFieldUpdateOperationsInput | string
-    serviceConfig?: JsonNullValueInput | InputJsonValue
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     store?: StoreUpdateOneRequiredWithoutServiceOfferingsNestedInput
@@ -95127,9 +93518,6 @@ export namespace Prisma {
     storePrice?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     isAvailable?: BoolFieldUpdateOperationsInput | boolean
     isActive?: BoolFieldUpdateOperationsInput | boolean
-    availabilityStatus?: NullableEnumOfferingAvailabilityStatusFieldUpdateOperationsInput | $Enums.OfferingAvailabilityStatus | null
-    offeringNotes?: StringFieldUpdateOperationsInput | string
-    serviceConfig?: JsonNullValueInput | InputJsonValue
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     proposedPriceApprovals?: StorePriceApprovalUncheckedUpdateManyWithoutProposedStoreServiceOfferingNestedInput
@@ -95204,15 +93592,10 @@ export namespace Prisma {
     id?: UuidFilter<"StoreSourceChange"> | string
     purchaseId?: UuidNullableFilter<"StoreSourceChange"> | string | null
     bookingId?: UuidNullableFilter<"StoreSourceChange"> | string | null
-    changeType?: EnumStoreSourceChangeTypeNullableFilter<"StoreSourceChange"> | $Enums.StoreSourceChangeType | null
-    eventType?: StringNullableFilter<"StoreSourceChange"> | string | null
-    purchaseItemRef?: StringNullableFilter<"StoreSourceChange"> | string | null
-    orderReference?: StringNullableFilter<"StoreSourceChange"> | string | null
+    changeType?: EnumStoreSourceChangeTypeFilter<"StoreSourceChange"> | $Enums.StoreSourceChangeType
     previousStoreId?: UuidNullableFilter<"StoreSourceChange"> | string | null
-    previousStoreCode?: StringNullableFilter<"StoreSourceChange"> | string | null
     previousStoreNameSnapshot?: StringNullableFilter<"StoreSourceChange"> | string | null
     newStoreId?: UuidFilter<"StoreSourceChange"> | string
-    newStoreCode?: StringNullableFilter<"StoreSourceChange"> | string | null
     newStoreNameSnapshot?: StringFilter<"StoreSourceChange"> | string
     previousStoreProductOfferingId?: UuidNullableFilter<"StoreSourceChange"> | string | null
     newStoreProductOfferingId?: UuidNullableFilter<"StoreSourceChange"> | string | null
@@ -95220,14 +93603,6 @@ export namespace Prisma {
     newStoreServiceOfferingId?: UuidNullableFilter<"StoreSourceChange"> | string | null
     previousPrice?: DecimalFilter<"StoreSourceChange"> | Decimal | DecimalJsLike | number | string
     newPrice?: DecimalFilter<"StoreSourceChange"> | Decimal | DecimalJsLike | number | string
-    quantity?: DecimalNullableFilter<"StoreSourceChange"> | Decimal | DecimalJsLike | number | string | null
-    orderTotalBefore?: DecimalNullableFilter<"StoreSourceChange"> | Decimal | DecimalJsLike | number | string | null
-    orderTotalAfter?: DecimalNullableFilter<"StoreSourceChange"> | Decimal | DecimalJsLike | number | string | null
-    isConnectedStore?: BoolNullableFilter<"StoreSourceChange"> | boolean | null
-    pricingContextStatus?: StringNullableFilter<"StoreSourceChange"> | string | null
-    approvalId?: UuidNullableFilter<"StoreSourceChange"> | string | null
-    actorAdminId?: UuidNullableFilter<"StoreSourceChange"> | string | null
-    actorName?: StringNullableFilter<"StoreSourceChange"> | string | null
     reason?: StringNullableFilter<"StoreSourceChange"> | string | null
     createdAt?: DateTimeFilter<"StoreSourceChange"> | Date | string
   }
@@ -95882,8 +94257,6 @@ export namespace Prisma {
     basePrice: Decimal | DecimalJsLike | number | string
     isAvailable?: boolean
     isActive?: boolean
-    availabilityStatus?: $Enums.OfferingAvailabilityStatus | null
-    storeAttributes?: JsonNullValueInput | InputJsonValue
     createdAt?: Date | string
     updatedAt?: Date | string
     store: StoreCreateNestedOneWithoutProductOfferingsInput
@@ -95900,8 +94273,6 @@ export namespace Prisma {
     basePrice: Decimal | DecimalJsLike | number | string
     isAvailable?: boolean
     isActive?: boolean
-    availabilityStatus?: $Enums.OfferingAvailabilityStatus | null
-    storeAttributes?: JsonNullValueInput | InputJsonValue
     createdAt?: Date | string
     updatedAt?: Date | string
     purchases?: PurchaseUncheckedCreateNestedManyWithoutStoreProductOfferingInput
@@ -96072,8 +94443,6 @@ export namespace Prisma {
     basePrice?: DecimalFilter<"StoreProductOffering"> | Decimal | DecimalJsLike | number | string
     isAvailable?: BoolFilter<"StoreProductOffering"> | boolean
     isActive?: BoolFilter<"StoreProductOffering"> | boolean
-    availabilityStatus?: EnumOfferingAvailabilityStatusNullableFilter<"StoreProductOffering"> | $Enums.OfferingAvailabilityStatus | null
-    storeAttributes?: JsonFilter<"StoreProductOffering">
     createdAt?: DateTimeFilter<"StoreProductOffering"> | Date | string
     updatedAt?: DateTimeFilter<"StoreProductOffering"> | Date | string
   }
@@ -96432,24 +94801,8 @@ export namespace Prisma {
     code: string
     name: string
     branchArea: string
-    qrIdentifier?: string | null
+    qrIdentifier: string
     status?: $Enums.StoreStatus
-    ownerContactName?: string | null
-    phone?: string | null
-    email?: string | null
-    address?: string | null
-    latitude?: Decimal | DecimalJsLike | number | string | null
-    longitude?: Decimal | DecimalJsLike | number | string | null
-    storeType?: string | null
-    registrationType?: string | null
-    registrationNumber?: string | null
-    description?: string | null
-    statusReason?: string | null
-    statusUpdatedAt?: Date | string | null
-    statusUpdatedBy?: string | null
-    activatedAt?: Date | string | null
-    activatedBy?: string | null
-    onboardedByAdminId?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     memberships?: CustomerStoreMembershipCreateNestedManyWithoutStoreInput
@@ -96462,7 +94815,6 @@ export namespace Prisma {
     proposedStorePriceApprovals?: StorePriceApprovalCreateNestedManyWithoutProposedStoreInput
     previousStoreSourceChanges?: StoreSourceChangeCreateNestedManyWithoutPreviousStoreInput
     newStoreSourceChanges?: StoreSourceChangeCreateNestedManyWithoutNewStoreInput
-    termsAcceptances?: AdminStoreTermsAcceptanceCreateNestedManyWithoutStoreInput
   }
 
   export type StoreUncheckedCreateWithoutPreferredRecurringOrdersInput = {
@@ -96470,24 +94822,8 @@ export namespace Prisma {
     code: string
     name: string
     branchArea: string
-    qrIdentifier?: string | null
+    qrIdentifier: string
     status?: $Enums.StoreStatus
-    ownerContactName?: string | null
-    phone?: string | null
-    email?: string | null
-    address?: string | null
-    latitude?: Decimal | DecimalJsLike | number | string | null
-    longitude?: Decimal | DecimalJsLike | number | string | null
-    storeType?: string | null
-    registrationType?: string | null
-    registrationNumber?: string | null
-    description?: string | null
-    statusReason?: string | null
-    statusUpdatedAt?: Date | string | null
-    statusUpdatedBy?: string | null
-    activatedAt?: Date | string | null
-    activatedBy?: string | null
-    onboardedByAdminId?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     memberships?: CustomerStoreMembershipUncheckedCreateNestedManyWithoutStoreInput
@@ -96500,7 +94836,6 @@ export namespace Prisma {
     proposedStorePriceApprovals?: StorePriceApprovalUncheckedCreateNestedManyWithoutProposedStoreInput
     previousStoreSourceChanges?: StoreSourceChangeUncheckedCreateNestedManyWithoutPreviousStoreInput
     newStoreSourceChanges?: StoreSourceChangeUncheckedCreateNestedManyWithoutNewStoreInput
-    termsAcceptances?: AdminStoreTermsAcceptanceUncheckedCreateNestedManyWithoutStoreInput
   }
 
   export type StoreCreateOrConnectWithoutPreferredRecurringOrdersInput = {
@@ -96513,8 +94848,6 @@ export namespace Prisma {
     basePrice: Decimal | DecimalJsLike | number | string
     isAvailable?: boolean
     isActive?: boolean
-    availabilityStatus?: $Enums.OfferingAvailabilityStatus | null
-    storeAttributes?: JsonNullValueInput | InputJsonValue
     createdAt?: Date | string
     updatedAt?: Date | string
     store: StoreCreateNestedOneWithoutProductOfferingsInput
@@ -96532,8 +94865,6 @@ export namespace Prisma {
     basePrice: Decimal | DecimalJsLike | number | string
     isAvailable?: boolean
     isActive?: boolean
-    availabilityStatus?: $Enums.OfferingAvailabilityStatus | null
-    storeAttributes?: JsonNullValueInput | InputJsonValue
     createdAt?: Date | string
     updatedAt?: Date | string
     purchases?: PurchaseUncheckedCreateNestedManyWithoutStoreProductOfferingInput
@@ -96864,24 +95195,8 @@ export namespace Prisma {
     code?: StringFieldUpdateOperationsInput | string
     name?: StringFieldUpdateOperationsInput | string
     branchArea?: StringFieldUpdateOperationsInput | string
-    qrIdentifier?: NullableStringFieldUpdateOperationsInput | string | null
+    qrIdentifier?: StringFieldUpdateOperationsInput | string
     status?: EnumStoreStatusFieldUpdateOperationsInput | $Enums.StoreStatus
-    ownerContactName?: NullableStringFieldUpdateOperationsInput | string | null
-    phone?: NullableStringFieldUpdateOperationsInput | string | null
-    email?: NullableStringFieldUpdateOperationsInput | string | null
-    address?: NullableStringFieldUpdateOperationsInput | string | null
-    latitude?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
-    longitude?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
-    storeType?: NullableStringFieldUpdateOperationsInput | string | null
-    registrationType?: NullableStringFieldUpdateOperationsInput | string | null
-    registrationNumber?: NullableStringFieldUpdateOperationsInput | string | null
-    description?: NullableStringFieldUpdateOperationsInput | string | null
-    statusReason?: NullableStringFieldUpdateOperationsInput | string | null
-    statusUpdatedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-    statusUpdatedBy?: NullableStringFieldUpdateOperationsInput | string | null
-    activatedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-    activatedBy?: NullableStringFieldUpdateOperationsInput | string | null
-    onboardedByAdminId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     memberships?: CustomerStoreMembershipUpdateManyWithoutStoreNestedInput
@@ -96894,7 +95209,6 @@ export namespace Prisma {
     proposedStorePriceApprovals?: StorePriceApprovalUpdateManyWithoutProposedStoreNestedInput
     previousStoreSourceChanges?: StoreSourceChangeUpdateManyWithoutPreviousStoreNestedInput
     newStoreSourceChanges?: StoreSourceChangeUpdateManyWithoutNewStoreNestedInput
-    termsAcceptances?: AdminStoreTermsAcceptanceUpdateManyWithoutStoreNestedInput
   }
 
   export type StoreUncheckedUpdateWithoutPreferredRecurringOrdersInput = {
@@ -96902,24 +95216,8 @@ export namespace Prisma {
     code?: StringFieldUpdateOperationsInput | string
     name?: StringFieldUpdateOperationsInput | string
     branchArea?: StringFieldUpdateOperationsInput | string
-    qrIdentifier?: NullableStringFieldUpdateOperationsInput | string | null
+    qrIdentifier?: StringFieldUpdateOperationsInput | string
     status?: EnumStoreStatusFieldUpdateOperationsInput | $Enums.StoreStatus
-    ownerContactName?: NullableStringFieldUpdateOperationsInput | string | null
-    phone?: NullableStringFieldUpdateOperationsInput | string | null
-    email?: NullableStringFieldUpdateOperationsInput | string | null
-    address?: NullableStringFieldUpdateOperationsInput | string | null
-    latitude?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
-    longitude?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
-    storeType?: NullableStringFieldUpdateOperationsInput | string | null
-    registrationType?: NullableStringFieldUpdateOperationsInput | string | null
-    registrationNumber?: NullableStringFieldUpdateOperationsInput | string | null
-    description?: NullableStringFieldUpdateOperationsInput | string | null
-    statusReason?: NullableStringFieldUpdateOperationsInput | string | null
-    statusUpdatedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-    statusUpdatedBy?: NullableStringFieldUpdateOperationsInput | string | null
-    activatedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-    activatedBy?: NullableStringFieldUpdateOperationsInput | string | null
-    onboardedByAdminId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     memberships?: CustomerStoreMembershipUncheckedUpdateManyWithoutStoreNestedInput
@@ -96932,7 +95230,6 @@ export namespace Prisma {
     proposedStorePriceApprovals?: StorePriceApprovalUncheckedUpdateManyWithoutProposedStoreNestedInput
     previousStoreSourceChanges?: StoreSourceChangeUncheckedUpdateManyWithoutPreviousStoreNestedInput
     newStoreSourceChanges?: StoreSourceChangeUncheckedUpdateManyWithoutNewStoreNestedInput
-    termsAcceptances?: AdminStoreTermsAcceptanceUncheckedUpdateManyWithoutStoreNestedInput
   }
 
   export type StoreProductOfferingUpsertWithoutPreferredRecurringOrdersInput = {
@@ -96951,8 +95248,6 @@ export namespace Prisma {
     basePrice?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     isAvailable?: BoolFieldUpdateOperationsInput | boolean
     isActive?: BoolFieldUpdateOperationsInput | boolean
-    availabilityStatus?: NullableEnumOfferingAvailabilityStatusFieldUpdateOperationsInput | $Enums.OfferingAvailabilityStatus | null
-    storeAttributes?: JsonNullValueInput | InputJsonValue
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     store?: StoreUpdateOneRequiredWithoutProductOfferingsNestedInput
@@ -96970,8 +95265,6 @@ export namespace Prisma {
     basePrice?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     isAvailable?: BoolFieldUpdateOperationsInput | boolean
     isActive?: BoolFieldUpdateOperationsInput | boolean
-    availabilityStatus?: NullableEnumOfferingAvailabilityStatusFieldUpdateOperationsInput | $Enums.OfferingAvailabilityStatus | null
-    storeAttributes?: JsonNullValueInput | InputJsonValue
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     purchases?: PurchaseUncheckedUpdateManyWithoutStoreProductOfferingNestedInput
@@ -97455,24 +95748,8 @@ export namespace Prisma {
     code: string
     name: string
     branchArea: string
-    qrIdentifier?: string | null
+    qrIdentifier: string
     status?: $Enums.StoreStatus
-    ownerContactName?: string | null
-    phone?: string | null
-    email?: string | null
-    address?: string | null
-    latitude?: Decimal | DecimalJsLike | number | string | null
-    longitude?: Decimal | DecimalJsLike | number | string | null
-    storeType?: string | null
-    registrationType?: string | null
-    registrationNumber?: string | null
-    description?: string | null
-    statusReason?: string | null
-    statusUpdatedAt?: Date | string | null
-    statusUpdatedBy?: string | null
-    activatedAt?: Date | string | null
-    activatedBy?: string | null
-    onboardedByAdminId?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     memberships?: CustomerStoreMembershipCreateNestedManyWithoutStoreInput
@@ -97485,7 +95762,6 @@ export namespace Prisma {
     proposedStorePriceApprovals?: StorePriceApprovalCreateNestedManyWithoutProposedStoreInput
     previousStoreSourceChanges?: StoreSourceChangeCreateNestedManyWithoutPreviousStoreInput
     newStoreSourceChanges?: StoreSourceChangeCreateNestedManyWithoutNewStoreInput
-    termsAcceptances?: AdminStoreTermsAcceptanceCreateNestedManyWithoutStoreInput
   }
 
   export type StoreUncheckedCreateWithoutPurchasesInput = {
@@ -97493,24 +95769,8 @@ export namespace Prisma {
     code: string
     name: string
     branchArea: string
-    qrIdentifier?: string | null
+    qrIdentifier: string
     status?: $Enums.StoreStatus
-    ownerContactName?: string | null
-    phone?: string | null
-    email?: string | null
-    address?: string | null
-    latitude?: Decimal | DecimalJsLike | number | string | null
-    longitude?: Decimal | DecimalJsLike | number | string | null
-    storeType?: string | null
-    registrationType?: string | null
-    registrationNumber?: string | null
-    description?: string | null
-    statusReason?: string | null
-    statusUpdatedAt?: Date | string | null
-    statusUpdatedBy?: string | null
-    activatedAt?: Date | string | null
-    activatedBy?: string | null
-    onboardedByAdminId?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     memberships?: CustomerStoreMembershipUncheckedCreateNestedManyWithoutStoreInput
@@ -97523,7 +95783,6 @@ export namespace Prisma {
     proposedStorePriceApprovals?: StorePriceApprovalUncheckedCreateNestedManyWithoutProposedStoreInput
     previousStoreSourceChanges?: StoreSourceChangeUncheckedCreateNestedManyWithoutPreviousStoreInput
     newStoreSourceChanges?: StoreSourceChangeUncheckedCreateNestedManyWithoutNewStoreInput
-    termsAcceptances?: AdminStoreTermsAcceptanceUncheckedCreateNestedManyWithoutStoreInput
   }
 
   export type StoreCreateOrConnectWithoutPurchasesInput = {
@@ -97536,8 +95795,6 @@ export namespace Prisma {
     basePrice: Decimal | DecimalJsLike | number | string
     isAvailable?: boolean
     isActive?: boolean
-    availabilityStatus?: $Enums.OfferingAvailabilityStatus | null
-    storeAttributes?: JsonNullValueInput | InputJsonValue
     createdAt?: Date | string
     updatedAt?: Date | string
     store: StoreCreateNestedOneWithoutProductOfferingsInput
@@ -97555,8 +95812,6 @@ export namespace Prisma {
     basePrice: Decimal | DecimalJsLike | number | string
     isAvailable?: boolean
     isActive?: boolean
-    availabilityStatus?: $Enums.OfferingAvailabilityStatus | null
-    storeAttributes?: JsonNullValueInput | InputJsonValue
     createdAt?: Date | string
     updatedAt?: Date | string
     preferredRecurringOrders?: RecurringOrderUncheckedCreateNestedManyWithoutPreferredStoreProductOfferingInput
@@ -97608,23 +95863,6 @@ export namespace Prisma {
     reason: string
     status?: $Enums.StorePriceApprovalStatus
     customerNote?: string | null
-    purchaseItemRef?: string | null
-    orderReference?: string | null
-    originalStoreCode?: string | null
-    proposedStoreCode?: string | null
-    originalOfferingId?: string | null
-    orderTotalBefore?: Decimal | DecimalJsLike | number | string | null
-    orderTotalAfter?: Decimal | DecimalJsLike | number | string | null
-    isConnectedStore?: boolean | null
-    pricingContextStatus?: string | null
-    customerApprovalMethod?: string | null
-    customerApprovalReference?: string | null
-    decisionNotes?: string | null
-    requestedByAdminId?: string | null
-    requestedByAdminName?: string | null
-    requestedAt?: Date | string | null
-    decidedByAdminId?: string | null
-    decidedByAdminName?: string | null
     decidedAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -97654,23 +95892,6 @@ export namespace Prisma {
     reason: string
     status?: $Enums.StorePriceApprovalStatus
     customerNote?: string | null
-    purchaseItemRef?: string | null
-    orderReference?: string | null
-    originalStoreCode?: string | null
-    proposedStoreCode?: string | null
-    originalOfferingId?: string | null
-    orderTotalBefore?: Decimal | DecimalJsLike | number | string | null
-    orderTotalAfter?: Decimal | DecimalJsLike | number | string | null
-    isConnectedStore?: boolean | null
-    pricingContextStatus?: string | null
-    customerApprovalMethod?: string | null
-    customerApprovalReference?: string | null
-    decisionNotes?: string | null
-    requestedByAdminId?: string | null
-    requestedByAdminName?: string | null
-    requestedAt?: Date | string | null
-    decidedByAdminId?: string | null
-    decidedByAdminName?: string | null
     decidedAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -97688,24 +95909,11 @@ export namespace Prisma {
 
   export type StoreSourceChangeCreateWithoutPurchaseInput = {
     id?: string
-    changeType?: $Enums.StoreSourceChangeType | null
-    eventType?: string | null
-    purchaseItemRef?: string | null
-    orderReference?: string | null
-    previousStoreCode?: string | null
+    changeType: $Enums.StoreSourceChangeType
     previousStoreNameSnapshot?: string | null
-    newStoreCode?: string | null
     newStoreNameSnapshot: string
     previousPrice: Decimal | DecimalJsLike | number | string
     newPrice: Decimal | DecimalJsLike | number | string
-    quantity?: Decimal | DecimalJsLike | number | string | null
-    orderTotalBefore?: Decimal | DecimalJsLike | number | string | null
-    orderTotalAfter?: Decimal | DecimalJsLike | number | string | null
-    isConnectedStore?: boolean | null
-    pricingContextStatus?: string | null
-    approvalId?: string | null
-    actorAdminId?: string | null
-    actorName?: string | null
     reason?: string | null
     createdAt?: Date | string
     booking?: BookingCreateNestedOneWithoutStoreSourceChangesInput
@@ -97720,15 +95928,10 @@ export namespace Prisma {
   export type StoreSourceChangeUncheckedCreateWithoutPurchaseInput = {
     id?: string
     bookingId?: string | null
-    changeType?: $Enums.StoreSourceChangeType | null
-    eventType?: string | null
-    purchaseItemRef?: string | null
-    orderReference?: string | null
+    changeType: $Enums.StoreSourceChangeType
     previousStoreId?: string | null
-    previousStoreCode?: string | null
     previousStoreNameSnapshot?: string | null
     newStoreId: string
-    newStoreCode?: string | null
     newStoreNameSnapshot: string
     previousStoreProductOfferingId?: string | null
     newStoreProductOfferingId?: string | null
@@ -97736,14 +95939,6 @@ export namespace Prisma {
     newStoreServiceOfferingId?: string | null
     previousPrice: Decimal | DecimalJsLike | number | string
     newPrice: Decimal | DecimalJsLike | number | string
-    quantity?: Decimal | DecimalJsLike | number | string | null
-    orderTotalBefore?: Decimal | DecimalJsLike | number | string | null
-    orderTotalAfter?: Decimal | DecimalJsLike | number | string | null
-    isConnectedStore?: boolean | null
-    pricingContextStatus?: string | null
-    approvalId?: string | null
-    actorAdminId?: string | null
-    actorName?: string | null
     reason?: string | null
     createdAt?: Date | string
   }
@@ -98000,24 +96195,8 @@ export namespace Prisma {
     code?: StringFieldUpdateOperationsInput | string
     name?: StringFieldUpdateOperationsInput | string
     branchArea?: StringFieldUpdateOperationsInput | string
-    qrIdentifier?: NullableStringFieldUpdateOperationsInput | string | null
+    qrIdentifier?: StringFieldUpdateOperationsInput | string
     status?: EnumStoreStatusFieldUpdateOperationsInput | $Enums.StoreStatus
-    ownerContactName?: NullableStringFieldUpdateOperationsInput | string | null
-    phone?: NullableStringFieldUpdateOperationsInput | string | null
-    email?: NullableStringFieldUpdateOperationsInput | string | null
-    address?: NullableStringFieldUpdateOperationsInput | string | null
-    latitude?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
-    longitude?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
-    storeType?: NullableStringFieldUpdateOperationsInput | string | null
-    registrationType?: NullableStringFieldUpdateOperationsInput | string | null
-    registrationNumber?: NullableStringFieldUpdateOperationsInput | string | null
-    description?: NullableStringFieldUpdateOperationsInput | string | null
-    statusReason?: NullableStringFieldUpdateOperationsInput | string | null
-    statusUpdatedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-    statusUpdatedBy?: NullableStringFieldUpdateOperationsInput | string | null
-    activatedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-    activatedBy?: NullableStringFieldUpdateOperationsInput | string | null
-    onboardedByAdminId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     memberships?: CustomerStoreMembershipUpdateManyWithoutStoreNestedInput
@@ -98030,7 +96209,6 @@ export namespace Prisma {
     proposedStorePriceApprovals?: StorePriceApprovalUpdateManyWithoutProposedStoreNestedInput
     previousStoreSourceChanges?: StoreSourceChangeUpdateManyWithoutPreviousStoreNestedInput
     newStoreSourceChanges?: StoreSourceChangeUpdateManyWithoutNewStoreNestedInput
-    termsAcceptances?: AdminStoreTermsAcceptanceUpdateManyWithoutStoreNestedInput
   }
 
   export type StoreUncheckedUpdateWithoutPurchasesInput = {
@@ -98038,24 +96216,8 @@ export namespace Prisma {
     code?: StringFieldUpdateOperationsInput | string
     name?: StringFieldUpdateOperationsInput | string
     branchArea?: StringFieldUpdateOperationsInput | string
-    qrIdentifier?: NullableStringFieldUpdateOperationsInput | string | null
+    qrIdentifier?: StringFieldUpdateOperationsInput | string
     status?: EnumStoreStatusFieldUpdateOperationsInput | $Enums.StoreStatus
-    ownerContactName?: NullableStringFieldUpdateOperationsInput | string | null
-    phone?: NullableStringFieldUpdateOperationsInput | string | null
-    email?: NullableStringFieldUpdateOperationsInput | string | null
-    address?: NullableStringFieldUpdateOperationsInput | string | null
-    latitude?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
-    longitude?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
-    storeType?: NullableStringFieldUpdateOperationsInput | string | null
-    registrationType?: NullableStringFieldUpdateOperationsInput | string | null
-    registrationNumber?: NullableStringFieldUpdateOperationsInput | string | null
-    description?: NullableStringFieldUpdateOperationsInput | string | null
-    statusReason?: NullableStringFieldUpdateOperationsInput | string | null
-    statusUpdatedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-    statusUpdatedBy?: NullableStringFieldUpdateOperationsInput | string | null
-    activatedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-    activatedBy?: NullableStringFieldUpdateOperationsInput | string | null
-    onboardedByAdminId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     memberships?: CustomerStoreMembershipUncheckedUpdateManyWithoutStoreNestedInput
@@ -98068,7 +96230,6 @@ export namespace Prisma {
     proposedStorePriceApprovals?: StorePriceApprovalUncheckedUpdateManyWithoutProposedStoreNestedInput
     previousStoreSourceChanges?: StoreSourceChangeUncheckedUpdateManyWithoutPreviousStoreNestedInput
     newStoreSourceChanges?: StoreSourceChangeUncheckedUpdateManyWithoutNewStoreNestedInput
-    termsAcceptances?: AdminStoreTermsAcceptanceUncheckedUpdateManyWithoutStoreNestedInput
   }
 
   export type StoreProductOfferingUpsertWithoutPurchasesInput = {
@@ -98087,8 +96248,6 @@ export namespace Prisma {
     basePrice?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     isAvailable?: BoolFieldUpdateOperationsInput | boolean
     isActive?: BoolFieldUpdateOperationsInput | boolean
-    availabilityStatus?: NullableEnumOfferingAvailabilityStatusFieldUpdateOperationsInput | $Enums.OfferingAvailabilityStatus | null
-    storeAttributes?: JsonNullValueInput | InputJsonValue
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     store?: StoreUpdateOneRequiredWithoutProductOfferingsNestedInput
@@ -98106,8 +96265,6 @@ export namespace Prisma {
     basePrice?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     isAvailable?: BoolFieldUpdateOperationsInput | boolean
     isActive?: BoolFieldUpdateOperationsInput | boolean
-    availabilityStatus?: NullableEnumOfferingAvailabilityStatusFieldUpdateOperationsInput | $Enums.OfferingAvailabilityStatus | null
-    storeAttributes?: JsonNullValueInput | InputJsonValue
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     preferredRecurringOrders?: RecurringOrderUncheckedUpdateManyWithoutPreferredStoreProductOfferingNestedInput
@@ -100381,8 +98538,6 @@ export namespace Prisma {
     basePrice: Decimal | DecimalJsLike | number | string
     isAvailable?: boolean
     isActive?: boolean
-    availabilityStatus?: $Enums.OfferingAvailabilityStatus | null
-    storeAttributes?: JsonNullValueInput | InputJsonValue
     createdAt?: Date | string
     updatedAt?: Date | string
     product: ProductCreateNestedOneWithoutStoreOfferingsInput
@@ -100399,8 +98554,6 @@ export namespace Prisma {
     basePrice: Decimal | DecimalJsLike | number | string
     isAvailable?: boolean
     isActive?: boolean
-    availabilityStatus?: $Enums.OfferingAvailabilityStatus | null
-    storeAttributes?: JsonNullValueInput | InputJsonValue
     createdAt?: Date | string
     updatedAt?: Date | string
     purchases?: PurchaseUncheckedCreateNestedManyWithoutStoreProductOfferingInput
@@ -100425,9 +98578,6 @@ export namespace Prisma {
     storePrice: Decimal | DecimalJsLike | number | string
     isAvailable?: boolean
     isActive?: boolean
-    availabilityStatus?: $Enums.OfferingAvailabilityStatus | null
-    offeringNotes?: string
-    serviceConfig?: JsonNullValueInput | InputJsonValue
     createdAt?: Date | string
     updatedAt?: Date | string
     service: ServiceCreateNestedOneWithoutStoreOfferingsInput
@@ -100443,9 +98593,6 @@ export namespace Prisma {
     storePrice: Decimal | DecimalJsLike | number | string
     isAvailable?: boolean
     isActive?: boolean
-    availabilityStatus?: $Enums.OfferingAvailabilityStatus | null
-    offeringNotes?: string
-    serviceConfig?: JsonNullValueInput | InputJsonValue
     createdAt?: Date | string
     updatedAt?: Date | string
     bookings?: BookingUncheckedCreateNestedManyWithoutStoreServiceOfferingInput
@@ -100688,23 +98835,6 @@ export namespace Prisma {
     reason: string
     status?: $Enums.StorePriceApprovalStatus
     customerNote?: string | null
-    purchaseItemRef?: string | null
-    orderReference?: string | null
-    originalStoreCode?: string | null
-    proposedStoreCode?: string | null
-    originalOfferingId?: string | null
-    orderTotalBefore?: Decimal | DecimalJsLike | number | string | null
-    orderTotalAfter?: Decimal | DecimalJsLike | number | string | null
-    isConnectedStore?: boolean | null
-    pricingContextStatus?: string | null
-    customerApprovalMethod?: string | null
-    customerApprovalReference?: string | null
-    decisionNotes?: string | null
-    requestedByAdminId?: string | null
-    requestedByAdminName?: string | null
-    requestedAt?: Date | string | null
-    decidedByAdminId?: string | null
-    decidedByAdminName?: string | null
     decidedAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -100734,23 +98864,6 @@ export namespace Prisma {
     reason: string
     status?: $Enums.StorePriceApprovalStatus
     customerNote?: string | null
-    purchaseItemRef?: string | null
-    orderReference?: string | null
-    originalStoreCode?: string | null
-    proposedStoreCode?: string | null
-    originalOfferingId?: string | null
-    orderTotalBefore?: Decimal | DecimalJsLike | number | string | null
-    orderTotalAfter?: Decimal | DecimalJsLike | number | string | null
-    isConnectedStore?: boolean | null
-    pricingContextStatus?: string | null
-    customerApprovalMethod?: string | null
-    customerApprovalReference?: string | null
-    decisionNotes?: string | null
-    requestedByAdminId?: string | null
-    requestedByAdminName?: string | null
-    requestedAt?: Date | string | null
-    decidedByAdminId?: string | null
-    decidedByAdminName?: string | null
     decidedAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -100778,23 +98891,6 @@ export namespace Prisma {
     reason: string
     status?: $Enums.StorePriceApprovalStatus
     customerNote?: string | null
-    purchaseItemRef?: string | null
-    orderReference?: string | null
-    originalStoreCode?: string | null
-    proposedStoreCode?: string | null
-    originalOfferingId?: string | null
-    orderTotalBefore?: Decimal | DecimalJsLike | number | string | null
-    orderTotalAfter?: Decimal | DecimalJsLike | number | string | null
-    isConnectedStore?: boolean | null
-    pricingContextStatus?: string | null
-    customerApprovalMethod?: string | null
-    customerApprovalReference?: string | null
-    decisionNotes?: string | null
-    requestedByAdminId?: string | null
-    requestedByAdminName?: string | null
-    requestedAt?: Date | string | null
-    decidedByAdminId?: string | null
-    decidedByAdminName?: string | null
     decidedAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -100824,23 +98920,6 @@ export namespace Prisma {
     reason: string
     status?: $Enums.StorePriceApprovalStatus
     customerNote?: string | null
-    purchaseItemRef?: string | null
-    orderReference?: string | null
-    originalStoreCode?: string | null
-    proposedStoreCode?: string | null
-    originalOfferingId?: string | null
-    orderTotalBefore?: Decimal | DecimalJsLike | number | string | null
-    orderTotalAfter?: Decimal | DecimalJsLike | number | string | null
-    isConnectedStore?: boolean | null
-    pricingContextStatus?: string | null
-    customerApprovalMethod?: string | null
-    customerApprovalReference?: string | null
-    decisionNotes?: string | null
-    requestedByAdminId?: string | null
-    requestedByAdminName?: string | null
-    requestedAt?: Date | string | null
-    decidedByAdminId?: string | null
-    decidedByAdminName?: string | null
     decidedAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -100858,24 +98937,11 @@ export namespace Prisma {
 
   export type StoreSourceChangeCreateWithoutPreviousStoreInput = {
     id?: string
-    changeType?: $Enums.StoreSourceChangeType | null
-    eventType?: string | null
-    purchaseItemRef?: string | null
-    orderReference?: string | null
-    previousStoreCode?: string | null
+    changeType: $Enums.StoreSourceChangeType
     previousStoreNameSnapshot?: string | null
-    newStoreCode?: string | null
     newStoreNameSnapshot: string
     previousPrice: Decimal | DecimalJsLike | number | string
     newPrice: Decimal | DecimalJsLike | number | string
-    quantity?: Decimal | DecimalJsLike | number | string | null
-    orderTotalBefore?: Decimal | DecimalJsLike | number | string | null
-    orderTotalAfter?: Decimal | DecimalJsLike | number | string | null
-    isConnectedStore?: boolean | null
-    pricingContextStatus?: string | null
-    approvalId?: string | null
-    actorAdminId?: string | null
-    actorName?: string | null
     reason?: string | null
     createdAt?: Date | string
     purchase?: PurchaseCreateNestedOneWithoutStoreSourceChangesInput
@@ -100891,14 +98957,9 @@ export namespace Prisma {
     id?: string
     purchaseId?: string | null
     bookingId?: string | null
-    changeType?: $Enums.StoreSourceChangeType | null
-    eventType?: string | null
-    purchaseItemRef?: string | null
-    orderReference?: string | null
-    previousStoreCode?: string | null
+    changeType: $Enums.StoreSourceChangeType
     previousStoreNameSnapshot?: string | null
     newStoreId: string
-    newStoreCode?: string | null
     newStoreNameSnapshot: string
     previousStoreProductOfferingId?: string | null
     newStoreProductOfferingId?: string | null
@@ -100906,14 +98967,6 @@ export namespace Prisma {
     newStoreServiceOfferingId?: string | null
     previousPrice: Decimal | DecimalJsLike | number | string
     newPrice: Decimal | DecimalJsLike | number | string
-    quantity?: Decimal | DecimalJsLike | number | string | null
-    orderTotalBefore?: Decimal | DecimalJsLike | number | string | null
-    orderTotalAfter?: Decimal | DecimalJsLike | number | string | null
-    isConnectedStore?: boolean | null
-    pricingContextStatus?: string | null
-    approvalId?: string | null
-    actorAdminId?: string | null
-    actorName?: string | null
     reason?: string | null
     createdAt?: Date | string
   }
@@ -100930,24 +98983,11 @@ export namespace Prisma {
 
   export type StoreSourceChangeCreateWithoutNewStoreInput = {
     id?: string
-    changeType?: $Enums.StoreSourceChangeType | null
-    eventType?: string | null
-    purchaseItemRef?: string | null
-    orderReference?: string | null
-    previousStoreCode?: string | null
+    changeType: $Enums.StoreSourceChangeType
     previousStoreNameSnapshot?: string | null
-    newStoreCode?: string | null
     newStoreNameSnapshot: string
     previousPrice: Decimal | DecimalJsLike | number | string
     newPrice: Decimal | DecimalJsLike | number | string
-    quantity?: Decimal | DecimalJsLike | number | string | null
-    orderTotalBefore?: Decimal | DecimalJsLike | number | string | null
-    orderTotalAfter?: Decimal | DecimalJsLike | number | string | null
-    isConnectedStore?: boolean | null
-    pricingContextStatus?: string | null
-    approvalId?: string | null
-    actorAdminId?: string | null
-    actorName?: string | null
     reason?: string | null
     createdAt?: Date | string
     purchase?: PurchaseCreateNestedOneWithoutStoreSourceChangesInput
@@ -100963,14 +99003,9 @@ export namespace Prisma {
     id?: string
     purchaseId?: string | null
     bookingId?: string | null
-    changeType?: $Enums.StoreSourceChangeType | null
-    eventType?: string | null
-    purchaseItemRef?: string | null
-    orderReference?: string | null
+    changeType: $Enums.StoreSourceChangeType
     previousStoreId?: string | null
-    previousStoreCode?: string | null
     previousStoreNameSnapshot?: string | null
-    newStoreCode?: string | null
     newStoreNameSnapshot: string
     previousStoreProductOfferingId?: string | null
     newStoreProductOfferingId?: string | null
@@ -100978,14 +99013,6 @@ export namespace Prisma {
     newStoreServiceOfferingId?: string | null
     previousPrice: Decimal | DecimalJsLike | number | string
     newPrice: Decimal | DecimalJsLike | number | string
-    quantity?: Decimal | DecimalJsLike | number | string | null
-    orderTotalBefore?: Decimal | DecimalJsLike | number | string | null
-    orderTotalAfter?: Decimal | DecimalJsLike | number | string | null
-    isConnectedStore?: boolean | null
-    pricingContextStatus?: string | null
-    approvalId?: string | null
-    actorAdminId?: string | null
-    actorName?: string | null
     reason?: string | null
     createdAt?: Date | string
   }
@@ -100997,46 +99024,6 @@ export namespace Prisma {
 
   export type StoreSourceChangeCreateManyNewStoreInputEnvelope = {
     data: StoreSourceChangeCreateManyNewStoreInput | StoreSourceChangeCreateManyNewStoreInput[]
-    skipDuplicates?: boolean
-  }
-
-  export type AdminStoreTermsAcceptanceCreateWithoutStoreInput = {
-    id?: string
-    termsVersionCodeSnapshot: string
-    termsChecksumSnapshot: string
-    authorizedPersonName: string
-    authorizedPersonRole?: string | null
-    acceptedManually?: boolean
-    acceptanceMethod?: string
-    acceptedAt?: Date | string
-    recordedByAdminId: string
-    recordedByAdminName: string
-    remarks?: string | null
-    termsVersion: AdminStoreTermsVersionCreateNestedOneWithoutAcceptancesInput
-  }
-
-  export type AdminStoreTermsAcceptanceUncheckedCreateWithoutStoreInput = {
-    id?: string
-    termsVersionId: string
-    termsVersionCodeSnapshot: string
-    termsChecksumSnapshot: string
-    authorizedPersonName: string
-    authorizedPersonRole?: string | null
-    acceptedManually?: boolean
-    acceptanceMethod?: string
-    acceptedAt?: Date | string
-    recordedByAdminId: string
-    recordedByAdminName: string
-    remarks?: string | null
-  }
-
-  export type AdminStoreTermsAcceptanceCreateOrConnectWithoutStoreInput = {
-    where: AdminStoreTermsAcceptanceWhereUniqueInput
-    create: XOR<AdminStoreTermsAcceptanceCreateWithoutStoreInput, AdminStoreTermsAcceptanceUncheckedCreateWithoutStoreInput>
-  }
-
-  export type AdminStoreTermsAcceptanceCreateManyStoreInputEnvelope = {
-    data: AdminStoreTermsAcceptanceCreateManyStoreInput | AdminStoreTermsAcceptanceCreateManyStoreInput[]
     skipDuplicates?: boolean
   }
 
@@ -101216,41 +99203,6 @@ export namespace Prisma {
     data: XOR<StoreSourceChangeUpdateManyMutationInput, StoreSourceChangeUncheckedUpdateManyWithoutNewStoreInput>
   }
 
-  export type AdminStoreTermsAcceptanceUpsertWithWhereUniqueWithoutStoreInput = {
-    where: AdminStoreTermsAcceptanceWhereUniqueInput
-    update: XOR<AdminStoreTermsAcceptanceUpdateWithoutStoreInput, AdminStoreTermsAcceptanceUncheckedUpdateWithoutStoreInput>
-    create: XOR<AdminStoreTermsAcceptanceCreateWithoutStoreInput, AdminStoreTermsAcceptanceUncheckedCreateWithoutStoreInput>
-  }
-
-  export type AdminStoreTermsAcceptanceUpdateWithWhereUniqueWithoutStoreInput = {
-    where: AdminStoreTermsAcceptanceWhereUniqueInput
-    data: XOR<AdminStoreTermsAcceptanceUpdateWithoutStoreInput, AdminStoreTermsAcceptanceUncheckedUpdateWithoutStoreInput>
-  }
-
-  export type AdminStoreTermsAcceptanceUpdateManyWithWhereWithoutStoreInput = {
-    where: AdminStoreTermsAcceptanceScalarWhereInput
-    data: XOR<AdminStoreTermsAcceptanceUpdateManyMutationInput, AdminStoreTermsAcceptanceUncheckedUpdateManyWithoutStoreInput>
-  }
-
-  export type AdminStoreTermsAcceptanceScalarWhereInput = {
-    AND?: AdminStoreTermsAcceptanceScalarWhereInput | AdminStoreTermsAcceptanceScalarWhereInput[]
-    OR?: AdminStoreTermsAcceptanceScalarWhereInput[]
-    NOT?: AdminStoreTermsAcceptanceScalarWhereInput | AdminStoreTermsAcceptanceScalarWhereInput[]
-    id?: UuidFilter<"AdminStoreTermsAcceptance"> | string
-    storeId?: UuidFilter<"AdminStoreTermsAcceptance"> | string
-    termsVersionId?: UuidFilter<"AdminStoreTermsAcceptance"> | string
-    termsVersionCodeSnapshot?: StringFilter<"AdminStoreTermsAcceptance"> | string
-    termsChecksumSnapshot?: StringFilter<"AdminStoreTermsAcceptance"> | string
-    authorizedPersonName?: StringFilter<"AdminStoreTermsAcceptance"> | string
-    authorizedPersonRole?: StringNullableFilter<"AdminStoreTermsAcceptance"> | string | null
-    acceptedManually?: BoolFilter<"AdminStoreTermsAcceptance"> | boolean
-    acceptanceMethod?: StringFilter<"AdminStoreTermsAcceptance"> | string
-    acceptedAt?: DateTimeFilter<"AdminStoreTermsAcceptance"> | Date | string
-    recordedByAdminId?: UuidFilter<"AdminStoreTermsAcceptance"> | string
-    recordedByAdminName?: StringFilter<"AdminStoreTermsAcceptance"> | string
-    remarks?: StringNullableFilter<"AdminStoreTermsAcceptance"> | string | null
-  }
-
   export type CustomerCreateWithoutStoreMembershipsInput = {
     id?: string
     name: string
@@ -101301,24 +99253,8 @@ export namespace Prisma {
     code: string
     name: string
     branchArea: string
-    qrIdentifier?: string | null
+    qrIdentifier: string
     status?: $Enums.StoreStatus
-    ownerContactName?: string | null
-    phone?: string | null
-    email?: string | null
-    address?: string | null
-    latitude?: Decimal | DecimalJsLike | number | string | null
-    longitude?: Decimal | DecimalJsLike | number | string | null
-    storeType?: string | null
-    registrationType?: string | null
-    registrationNumber?: string | null
-    description?: string | null
-    statusReason?: string | null
-    statusUpdatedAt?: Date | string | null
-    statusUpdatedBy?: string | null
-    activatedAt?: Date | string | null
-    activatedBy?: string | null
-    onboardedByAdminId?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     productOfferings?: StoreProductOfferingCreateNestedManyWithoutStoreInput
@@ -101331,7 +99267,6 @@ export namespace Prisma {
     proposedStorePriceApprovals?: StorePriceApprovalCreateNestedManyWithoutProposedStoreInput
     previousStoreSourceChanges?: StoreSourceChangeCreateNestedManyWithoutPreviousStoreInput
     newStoreSourceChanges?: StoreSourceChangeCreateNestedManyWithoutNewStoreInput
-    termsAcceptances?: AdminStoreTermsAcceptanceCreateNestedManyWithoutStoreInput
   }
 
   export type StoreUncheckedCreateWithoutMembershipsInput = {
@@ -101339,24 +99274,8 @@ export namespace Prisma {
     code: string
     name: string
     branchArea: string
-    qrIdentifier?: string | null
+    qrIdentifier: string
     status?: $Enums.StoreStatus
-    ownerContactName?: string | null
-    phone?: string | null
-    email?: string | null
-    address?: string | null
-    latitude?: Decimal | DecimalJsLike | number | string | null
-    longitude?: Decimal | DecimalJsLike | number | string | null
-    storeType?: string | null
-    registrationType?: string | null
-    registrationNumber?: string | null
-    description?: string | null
-    statusReason?: string | null
-    statusUpdatedAt?: Date | string | null
-    statusUpdatedBy?: string | null
-    activatedAt?: Date | string | null
-    activatedBy?: string | null
-    onboardedByAdminId?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     productOfferings?: StoreProductOfferingUncheckedCreateNestedManyWithoutStoreInput
@@ -101369,7 +99288,6 @@ export namespace Prisma {
     proposedStorePriceApprovals?: StorePriceApprovalUncheckedCreateNestedManyWithoutProposedStoreInput
     previousStoreSourceChanges?: StoreSourceChangeUncheckedCreateNestedManyWithoutPreviousStoreInput
     newStoreSourceChanges?: StoreSourceChangeUncheckedCreateNestedManyWithoutNewStoreInput
-    termsAcceptances?: AdminStoreTermsAcceptanceUncheckedCreateNestedManyWithoutStoreInput
   }
 
   export type StoreCreateOrConnectWithoutMembershipsInput = {
@@ -101470,24 +99388,8 @@ export namespace Prisma {
     code?: StringFieldUpdateOperationsInput | string
     name?: StringFieldUpdateOperationsInput | string
     branchArea?: StringFieldUpdateOperationsInput | string
-    qrIdentifier?: NullableStringFieldUpdateOperationsInput | string | null
+    qrIdentifier?: StringFieldUpdateOperationsInput | string
     status?: EnumStoreStatusFieldUpdateOperationsInput | $Enums.StoreStatus
-    ownerContactName?: NullableStringFieldUpdateOperationsInput | string | null
-    phone?: NullableStringFieldUpdateOperationsInput | string | null
-    email?: NullableStringFieldUpdateOperationsInput | string | null
-    address?: NullableStringFieldUpdateOperationsInput | string | null
-    latitude?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
-    longitude?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
-    storeType?: NullableStringFieldUpdateOperationsInput | string | null
-    registrationType?: NullableStringFieldUpdateOperationsInput | string | null
-    registrationNumber?: NullableStringFieldUpdateOperationsInput | string | null
-    description?: NullableStringFieldUpdateOperationsInput | string | null
-    statusReason?: NullableStringFieldUpdateOperationsInput | string | null
-    statusUpdatedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-    statusUpdatedBy?: NullableStringFieldUpdateOperationsInput | string | null
-    activatedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-    activatedBy?: NullableStringFieldUpdateOperationsInput | string | null
-    onboardedByAdminId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     productOfferings?: StoreProductOfferingUpdateManyWithoutStoreNestedInput
@@ -101500,7 +99402,6 @@ export namespace Prisma {
     proposedStorePriceApprovals?: StorePriceApprovalUpdateManyWithoutProposedStoreNestedInput
     previousStoreSourceChanges?: StoreSourceChangeUpdateManyWithoutPreviousStoreNestedInput
     newStoreSourceChanges?: StoreSourceChangeUpdateManyWithoutNewStoreNestedInput
-    termsAcceptances?: AdminStoreTermsAcceptanceUpdateManyWithoutStoreNestedInput
   }
 
   export type StoreUncheckedUpdateWithoutMembershipsInput = {
@@ -101508,24 +99409,8 @@ export namespace Prisma {
     code?: StringFieldUpdateOperationsInput | string
     name?: StringFieldUpdateOperationsInput | string
     branchArea?: StringFieldUpdateOperationsInput | string
-    qrIdentifier?: NullableStringFieldUpdateOperationsInput | string | null
+    qrIdentifier?: StringFieldUpdateOperationsInput | string
     status?: EnumStoreStatusFieldUpdateOperationsInput | $Enums.StoreStatus
-    ownerContactName?: NullableStringFieldUpdateOperationsInput | string | null
-    phone?: NullableStringFieldUpdateOperationsInput | string | null
-    email?: NullableStringFieldUpdateOperationsInput | string | null
-    address?: NullableStringFieldUpdateOperationsInput | string | null
-    latitude?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
-    longitude?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
-    storeType?: NullableStringFieldUpdateOperationsInput | string | null
-    registrationType?: NullableStringFieldUpdateOperationsInput | string | null
-    registrationNumber?: NullableStringFieldUpdateOperationsInput | string | null
-    description?: NullableStringFieldUpdateOperationsInput | string | null
-    statusReason?: NullableStringFieldUpdateOperationsInput | string | null
-    statusUpdatedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-    statusUpdatedBy?: NullableStringFieldUpdateOperationsInput | string | null
-    activatedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-    activatedBy?: NullableStringFieldUpdateOperationsInput | string | null
-    onboardedByAdminId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     productOfferings?: StoreProductOfferingUncheckedUpdateManyWithoutStoreNestedInput
@@ -101538,7 +99423,6 @@ export namespace Prisma {
     proposedStorePriceApprovals?: StorePriceApprovalUncheckedUpdateManyWithoutProposedStoreNestedInput
     previousStoreSourceChanges?: StoreSourceChangeUncheckedUpdateManyWithoutPreviousStoreNestedInput
     newStoreSourceChanges?: StoreSourceChangeUncheckedUpdateManyWithoutNewStoreNestedInput
-    termsAcceptances?: AdminStoreTermsAcceptanceUncheckedUpdateManyWithoutStoreNestedInput
   }
 
   export type StoreMembershipRemovalRequestUpsertWithWhereUniqueWithoutMembershipInput = {
@@ -101964,24 +99848,8 @@ export namespace Prisma {
     code: string
     name: string
     branchArea: string
-    qrIdentifier?: string | null
+    qrIdentifier: string
     status?: $Enums.StoreStatus
-    ownerContactName?: string | null
-    phone?: string | null
-    email?: string | null
-    address?: string | null
-    latitude?: Decimal | DecimalJsLike | number | string | null
-    longitude?: Decimal | DecimalJsLike | number | string | null
-    storeType?: string | null
-    registrationType?: string | null
-    registrationNumber?: string | null
-    description?: string | null
-    statusReason?: string | null
-    statusUpdatedAt?: Date | string | null
-    statusUpdatedBy?: string | null
-    activatedAt?: Date | string | null
-    activatedBy?: string | null
-    onboardedByAdminId?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     memberships?: CustomerStoreMembershipCreateNestedManyWithoutStoreInput
@@ -101994,7 +99862,6 @@ export namespace Prisma {
     proposedStorePriceApprovals?: StorePriceApprovalCreateNestedManyWithoutProposedStoreInput
     previousStoreSourceChanges?: StoreSourceChangeCreateNestedManyWithoutPreviousStoreInput
     newStoreSourceChanges?: StoreSourceChangeCreateNestedManyWithoutNewStoreInput
-    termsAcceptances?: AdminStoreTermsAcceptanceCreateNestedManyWithoutStoreInput
   }
 
   export type StoreUncheckedCreateWithoutRecurringPricingExclusionsInput = {
@@ -102002,24 +99869,8 @@ export namespace Prisma {
     code: string
     name: string
     branchArea: string
-    qrIdentifier?: string | null
+    qrIdentifier: string
     status?: $Enums.StoreStatus
-    ownerContactName?: string | null
-    phone?: string | null
-    email?: string | null
-    address?: string | null
-    latitude?: Decimal | DecimalJsLike | number | string | null
-    longitude?: Decimal | DecimalJsLike | number | string | null
-    storeType?: string | null
-    registrationType?: string | null
-    registrationNumber?: string | null
-    description?: string | null
-    statusReason?: string | null
-    statusUpdatedAt?: Date | string | null
-    statusUpdatedBy?: string | null
-    activatedAt?: Date | string | null
-    activatedBy?: string | null
-    onboardedByAdminId?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     memberships?: CustomerStoreMembershipUncheckedCreateNestedManyWithoutStoreInput
@@ -102032,7 +99883,6 @@ export namespace Prisma {
     proposedStorePriceApprovals?: StorePriceApprovalUncheckedCreateNestedManyWithoutProposedStoreInput
     previousStoreSourceChanges?: StoreSourceChangeUncheckedCreateNestedManyWithoutPreviousStoreInput
     newStoreSourceChanges?: StoreSourceChangeUncheckedCreateNestedManyWithoutNewStoreInput
-    termsAcceptances?: AdminStoreTermsAcceptanceUncheckedCreateNestedManyWithoutStoreInput
   }
 
   export type StoreCreateOrConnectWithoutRecurringPricingExclusionsInput = {
@@ -102123,24 +99973,8 @@ export namespace Prisma {
     code?: StringFieldUpdateOperationsInput | string
     name?: StringFieldUpdateOperationsInput | string
     branchArea?: StringFieldUpdateOperationsInput | string
-    qrIdentifier?: NullableStringFieldUpdateOperationsInput | string | null
+    qrIdentifier?: StringFieldUpdateOperationsInput | string
     status?: EnumStoreStatusFieldUpdateOperationsInput | $Enums.StoreStatus
-    ownerContactName?: NullableStringFieldUpdateOperationsInput | string | null
-    phone?: NullableStringFieldUpdateOperationsInput | string | null
-    email?: NullableStringFieldUpdateOperationsInput | string | null
-    address?: NullableStringFieldUpdateOperationsInput | string | null
-    latitude?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
-    longitude?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
-    storeType?: NullableStringFieldUpdateOperationsInput | string | null
-    registrationType?: NullableStringFieldUpdateOperationsInput | string | null
-    registrationNumber?: NullableStringFieldUpdateOperationsInput | string | null
-    description?: NullableStringFieldUpdateOperationsInput | string | null
-    statusReason?: NullableStringFieldUpdateOperationsInput | string | null
-    statusUpdatedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-    statusUpdatedBy?: NullableStringFieldUpdateOperationsInput | string | null
-    activatedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-    activatedBy?: NullableStringFieldUpdateOperationsInput | string | null
-    onboardedByAdminId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     memberships?: CustomerStoreMembershipUpdateManyWithoutStoreNestedInput
@@ -102153,7 +99987,6 @@ export namespace Prisma {
     proposedStorePriceApprovals?: StorePriceApprovalUpdateManyWithoutProposedStoreNestedInput
     previousStoreSourceChanges?: StoreSourceChangeUpdateManyWithoutPreviousStoreNestedInput
     newStoreSourceChanges?: StoreSourceChangeUpdateManyWithoutNewStoreNestedInput
-    termsAcceptances?: AdminStoreTermsAcceptanceUpdateManyWithoutStoreNestedInput
   }
 
   export type StoreUncheckedUpdateWithoutRecurringPricingExclusionsInput = {
@@ -102161,24 +99994,8 @@ export namespace Prisma {
     code?: StringFieldUpdateOperationsInput | string
     name?: StringFieldUpdateOperationsInput | string
     branchArea?: StringFieldUpdateOperationsInput | string
-    qrIdentifier?: NullableStringFieldUpdateOperationsInput | string | null
+    qrIdentifier?: StringFieldUpdateOperationsInput | string
     status?: EnumStoreStatusFieldUpdateOperationsInput | $Enums.StoreStatus
-    ownerContactName?: NullableStringFieldUpdateOperationsInput | string | null
-    phone?: NullableStringFieldUpdateOperationsInput | string | null
-    email?: NullableStringFieldUpdateOperationsInput | string | null
-    address?: NullableStringFieldUpdateOperationsInput | string | null
-    latitude?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
-    longitude?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
-    storeType?: NullableStringFieldUpdateOperationsInput | string | null
-    registrationType?: NullableStringFieldUpdateOperationsInput | string | null
-    registrationNumber?: NullableStringFieldUpdateOperationsInput | string | null
-    description?: NullableStringFieldUpdateOperationsInput | string | null
-    statusReason?: NullableStringFieldUpdateOperationsInput | string | null
-    statusUpdatedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-    statusUpdatedBy?: NullableStringFieldUpdateOperationsInput | string | null
-    activatedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-    activatedBy?: NullableStringFieldUpdateOperationsInput | string | null
-    onboardedByAdminId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     memberships?: CustomerStoreMembershipUncheckedUpdateManyWithoutStoreNestedInput
@@ -102191,7 +100008,6 @@ export namespace Prisma {
     proposedStorePriceApprovals?: StorePriceApprovalUncheckedUpdateManyWithoutProposedStoreNestedInput
     previousStoreSourceChanges?: StoreSourceChangeUncheckedUpdateManyWithoutPreviousStoreNestedInput
     newStoreSourceChanges?: StoreSourceChangeUncheckedUpdateManyWithoutNewStoreNestedInput
-    termsAcceptances?: AdminStoreTermsAcceptanceUncheckedUpdateManyWithoutStoreNestedInput
   }
 
   export type StoreCreateWithoutProductOfferingsInput = {
@@ -102199,24 +100015,8 @@ export namespace Prisma {
     code: string
     name: string
     branchArea: string
-    qrIdentifier?: string | null
+    qrIdentifier: string
     status?: $Enums.StoreStatus
-    ownerContactName?: string | null
-    phone?: string | null
-    email?: string | null
-    address?: string | null
-    latitude?: Decimal | DecimalJsLike | number | string | null
-    longitude?: Decimal | DecimalJsLike | number | string | null
-    storeType?: string | null
-    registrationType?: string | null
-    registrationNumber?: string | null
-    description?: string | null
-    statusReason?: string | null
-    statusUpdatedAt?: Date | string | null
-    statusUpdatedBy?: string | null
-    activatedAt?: Date | string | null
-    activatedBy?: string | null
-    onboardedByAdminId?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     memberships?: CustomerStoreMembershipCreateNestedManyWithoutStoreInput
@@ -102229,7 +100029,6 @@ export namespace Prisma {
     proposedStorePriceApprovals?: StorePriceApprovalCreateNestedManyWithoutProposedStoreInput
     previousStoreSourceChanges?: StoreSourceChangeCreateNestedManyWithoutPreviousStoreInput
     newStoreSourceChanges?: StoreSourceChangeCreateNestedManyWithoutNewStoreInput
-    termsAcceptances?: AdminStoreTermsAcceptanceCreateNestedManyWithoutStoreInput
   }
 
   export type StoreUncheckedCreateWithoutProductOfferingsInput = {
@@ -102237,24 +100036,8 @@ export namespace Prisma {
     code: string
     name: string
     branchArea: string
-    qrIdentifier?: string | null
+    qrIdentifier: string
     status?: $Enums.StoreStatus
-    ownerContactName?: string | null
-    phone?: string | null
-    email?: string | null
-    address?: string | null
-    latitude?: Decimal | DecimalJsLike | number | string | null
-    longitude?: Decimal | DecimalJsLike | number | string | null
-    storeType?: string | null
-    registrationType?: string | null
-    registrationNumber?: string | null
-    description?: string | null
-    statusReason?: string | null
-    statusUpdatedAt?: Date | string | null
-    statusUpdatedBy?: string | null
-    activatedAt?: Date | string | null
-    activatedBy?: string | null
-    onboardedByAdminId?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     memberships?: CustomerStoreMembershipUncheckedCreateNestedManyWithoutStoreInput
@@ -102267,7 +100050,6 @@ export namespace Prisma {
     proposedStorePriceApprovals?: StorePriceApprovalUncheckedCreateNestedManyWithoutProposedStoreInput
     previousStoreSourceChanges?: StoreSourceChangeUncheckedCreateNestedManyWithoutPreviousStoreInput
     newStoreSourceChanges?: StoreSourceChangeUncheckedCreateNestedManyWithoutNewStoreInput
-    termsAcceptances?: AdminStoreTermsAcceptanceUncheckedCreateNestedManyWithoutStoreInput
   }
 
   export type StoreCreateOrConnectWithoutProductOfferingsInput = {
@@ -102476,23 +100258,6 @@ export namespace Prisma {
     reason: string
     status?: $Enums.StorePriceApprovalStatus
     customerNote?: string | null
-    purchaseItemRef?: string | null
-    orderReference?: string | null
-    originalStoreCode?: string | null
-    proposedStoreCode?: string | null
-    originalOfferingId?: string | null
-    orderTotalBefore?: Decimal | DecimalJsLike | number | string | null
-    orderTotalAfter?: Decimal | DecimalJsLike | number | string | null
-    isConnectedStore?: boolean | null
-    pricingContextStatus?: string | null
-    customerApprovalMethod?: string | null
-    customerApprovalReference?: string | null
-    decisionNotes?: string | null
-    requestedByAdminId?: string | null
-    requestedByAdminName?: string | null
-    requestedAt?: Date | string | null
-    decidedByAdminId?: string | null
-    decidedByAdminName?: string | null
     decidedAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -102522,23 +100287,6 @@ export namespace Prisma {
     reason: string
     status?: $Enums.StorePriceApprovalStatus
     customerNote?: string | null
-    purchaseItemRef?: string | null
-    orderReference?: string | null
-    originalStoreCode?: string | null
-    proposedStoreCode?: string | null
-    originalOfferingId?: string | null
-    orderTotalBefore?: Decimal | DecimalJsLike | number | string | null
-    orderTotalAfter?: Decimal | DecimalJsLike | number | string | null
-    isConnectedStore?: boolean | null
-    pricingContextStatus?: string | null
-    customerApprovalMethod?: string | null
-    customerApprovalReference?: string | null
-    decisionNotes?: string | null
-    requestedByAdminId?: string | null
-    requestedByAdminName?: string | null
-    requestedAt?: Date | string | null
-    decidedByAdminId?: string | null
-    decidedByAdminName?: string | null
     decidedAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -102556,24 +100304,11 @@ export namespace Prisma {
 
   export type StoreSourceChangeCreateWithoutPreviousStoreProductOfferingInput = {
     id?: string
-    changeType?: $Enums.StoreSourceChangeType | null
-    eventType?: string | null
-    purchaseItemRef?: string | null
-    orderReference?: string | null
-    previousStoreCode?: string | null
+    changeType: $Enums.StoreSourceChangeType
     previousStoreNameSnapshot?: string | null
-    newStoreCode?: string | null
     newStoreNameSnapshot: string
     previousPrice: Decimal | DecimalJsLike | number | string
     newPrice: Decimal | DecimalJsLike | number | string
-    quantity?: Decimal | DecimalJsLike | number | string | null
-    orderTotalBefore?: Decimal | DecimalJsLike | number | string | null
-    orderTotalAfter?: Decimal | DecimalJsLike | number | string | null
-    isConnectedStore?: boolean | null
-    pricingContextStatus?: string | null
-    approvalId?: string | null
-    actorAdminId?: string | null
-    actorName?: string | null
     reason?: string | null
     createdAt?: Date | string
     purchase?: PurchaseCreateNestedOneWithoutStoreSourceChangesInput
@@ -102589,29 +100324,16 @@ export namespace Prisma {
     id?: string
     purchaseId?: string | null
     bookingId?: string | null
-    changeType?: $Enums.StoreSourceChangeType | null
-    eventType?: string | null
-    purchaseItemRef?: string | null
-    orderReference?: string | null
+    changeType: $Enums.StoreSourceChangeType
     previousStoreId?: string | null
-    previousStoreCode?: string | null
     previousStoreNameSnapshot?: string | null
     newStoreId: string
-    newStoreCode?: string | null
     newStoreNameSnapshot: string
     newStoreProductOfferingId?: string | null
     previousStoreServiceOfferingId?: string | null
     newStoreServiceOfferingId?: string | null
     previousPrice: Decimal | DecimalJsLike | number | string
     newPrice: Decimal | DecimalJsLike | number | string
-    quantity?: Decimal | DecimalJsLike | number | string | null
-    orderTotalBefore?: Decimal | DecimalJsLike | number | string | null
-    orderTotalAfter?: Decimal | DecimalJsLike | number | string | null
-    isConnectedStore?: boolean | null
-    pricingContextStatus?: string | null
-    approvalId?: string | null
-    actorAdminId?: string | null
-    actorName?: string | null
     reason?: string | null
     createdAt?: Date | string
   }
@@ -102628,24 +100350,11 @@ export namespace Prisma {
 
   export type StoreSourceChangeCreateWithoutNewStoreProductOfferingInput = {
     id?: string
-    changeType?: $Enums.StoreSourceChangeType | null
-    eventType?: string | null
-    purchaseItemRef?: string | null
-    orderReference?: string | null
-    previousStoreCode?: string | null
+    changeType: $Enums.StoreSourceChangeType
     previousStoreNameSnapshot?: string | null
-    newStoreCode?: string | null
     newStoreNameSnapshot: string
     previousPrice: Decimal | DecimalJsLike | number | string
     newPrice: Decimal | DecimalJsLike | number | string
-    quantity?: Decimal | DecimalJsLike | number | string | null
-    orderTotalBefore?: Decimal | DecimalJsLike | number | string | null
-    orderTotalAfter?: Decimal | DecimalJsLike | number | string | null
-    isConnectedStore?: boolean | null
-    pricingContextStatus?: string | null
-    approvalId?: string | null
-    actorAdminId?: string | null
-    actorName?: string | null
     reason?: string | null
     createdAt?: Date | string
     purchase?: PurchaseCreateNestedOneWithoutStoreSourceChangesInput
@@ -102661,29 +100370,16 @@ export namespace Prisma {
     id?: string
     purchaseId?: string | null
     bookingId?: string | null
-    changeType?: $Enums.StoreSourceChangeType | null
-    eventType?: string | null
-    purchaseItemRef?: string | null
-    orderReference?: string | null
+    changeType: $Enums.StoreSourceChangeType
     previousStoreId?: string | null
-    previousStoreCode?: string | null
     previousStoreNameSnapshot?: string | null
     newStoreId: string
-    newStoreCode?: string | null
     newStoreNameSnapshot: string
     previousStoreProductOfferingId?: string | null
     previousStoreServiceOfferingId?: string | null
     newStoreServiceOfferingId?: string | null
     previousPrice: Decimal | DecimalJsLike | number | string
     newPrice: Decimal | DecimalJsLike | number | string
-    quantity?: Decimal | DecimalJsLike | number | string | null
-    orderTotalBefore?: Decimal | DecimalJsLike | number | string | null
-    orderTotalAfter?: Decimal | DecimalJsLike | number | string | null
-    isConnectedStore?: boolean | null
-    pricingContextStatus?: string | null
-    approvalId?: string | null
-    actorAdminId?: string | null
-    actorName?: string | null
     reason?: string | null
     createdAt?: Date | string
   }
@@ -102714,24 +100410,8 @@ export namespace Prisma {
     code?: StringFieldUpdateOperationsInput | string
     name?: StringFieldUpdateOperationsInput | string
     branchArea?: StringFieldUpdateOperationsInput | string
-    qrIdentifier?: NullableStringFieldUpdateOperationsInput | string | null
+    qrIdentifier?: StringFieldUpdateOperationsInput | string
     status?: EnumStoreStatusFieldUpdateOperationsInput | $Enums.StoreStatus
-    ownerContactName?: NullableStringFieldUpdateOperationsInput | string | null
-    phone?: NullableStringFieldUpdateOperationsInput | string | null
-    email?: NullableStringFieldUpdateOperationsInput | string | null
-    address?: NullableStringFieldUpdateOperationsInput | string | null
-    latitude?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
-    longitude?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
-    storeType?: NullableStringFieldUpdateOperationsInput | string | null
-    registrationType?: NullableStringFieldUpdateOperationsInput | string | null
-    registrationNumber?: NullableStringFieldUpdateOperationsInput | string | null
-    description?: NullableStringFieldUpdateOperationsInput | string | null
-    statusReason?: NullableStringFieldUpdateOperationsInput | string | null
-    statusUpdatedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-    statusUpdatedBy?: NullableStringFieldUpdateOperationsInput | string | null
-    activatedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-    activatedBy?: NullableStringFieldUpdateOperationsInput | string | null
-    onboardedByAdminId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     memberships?: CustomerStoreMembershipUpdateManyWithoutStoreNestedInput
@@ -102744,7 +100424,6 @@ export namespace Prisma {
     proposedStorePriceApprovals?: StorePriceApprovalUpdateManyWithoutProposedStoreNestedInput
     previousStoreSourceChanges?: StoreSourceChangeUpdateManyWithoutPreviousStoreNestedInput
     newStoreSourceChanges?: StoreSourceChangeUpdateManyWithoutNewStoreNestedInput
-    termsAcceptances?: AdminStoreTermsAcceptanceUpdateManyWithoutStoreNestedInput
   }
 
   export type StoreUncheckedUpdateWithoutProductOfferingsInput = {
@@ -102752,24 +100431,8 @@ export namespace Prisma {
     code?: StringFieldUpdateOperationsInput | string
     name?: StringFieldUpdateOperationsInput | string
     branchArea?: StringFieldUpdateOperationsInput | string
-    qrIdentifier?: NullableStringFieldUpdateOperationsInput | string | null
+    qrIdentifier?: StringFieldUpdateOperationsInput | string
     status?: EnumStoreStatusFieldUpdateOperationsInput | $Enums.StoreStatus
-    ownerContactName?: NullableStringFieldUpdateOperationsInput | string | null
-    phone?: NullableStringFieldUpdateOperationsInput | string | null
-    email?: NullableStringFieldUpdateOperationsInput | string | null
-    address?: NullableStringFieldUpdateOperationsInput | string | null
-    latitude?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
-    longitude?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
-    storeType?: NullableStringFieldUpdateOperationsInput | string | null
-    registrationType?: NullableStringFieldUpdateOperationsInput | string | null
-    registrationNumber?: NullableStringFieldUpdateOperationsInput | string | null
-    description?: NullableStringFieldUpdateOperationsInput | string | null
-    statusReason?: NullableStringFieldUpdateOperationsInput | string | null
-    statusUpdatedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-    statusUpdatedBy?: NullableStringFieldUpdateOperationsInput | string | null
-    activatedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-    activatedBy?: NullableStringFieldUpdateOperationsInput | string | null
-    onboardedByAdminId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     memberships?: CustomerStoreMembershipUncheckedUpdateManyWithoutStoreNestedInput
@@ -102782,7 +100445,6 @@ export namespace Prisma {
     proposedStorePriceApprovals?: StorePriceApprovalUncheckedUpdateManyWithoutProposedStoreNestedInput
     previousStoreSourceChanges?: StoreSourceChangeUncheckedUpdateManyWithoutPreviousStoreNestedInput
     newStoreSourceChanges?: StoreSourceChangeUncheckedUpdateManyWithoutNewStoreNestedInput
-    termsAcceptances?: AdminStoreTermsAcceptanceUncheckedUpdateManyWithoutStoreNestedInput
   }
 
   export type ProductUpsertWithoutStoreOfferingsInput = {
@@ -102933,24 +100595,8 @@ export namespace Prisma {
     code: string
     name: string
     branchArea: string
-    qrIdentifier?: string | null
+    qrIdentifier: string
     status?: $Enums.StoreStatus
-    ownerContactName?: string | null
-    phone?: string | null
-    email?: string | null
-    address?: string | null
-    latitude?: Decimal | DecimalJsLike | number | string | null
-    longitude?: Decimal | DecimalJsLike | number | string | null
-    storeType?: string | null
-    registrationType?: string | null
-    registrationNumber?: string | null
-    description?: string | null
-    statusReason?: string | null
-    statusUpdatedAt?: Date | string | null
-    statusUpdatedBy?: string | null
-    activatedAt?: Date | string | null
-    activatedBy?: string | null
-    onboardedByAdminId?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     memberships?: CustomerStoreMembershipCreateNestedManyWithoutStoreInput
@@ -102963,7 +100609,6 @@ export namespace Prisma {
     proposedStorePriceApprovals?: StorePriceApprovalCreateNestedManyWithoutProposedStoreInput
     previousStoreSourceChanges?: StoreSourceChangeCreateNestedManyWithoutPreviousStoreInput
     newStoreSourceChanges?: StoreSourceChangeCreateNestedManyWithoutNewStoreInput
-    termsAcceptances?: AdminStoreTermsAcceptanceCreateNestedManyWithoutStoreInput
   }
 
   export type StoreUncheckedCreateWithoutServiceOfferingsInput = {
@@ -102971,24 +100616,8 @@ export namespace Prisma {
     code: string
     name: string
     branchArea: string
-    qrIdentifier?: string | null
+    qrIdentifier: string
     status?: $Enums.StoreStatus
-    ownerContactName?: string | null
-    phone?: string | null
-    email?: string | null
-    address?: string | null
-    latitude?: Decimal | DecimalJsLike | number | string | null
-    longitude?: Decimal | DecimalJsLike | number | string | null
-    storeType?: string | null
-    registrationType?: string | null
-    registrationNumber?: string | null
-    description?: string | null
-    statusReason?: string | null
-    statusUpdatedAt?: Date | string | null
-    statusUpdatedBy?: string | null
-    activatedAt?: Date | string | null
-    activatedBy?: string | null
-    onboardedByAdminId?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     memberships?: CustomerStoreMembershipUncheckedCreateNestedManyWithoutStoreInput
@@ -103001,7 +100630,6 @@ export namespace Prisma {
     proposedStorePriceApprovals?: StorePriceApprovalUncheckedCreateNestedManyWithoutProposedStoreInput
     previousStoreSourceChanges?: StoreSourceChangeUncheckedCreateNestedManyWithoutPreviousStoreInput
     newStoreSourceChanges?: StoreSourceChangeUncheckedCreateNestedManyWithoutNewStoreInput
-    termsAcceptances?: AdminStoreTermsAcceptanceUncheckedCreateNestedManyWithoutStoreInput
   }
 
   export type StoreCreateOrConnectWithoutServiceOfferingsInput = {
@@ -103122,23 +100750,6 @@ export namespace Prisma {
     reason: string
     status?: $Enums.StorePriceApprovalStatus
     customerNote?: string | null
-    purchaseItemRef?: string | null
-    orderReference?: string | null
-    originalStoreCode?: string | null
-    proposedStoreCode?: string | null
-    originalOfferingId?: string | null
-    orderTotalBefore?: Decimal | DecimalJsLike | number | string | null
-    orderTotalAfter?: Decimal | DecimalJsLike | number | string | null
-    isConnectedStore?: boolean | null
-    pricingContextStatus?: string | null
-    customerApprovalMethod?: string | null
-    customerApprovalReference?: string | null
-    decisionNotes?: string | null
-    requestedByAdminId?: string | null
-    requestedByAdminName?: string | null
-    requestedAt?: Date | string | null
-    decidedByAdminId?: string | null
-    decidedByAdminName?: string | null
     decidedAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -103168,23 +100779,6 @@ export namespace Prisma {
     reason: string
     status?: $Enums.StorePriceApprovalStatus
     customerNote?: string | null
-    purchaseItemRef?: string | null
-    orderReference?: string | null
-    originalStoreCode?: string | null
-    proposedStoreCode?: string | null
-    originalOfferingId?: string | null
-    orderTotalBefore?: Decimal | DecimalJsLike | number | string | null
-    orderTotalAfter?: Decimal | DecimalJsLike | number | string | null
-    isConnectedStore?: boolean | null
-    pricingContextStatus?: string | null
-    customerApprovalMethod?: string | null
-    customerApprovalReference?: string | null
-    decisionNotes?: string | null
-    requestedByAdminId?: string | null
-    requestedByAdminName?: string | null
-    requestedAt?: Date | string | null
-    decidedByAdminId?: string | null
-    decidedByAdminName?: string | null
     decidedAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -103202,24 +100796,11 @@ export namespace Prisma {
 
   export type StoreSourceChangeCreateWithoutPreviousStoreServiceOfferingInput = {
     id?: string
-    changeType?: $Enums.StoreSourceChangeType | null
-    eventType?: string | null
-    purchaseItemRef?: string | null
-    orderReference?: string | null
-    previousStoreCode?: string | null
+    changeType: $Enums.StoreSourceChangeType
     previousStoreNameSnapshot?: string | null
-    newStoreCode?: string | null
     newStoreNameSnapshot: string
     previousPrice: Decimal | DecimalJsLike | number | string
     newPrice: Decimal | DecimalJsLike | number | string
-    quantity?: Decimal | DecimalJsLike | number | string | null
-    orderTotalBefore?: Decimal | DecimalJsLike | number | string | null
-    orderTotalAfter?: Decimal | DecimalJsLike | number | string | null
-    isConnectedStore?: boolean | null
-    pricingContextStatus?: string | null
-    approvalId?: string | null
-    actorAdminId?: string | null
-    actorName?: string | null
     reason?: string | null
     createdAt?: Date | string
     purchase?: PurchaseCreateNestedOneWithoutStoreSourceChangesInput
@@ -103235,29 +100816,16 @@ export namespace Prisma {
     id?: string
     purchaseId?: string | null
     bookingId?: string | null
-    changeType?: $Enums.StoreSourceChangeType | null
-    eventType?: string | null
-    purchaseItemRef?: string | null
-    orderReference?: string | null
+    changeType: $Enums.StoreSourceChangeType
     previousStoreId?: string | null
-    previousStoreCode?: string | null
     previousStoreNameSnapshot?: string | null
     newStoreId: string
-    newStoreCode?: string | null
     newStoreNameSnapshot: string
     previousStoreProductOfferingId?: string | null
     newStoreProductOfferingId?: string | null
     newStoreServiceOfferingId?: string | null
     previousPrice: Decimal | DecimalJsLike | number | string
     newPrice: Decimal | DecimalJsLike | number | string
-    quantity?: Decimal | DecimalJsLike | number | string | null
-    orderTotalBefore?: Decimal | DecimalJsLike | number | string | null
-    orderTotalAfter?: Decimal | DecimalJsLike | number | string | null
-    isConnectedStore?: boolean | null
-    pricingContextStatus?: string | null
-    approvalId?: string | null
-    actorAdminId?: string | null
-    actorName?: string | null
     reason?: string | null
     createdAt?: Date | string
   }
@@ -103274,24 +100842,11 @@ export namespace Prisma {
 
   export type StoreSourceChangeCreateWithoutNewStoreServiceOfferingInput = {
     id?: string
-    changeType?: $Enums.StoreSourceChangeType | null
-    eventType?: string | null
-    purchaseItemRef?: string | null
-    orderReference?: string | null
-    previousStoreCode?: string | null
+    changeType: $Enums.StoreSourceChangeType
     previousStoreNameSnapshot?: string | null
-    newStoreCode?: string | null
     newStoreNameSnapshot: string
     previousPrice: Decimal | DecimalJsLike | number | string
     newPrice: Decimal | DecimalJsLike | number | string
-    quantity?: Decimal | DecimalJsLike | number | string | null
-    orderTotalBefore?: Decimal | DecimalJsLike | number | string | null
-    orderTotalAfter?: Decimal | DecimalJsLike | number | string | null
-    isConnectedStore?: boolean | null
-    pricingContextStatus?: string | null
-    approvalId?: string | null
-    actorAdminId?: string | null
-    actorName?: string | null
     reason?: string | null
     createdAt?: Date | string
     purchase?: PurchaseCreateNestedOneWithoutStoreSourceChangesInput
@@ -103307,29 +100862,16 @@ export namespace Prisma {
     id?: string
     purchaseId?: string | null
     bookingId?: string | null
-    changeType?: $Enums.StoreSourceChangeType | null
-    eventType?: string | null
-    purchaseItemRef?: string | null
-    orderReference?: string | null
+    changeType: $Enums.StoreSourceChangeType
     previousStoreId?: string | null
-    previousStoreCode?: string | null
     previousStoreNameSnapshot?: string | null
     newStoreId: string
-    newStoreCode?: string | null
     newStoreNameSnapshot: string
     previousStoreProductOfferingId?: string | null
     newStoreProductOfferingId?: string | null
     previousStoreServiceOfferingId?: string | null
     previousPrice: Decimal | DecimalJsLike | number | string
     newPrice: Decimal | DecimalJsLike | number | string
-    quantity?: Decimal | DecimalJsLike | number | string | null
-    orderTotalBefore?: Decimal | DecimalJsLike | number | string | null
-    orderTotalAfter?: Decimal | DecimalJsLike | number | string | null
-    isConnectedStore?: boolean | null
-    pricingContextStatus?: string | null
-    approvalId?: string | null
-    actorAdminId?: string | null
-    actorName?: string | null
     reason?: string | null
     createdAt?: Date | string
   }
@@ -103360,24 +100902,8 @@ export namespace Prisma {
     code?: StringFieldUpdateOperationsInput | string
     name?: StringFieldUpdateOperationsInput | string
     branchArea?: StringFieldUpdateOperationsInput | string
-    qrIdentifier?: NullableStringFieldUpdateOperationsInput | string | null
+    qrIdentifier?: StringFieldUpdateOperationsInput | string
     status?: EnumStoreStatusFieldUpdateOperationsInput | $Enums.StoreStatus
-    ownerContactName?: NullableStringFieldUpdateOperationsInput | string | null
-    phone?: NullableStringFieldUpdateOperationsInput | string | null
-    email?: NullableStringFieldUpdateOperationsInput | string | null
-    address?: NullableStringFieldUpdateOperationsInput | string | null
-    latitude?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
-    longitude?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
-    storeType?: NullableStringFieldUpdateOperationsInput | string | null
-    registrationType?: NullableStringFieldUpdateOperationsInput | string | null
-    registrationNumber?: NullableStringFieldUpdateOperationsInput | string | null
-    description?: NullableStringFieldUpdateOperationsInput | string | null
-    statusReason?: NullableStringFieldUpdateOperationsInput | string | null
-    statusUpdatedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-    statusUpdatedBy?: NullableStringFieldUpdateOperationsInput | string | null
-    activatedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-    activatedBy?: NullableStringFieldUpdateOperationsInput | string | null
-    onboardedByAdminId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     memberships?: CustomerStoreMembershipUpdateManyWithoutStoreNestedInput
@@ -103390,7 +100916,6 @@ export namespace Prisma {
     proposedStorePriceApprovals?: StorePriceApprovalUpdateManyWithoutProposedStoreNestedInput
     previousStoreSourceChanges?: StoreSourceChangeUpdateManyWithoutPreviousStoreNestedInput
     newStoreSourceChanges?: StoreSourceChangeUpdateManyWithoutNewStoreNestedInput
-    termsAcceptances?: AdminStoreTermsAcceptanceUpdateManyWithoutStoreNestedInput
   }
 
   export type StoreUncheckedUpdateWithoutServiceOfferingsInput = {
@@ -103398,24 +100923,8 @@ export namespace Prisma {
     code?: StringFieldUpdateOperationsInput | string
     name?: StringFieldUpdateOperationsInput | string
     branchArea?: StringFieldUpdateOperationsInput | string
-    qrIdentifier?: NullableStringFieldUpdateOperationsInput | string | null
+    qrIdentifier?: StringFieldUpdateOperationsInput | string
     status?: EnumStoreStatusFieldUpdateOperationsInput | $Enums.StoreStatus
-    ownerContactName?: NullableStringFieldUpdateOperationsInput | string | null
-    phone?: NullableStringFieldUpdateOperationsInput | string | null
-    email?: NullableStringFieldUpdateOperationsInput | string | null
-    address?: NullableStringFieldUpdateOperationsInput | string | null
-    latitude?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
-    longitude?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
-    storeType?: NullableStringFieldUpdateOperationsInput | string | null
-    registrationType?: NullableStringFieldUpdateOperationsInput | string | null
-    registrationNumber?: NullableStringFieldUpdateOperationsInput | string | null
-    description?: NullableStringFieldUpdateOperationsInput | string | null
-    statusReason?: NullableStringFieldUpdateOperationsInput | string | null
-    statusUpdatedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-    statusUpdatedBy?: NullableStringFieldUpdateOperationsInput | string | null
-    activatedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-    activatedBy?: NullableStringFieldUpdateOperationsInput | string | null
-    onboardedByAdminId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     memberships?: CustomerStoreMembershipUncheckedUpdateManyWithoutStoreNestedInput
@@ -103428,7 +100937,6 @@ export namespace Prisma {
     proposedStorePriceApprovals?: StorePriceApprovalUncheckedUpdateManyWithoutProposedStoreNestedInput
     previousStoreSourceChanges?: StoreSourceChangeUncheckedUpdateManyWithoutPreviousStoreNestedInput
     newStoreSourceChanges?: StoreSourceChangeUncheckedUpdateManyWithoutNewStoreNestedInput
-    termsAcceptances?: AdminStoreTermsAcceptanceUncheckedUpdateManyWithoutStoreNestedInput
   }
 
   export type ServiceUpsertWithoutStoreOfferingsInput = {
@@ -103708,24 +101216,8 @@ export namespace Prisma {
     code: string
     name: string
     branchArea: string
-    qrIdentifier?: string | null
+    qrIdentifier: string
     status?: $Enums.StoreStatus
-    ownerContactName?: string | null
-    phone?: string | null
-    email?: string | null
-    address?: string | null
-    latitude?: Decimal | DecimalJsLike | number | string | null
-    longitude?: Decimal | DecimalJsLike | number | string | null
-    storeType?: string | null
-    registrationType?: string | null
-    registrationNumber?: string | null
-    description?: string | null
-    statusReason?: string | null
-    statusUpdatedAt?: Date | string | null
-    statusUpdatedBy?: string | null
-    activatedAt?: Date | string | null
-    activatedBy?: string | null
-    onboardedByAdminId?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     memberships?: CustomerStoreMembershipCreateNestedManyWithoutStoreInput
@@ -103738,7 +101230,6 @@ export namespace Prisma {
     proposedStorePriceApprovals?: StorePriceApprovalCreateNestedManyWithoutProposedStoreInput
     previousStoreSourceChanges?: StoreSourceChangeCreateNestedManyWithoutPreviousStoreInput
     newStoreSourceChanges?: StoreSourceChangeCreateNestedManyWithoutNewStoreInput
-    termsAcceptances?: AdminStoreTermsAcceptanceCreateNestedManyWithoutStoreInput
   }
 
   export type StoreUncheckedCreateWithoutOriginalStorePriceApprovalsInput = {
@@ -103746,24 +101237,8 @@ export namespace Prisma {
     code: string
     name: string
     branchArea: string
-    qrIdentifier?: string | null
+    qrIdentifier: string
     status?: $Enums.StoreStatus
-    ownerContactName?: string | null
-    phone?: string | null
-    email?: string | null
-    address?: string | null
-    latitude?: Decimal | DecimalJsLike | number | string | null
-    longitude?: Decimal | DecimalJsLike | number | string | null
-    storeType?: string | null
-    registrationType?: string | null
-    registrationNumber?: string | null
-    description?: string | null
-    statusReason?: string | null
-    statusUpdatedAt?: Date | string | null
-    statusUpdatedBy?: string | null
-    activatedAt?: Date | string | null
-    activatedBy?: string | null
-    onboardedByAdminId?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     memberships?: CustomerStoreMembershipUncheckedCreateNestedManyWithoutStoreInput
@@ -103776,7 +101251,6 @@ export namespace Prisma {
     proposedStorePriceApprovals?: StorePriceApprovalUncheckedCreateNestedManyWithoutProposedStoreInput
     previousStoreSourceChanges?: StoreSourceChangeUncheckedCreateNestedManyWithoutPreviousStoreInput
     newStoreSourceChanges?: StoreSourceChangeUncheckedCreateNestedManyWithoutNewStoreInput
-    termsAcceptances?: AdminStoreTermsAcceptanceUncheckedCreateNestedManyWithoutStoreInput
   }
 
   export type StoreCreateOrConnectWithoutOriginalStorePriceApprovalsInput = {
@@ -103789,24 +101263,8 @@ export namespace Prisma {
     code: string
     name: string
     branchArea: string
-    qrIdentifier?: string | null
+    qrIdentifier: string
     status?: $Enums.StoreStatus
-    ownerContactName?: string | null
-    phone?: string | null
-    email?: string | null
-    address?: string | null
-    latitude?: Decimal | DecimalJsLike | number | string | null
-    longitude?: Decimal | DecimalJsLike | number | string | null
-    storeType?: string | null
-    registrationType?: string | null
-    registrationNumber?: string | null
-    description?: string | null
-    statusReason?: string | null
-    statusUpdatedAt?: Date | string | null
-    statusUpdatedBy?: string | null
-    activatedAt?: Date | string | null
-    activatedBy?: string | null
-    onboardedByAdminId?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     memberships?: CustomerStoreMembershipCreateNestedManyWithoutStoreInput
@@ -103819,7 +101277,6 @@ export namespace Prisma {
     originalStorePriceApprovals?: StorePriceApprovalCreateNestedManyWithoutOriginalStoreInput
     previousStoreSourceChanges?: StoreSourceChangeCreateNestedManyWithoutPreviousStoreInput
     newStoreSourceChanges?: StoreSourceChangeCreateNestedManyWithoutNewStoreInput
-    termsAcceptances?: AdminStoreTermsAcceptanceCreateNestedManyWithoutStoreInput
   }
 
   export type StoreUncheckedCreateWithoutProposedStorePriceApprovalsInput = {
@@ -103827,24 +101284,8 @@ export namespace Prisma {
     code: string
     name: string
     branchArea: string
-    qrIdentifier?: string | null
+    qrIdentifier: string
     status?: $Enums.StoreStatus
-    ownerContactName?: string | null
-    phone?: string | null
-    email?: string | null
-    address?: string | null
-    latitude?: Decimal | DecimalJsLike | number | string | null
-    longitude?: Decimal | DecimalJsLike | number | string | null
-    storeType?: string | null
-    registrationType?: string | null
-    registrationNumber?: string | null
-    description?: string | null
-    statusReason?: string | null
-    statusUpdatedAt?: Date | string | null
-    statusUpdatedBy?: string | null
-    activatedAt?: Date | string | null
-    activatedBy?: string | null
-    onboardedByAdminId?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     memberships?: CustomerStoreMembershipUncheckedCreateNestedManyWithoutStoreInput
@@ -103857,7 +101298,6 @@ export namespace Prisma {
     originalStorePriceApprovals?: StorePriceApprovalUncheckedCreateNestedManyWithoutOriginalStoreInput
     previousStoreSourceChanges?: StoreSourceChangeUncheckedCreateNestedManyWithoutPreviousStoreInput
     newStoreSourceChanges?: StoreSourceChangeUncheckedCreateNestedManyWithoutNewStoreInput
-    termsAcceptances?: AdminStoreTermsAcceptanceUncheckedCreateNestedManyWithoutStoreInput
   }
 
   export type StoreCreateOrConnectWithoutProposedStorePriceApprovalsInput = {
@@ -103870,8 +101310,6 @@ export namespace Prisma {
     basePrice: Decimal | DecimalJsLike | number | string
     isAvailable?: boolean
     isActive?: boolean
-    availabilityStatus?: $Enums.OfferingAvailabilityStatus | null
-    storeAttributes?: JsonNullValueInput | InputJsonValue
     createdAt?: Date | string
     updatedAt?: Date | string
     store: StoreCreateNestedOneWithoutProductOfferingsInput
@@ -103889,8 +101327,6 @@ export namespace Prisma {
     basePrice: Decimal | DecimalJsLike | number | string
     isAvailable?: boolean
     isActive?: boolean
-    availabilityStatus?: $Enums.OfferingAvailabilityStatus | null
-    storeAttributes?: JsonNullValueInput | InputJsonValue
     createdAt?: Date | string
     updatedAt?: Date | string
     purchases?: PurchaseUncheckedCreateNestedManyWithoutStoreProductOfferingInput
@@ -103909,9 +101345,6 @@ export namespace Prisma {
     storePrice: Decimal | DecimalJsLike | number | string
     isAvailable?: boolean
     isActive?: boolean
-    availabilityStatus?: $Enums.OfferingAvailabilityStatus | null
-    offeringNotes?: string
-    serviceConfig?: JsonNullValueInput | InputJsonValue
     createdAt?: Date | string
     updatedAt?: Date | string
     store: StoreCreateNestedOneWithoutServiceOfferingsInput
@@ -103928,9 +101361,6 @@ export namespace Prisma {
     storePrice: Decimal | DecimalJsLike | number | string
     isAvailable?: boolean
     isActive?: boolean
-    availabilityStatus?: $Enums.OfferingAvailabilityStatus | null
-    offeringNotes?: string
-    serviceConfig?: JsonNullValueInput | InputJsonValue
     createdAt?: Date | string
     updatedAt?: Date | string
     bookings?: BookingUncheckedCreateNestedManyWithoutStoreServiceOfferingInput
@@ -104136,24 +101566,8 @@ export namespace Prisma {
     code?: StringFieldUpdateOperationsInput | string
     name?: StringFieldUpdateOperationsInput | string
     branchArea?: StringFieldUpdateOperationsInput | string
-    qrIdentifier?: NullableStringFieldUpdateOperationsInput | string | null
+    qrIdentifier?: StringFieldUpdateOperationsInput | string
     status?: EnumStoreStatusFieldUpdateOperationsInput | $Enums.StoreStatus
-    ownerContactName?: NullableStringFieldUpdateOperationsInput | string | null
-    phone?: NullableStringFieldUpdateOperationsInput | string | null
-    email?: NullableStringFieldUpdateOperationsInput | string | null
-    address?: NullableStringFieldUpdateOperationsInput | string | null
-    latitude?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
-    longitude?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
-    storeType?: NullableStringFieldUpdateOperationsInput | string | null
-    registrationType?: NullableStringFieldUpdateOperationsInput | string | null
-    registrationNumber?: NullableStringFieldUpdateOperationsInput | string | null
-    description?: NullableStringFieldUpdateOperationsInput | string | null
-    statusReason?: NullableStringFieldUpdateOperationsInput | string | null
-    statusUpdatedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-    statusUpdatedBy?: NullableStringFieldUpdateOperationsInput | string | null
-    activatedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-    activatedBy?: NullableStringFieldUpdateOperationsInput | string | null
-    onboardedByAdminId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     memberships?: CustomerStoreMembershipUpdateManyWithoutStoreNestedInput
@@ -104166,7 +101580,6 @@ export namespace Prisma {
     proposedStorePriceApprovals?: StorePriceApprovalUpdateManyWithoutProposedStoreNestedInput
     previousStoreSourceChanges?: StoreSourceChangeUpdateManyWithoutPreviousStoreNestedInput
     newStoreSourceChanges?: StoreSourceChangeUpdateManyWithoutNewStoreNestedInput
-    termsAcceptances?: AdminStoreTermsAcceptanceUpdateManyWithoutStoreNestedInput
   }
 
   export type StoreUncheckedUpdateWithoutOriginalStorePriceApprovalsInput = {
@@ -104174,24 +101587,8 @@ export namespace Prisma {
     code?: StringFieldUpdateOperationsInput | string
     name?: StringFieldUpdateOperationsInput | string
     branchArea?: StringFieldUpdateOperationsInput | string
-    qrIdentifier?: NullableStringFieldUpdateOperationsInput | string | null
+    qrIdentifier?: StringFieldUpdateOperationsInput | string
     status?: EnumStoreStatusFieldUpdateOperationsInput | $Enums.StoreStatus
-    ownerContactName?: NullableStringFieldUpdateOperationsInput | string | null
-    phone?: NullableStringFieldUpdateOperationsInput | string | null
-    email?: NullableStringFieldUpdateOperationsInput | string | null
-    address?: NullableStringFieldUpdateOperationsInput | string | null
-    latitude?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
-    longitude?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
-    storeType?: NullableStringFieldUpdateOperationsInput | string | null
-    registrationType?: NullableStringFieldUpdateOperationsInput | string | null
-    registrationNumber?: NullableStringFieldUpdateOperationsInput | string | null
-    description?: NullableStringFieldUpdateOperationsInput | string | null
-    statusReason?: NullableStringFieldUpdateOperationsInput | string | null
-    statusUpdatedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-    statusUpdatedBy?: NullableStringFieldUpdateOperationsInput | string | null
-    activatedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-    activatedBy?: NullableStringFieldUpdateOperationsInput | string | null
-    onboardedByAdminId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     memberships?: CustomerStoreMembershipUncheckedUpdateManyWithoutStoreNestedInput
@@ -104204,7 +101601,6 @@ export namespace Prisma {
     proposedStorePriceApprovals?: StorePriceApprovalUncheckedUpdateManyWithoutProposedStoreNestedInput
     previousStoreSourceChanges?: StoreSourceChangeUncheckedUpdateManyWithoutPreviousStoreNestedInput
     newStoreSourceChanges?: StoreSourceChangeUncheckedUpdateManyWithoutNewStoreNestedInput
-    termsAcceptances?: AdminStoreTermsAcceptanceUncheckedUpdateManyWithoutStoreNestedInput
   }
 
   export type StoreUpsertWithoutProposedStorePriceApprovalsInput = {
@@ -104223,24 +101619,8 @@ export namespace Prisma {
     code?: StringFieldUpdateOperationsInput | string
     name?: StringFieldUpdateOperationsInput | string
     branchArea?: StringFieldUpdateOperationsInput | string
-    qrIdentifier?: NullableStringFieldUpdateOperationsInput | string | null
+    qrIdentifier?: StringFieldUpdateOperationsInput | string
     status?: EnumStoreStatusFieldUpdateOperationsInput | $Enums.StoreStatus
-    ownerContactName?: NullableStringFieldUpdateOperationsInput | string | null
-    phone?: NullableStringFieldUpdateOperationsInput | string | null
-    email?: NullableStringFieldUpdateOperationsInput | string | null
-    address?: NullableStringFieldUpdateOperationsInput | string | null
-    latitude?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
-    longitude?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
-    storeType?: NullableStringFieldUpdateOperationsInput | string | null
-    registrationType?: NullableStringFieldUpdateOperationsInput | string | null
-    registrationNumber?: NullableStringFieldUpdateOperationsInput | string | null
-    description?: NullableStringFieldUpdateOperationsInput | string | null
-    statusReason?: NullableStringFieldUpdateOperationsInput | string | null
-    statusUpdatedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-    statusUpdatedBy?: NullableStringFieldUpdateOperationsInput | string | null
-    activatedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-    activatedBy?: NullableStringFieldUpdateOperationsInput | string | null
-    onboardedByAdminId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     memberships?: CustomerStoreMembershipUpdateManyWithoutStoreNestedInput
@@ -104253,7 +101633,6 @@ export namespace Prisma {
     originalStorePriceApprovals?: StorePriceApprovalUpdateManyWithoutOriginalStoreNestedInput
     previousStoreSourceChanges?: StoreSourceChangeUpdateManyWithoutPreviousStoreNestedInput
     newStoreSourceChanges?: StoreSourceChangeUpdateManyWithoutNewStoreNestedInput
-    termsAcceptances?: AdminStoreTermsAcceptanceUpdateManyWithoutStoreNestedInput
   }
 
   export type StoreUncheckedUpdateWithoutProposedStorePriceApprovalsInput = {
@@ -104261,24 +101640,8 @@ export namespace Prisma {
     code?: StringFieldUpdateOperationsInput | string
     name?: StringFieldUpdateOperationsInput | string
     branchArea?: StringFieldUpdateOperationsInput | string
-    qrIdentifier?: NullableStringFieldUpdateOperationsInput | string | null
+    qrIdentifier?: StringFieldUpdateOperationsInput | string
     status?: EnumStoreStatusFieldUpdateOperationsInput | $Enums.StoreStatus
-    ownerContactName?: NullableStringFieldUpdateOperationsInput | string | null
-    phone?: NullableStringFieldUpdateOperationsInput | string | null
-    email?: NullableStringFieldUpdateOperationsInput | string | null
-    address?: NullableStringFieldUpdateOperationsInput | string | null
-    latitude?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
-    longitude?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
-    storeType?: NullableStringFieldUpdateOperationsInput | string | null
-    registrationType?: NullableStringFieldUpdateOperationsInput | string | null
-    registrationNumber?: NullableStringFieldUpdateOperationsInput | string | null
-    description?: NullableStringFieldUpdateOperationsInput | string | null
-    statusReason?: NullableStringFieldUpdateOperationsInput | string | null
-    statusUpdatedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-    statusUpdatedBy?: NullableStringFieldUpdateOperationsInput | string | null
-    activatedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-    activatedBy?: NullableStringFieldUpdateOperationsInput | string | null
-    onboardedByAdminId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     memberships?: CustomerStoreMembershipUncheckedUpdateManyWithoutStoreNestedInput
@@ -104291,7 +101654,6 @@ export namespace Prisma {
     originalStorePriceApprovals?: StorePriceApprovalUncheckedUpdateManyWithoutOriginalStoreNestedInput
     previousStoreSourceChanges?: StoreSourceChangeUncheckedUpdateManyWithoutPreviousStoreNestedInput
     newStoreSourceChanges?: StoreSourceChangeUncheckedUpdateManyWithoutNewStoreNestedInput
-    termsAcceptances?: AdminStoreTermsAcceptanceUncheckedUpdateManyWithoutStoreNestedInput
   }
 
   export type StoreProductOfferingUpsertWithoutProposedPriceApprovalsInput = {
@@ -104310,8 +101672,6 @@ export namespace Prisma {
     basePrice?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     isAvailable?: BoolFieldUpdateOperationsInput | boolean
     isActive?: BoolFieldUpdateOperationsInput | boolean
-    availabilityStatus?: NullableEnumOfferingAvailabilityStatusFieldUpdateOperationsInput | $Enums.OfferingAvailabilityStatus | null
-    storeAttributes?: JsonNullValueInput | InputJsonValue
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     store?: StoreUpdateOneRequiredWithoutProductOfferingsNestedInput
@@ -104329,8 +101689,6 @@ export namespace Prisma {
     basePrice?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     isAvailable?: BoolFieldUpdateOperationsInput | boolean
     isActive?: BoolFieldUpdateOperationsInput | boolean
-    availabilityStatus?: NullableEnumOfferingAvailabilityStatusFieldUpdateOperationsInput | $Enums.OfferingAvailabilityStatus | null
-    storeAttributes?: JsonNullValueInput | InputJsonValue
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     purchases?: PurchaseUncheckedUpdateManyWithoutStoreProductOfferingNestedInput
@@ -104355,9 +101713,6 @@ export namespace Prisma {
     storePrice?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     isAvailable?: BoolFieldUpdateOperationsInput | boolean
     isActive?: BoolFieldUpdateOperationsInput | boolean
-    availabilityStatus?: NullableEnumOfferingAvailabilityStatusFieldUpdateOperationsInput | $Enums.OfferingAvailabilityStatus | null
-    offeringNotes?: StringFieldUpdateOperationsInput | string
-    serviceConfig?: JsonNullValueInput | InputJsonValue
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     store?: StoreUpdateOneRequiredWithoutServiceOfferingsNestedInput
@@ -104374,9 +101729,6 @@ export namespace Prisma {
     storePrice?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     isAvailable?: BoolFieldUpdateOperationsInput | boolean
     isActive?: BoolFieldUpdateOperationsInput | boolean
-    availabilityStatus?: NullableEnumOfferingAvailabilityStatusFieldUpdateOperationsInput | $Enums.OfferingAvailabilityStatus | null
-    offeringNotes?: StringFieldUpdateOperationsInput | string
-    serviceConfig?: JsonNullValueInput | InputJsonValue
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     bookings?: BookingUncheckedUpdateManyWithoutStoreServiceOfferingNestedInput
@@ -104503,24 +101855,8 @@ export namespace Prisma {
     code: string
     name: string
     branchArea: string
-    qrIdentifier?: string | null
+    qrIdentifier: string
     status?: $Enums.StoreStatus
-    ownerContactName?: string | null
-    phone?: string | null
-    email?: string | null
-    address?: string | null
-    latitude?: Decimal | DecimalJsLike | number | string | null
-    longitude?: Decimal | DecimalJsLike | number | string | null
-    storeType?: string | null
-    registrationType?: string | null
-    registrationNumber?: string | null
-    description?: string | null
-    statusReason?: string | null
-    statusUpdatedAt?: Date | string | null
-    statusUpdatedBy?: string | null
-    activatedAt?: Date | string | null
-    activatedBy?: string | null
-    onboardedByAdminId?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     memberships?: CustomerStoreMembershipCreateNestedManyWithoutStoreInput
@@ -104533,7 +101869,6 @@ export namespace Prisma {
     originalStorePriceApprovals?: StorePriceApprovalCreateNestedManyWithoutOriginalStoreInput
     proposedStorePriceApprovals?: StorePriceApprovalCreateNestedManyWithoutProposedStoreInput
     newStoreSourceChanges?: StoreSourceChangeCreateNestedManyWithoutNewStoreInput
-    termsAcceptances?: AdminStoreTermsAcceptanceCreateNestedManyWithoutStoreInput
   }
 
   export type StoreUncheckedCreateWithoutPreviousStoreSourceChangesInput = {
@@ -104541,24 +101876,8 @@ export namespace Prisma {
     code: string
     name: string
     branchArea: string
-    qrIdentifier?: string | null
+    qrIdentifier: string
     status?: $Enums.StoreStatus
-    ownerContactName?: string | null
-    phone?: string | null
-    email?: string | null
-    address?: string | null
-    latitude?: Decimal | DecimalJsLike | number | string | null
-    longitude?: Decimal | DecimalJsLike | number | string | null
-    storeType?: string | null
-    registrationType?: string | null
-    registrationNumber?: string | null
-    description?: string | null
-    statusReason?: string | null
-    statusUpdatedAt?: Date | string | null
-    statusUpdatedBy?: string | null
-    activatedAt?: Date | string | null
-    activatedBy?: string | null
-    onboardedByAdminId?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     memberships?: CustomerStoreMembershipUncheckedCreateNestedManyWithoutStoreInput
@@ -104571,7 +101890,6 @@ export namespace Prisma {
     originalStorePriceApprovals?: StorePriceApprovalUncheckedCreateNestedManyWithoutOriginalStoreInput
     proposedStorePriceApprovals?: StorePriceApprovalUncheckedCreateNestedManyWithoutProposedStoreInput
     newStoreSourceChanges?: StoreSourceChangeUncheckedCreateNestedManyWithoutNewStoreInput
-    termsAcceptances?: AdminStoreTermsAcceptanceUncheckedCreateNestedManyWithoutStoreInput
   }
 
   export type StoreCreateOrConnectWithoutPreviousStoreSourceChangesInput = {
@@ -104584,24 +101902,8 @@ export namespace Prisma {
     code: string
     name: string
     branchArea: string
-    qrIdentifier?: string | null
+    qrIdentifier: string
     status?: $Enums.StoreStatus
-    ownerContactName?: string | null
-    phone?: string | null
-    email?: string | null
-    address?: string | null
-    latitude?: Decimal | DecimalJsLike | number | string | null
-    longitude?: Decimal | DecimalJsLike | number | string | null
-    storeType?: string | null
-    registrationType?: string | null
-    registrationNumber?: string | null
-    description?: string | null
-    statusReason?: string | null
-    statusUpdatedAt?: Date | string | null
-    statusUpdatedBy?: string | null
-    activatedAt?: Date | string | null
-    activatedBy?: string | null
-    onboardedByAdminId?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     memberships?: CustomerStoreMembershipCreateNestedManyWithoutStoreInput
@@ -104614,7 +101916,6 @@ export namespace Prisma {
     originalStorePriceApprovals?: StorePriceApprovalCreateNestedManyWithoutOriginalStoreInput
     proposedStorePriceApprovals?: StorePriceApprovalCreateNestedManyWithoutProposedStoreInput
     previousStoreSourceChanges?: StoreSourceChangeCreateNestedManyWithoutPreviousStoreInput
-    termsAcceptances?: AdminStoreTermsAcceptanceCreateNestedManyWithoutStoreInput
   }
 
   export type StoreUncheckedCreateWithoutNewStoreSourceChangesInput = {
@@ -104622,24 +101923,8 @@ export namespace Prisma {
     code: string
     name: string
     branchArea: string
-    qrIdentifier?: string | null
+    qrIdentifier: string
     status?: $Enums.StoreStatus
-    ownerContactName?: string | null
-    phone?: string | null
-    email?: string | null
-    address?: string | null
-    latitude?: Decimal | DecimalJsLike | number | string | null
-    longitude?: Decimal | DecimalJsLike | number | string | null
-    storeType?: string | null
-    registrationType?: string | null
-    registrationNumber?: string | null
-    description?: string | null
-    statusReason?: string | null
-    statusUpdatedAt?: Date | string | null
-    statusUpdatedBy?: string | null
-    activatedAt?: Date | string | null
-    activatedBy?: string | null
-    onboardedByAdminId?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     memberships?: CustomerStoreMembershipUncheckedCreateNestedManyWithoutStoreInput
@@ -104652,7 +101937,6 @@ export namespace Prisma {
     originalStorePriceApprovals?: StorePriceApprovalUncheckedCreateNestedManyWithoutOriginalStoreInput
     proposedStorePriceApprovals?: StorePriceApprovalUncheckedCreateNestedManyWithoutProposedStoreInput
     previousStoreSourceChanges?: StoreSourceChangeUncheckedCreateNestedManyWithoutPreviousStoreInput
-    termsAcceptances?: AdminStoreTermsAcceptanceUncheckedCreateNestedManyWithoutStoreInput
   }
 
   export type StoreCreateOrConnectWithoutNewStoreSourceChangesInput = {
@@ -104665,8 +101949,6 @@ export namespace Prisma {
     basePrice: Decimal | DecimalJsLike | number | string
     isAvailable?: boolean
     isActive?: boolean
-    availabilityStatus?: $Enums.OfferingAvailabilityStatus | null
-    storeAttributes?: JsonNullValueInput | InputJsonValue
     createdAt?: Date | string
     updatedAt?: Date | string
     store: StoreCreateNestedOneWithoutProductOfferingsInput
@@ -104684,8 +101966,6 @@ export namespace Prisma {
     basePrice: Decimal | DecimalJsLike | number | string
     isAvailable?: boolean
     isActive?: boolean
-    availabilityStatus?: $Enums.OfferingAvailabilityStatus | null
-    storeAttributes?: JsonNullValueInput | InputJsonValue
     createdAt?: Date | string
     updatedAt?: Date | string
     purchases?: PurchaseUncheckedCreateNestedManyWithoutStoreProductOfferingInput
@@ -104704,8 +101984,6 @@ export namespace Prisma {
     basePrice: Decimal | DecimalJsLike | number | string
     isAvailable?: boolean
     isActive?: boolean
-    availabilityStatus?: $Enums.OfferingAvailabilityStatus | null
-    storeAttributes?: JsonNullValueInput | InputJsonValue
     createdAt?: Date | string
     updatedAt?: Date | string
     store: StoreCreateNestedOneWithoutProductOfferingsInput
@@ -104723,8 +102001,6 @@ export namespace Prisma {
     basePrice: Decimal | DecimalJsLike | number | string
     isAvailable?: boolean
     isActive?: boolean
-    availabilityStatus?: $Enums.OfferingAvailabilityStatus | null
-    storeAttributes?: JsonNullValueInput | InputJsonValue
     createdAt?: Date | string
     updatedAt?: Date | string
     purchases?: PurchaseUncheckedCreateNestedManyWithoutStoreProductOfferingInput
@@ -104743,9 +102019,6 @@ export namespace Prisma {
     storePrice: Decimal | DecimalJsLike | number | string
     isAvailable?: boolean
     isActive?: boolean
-    availabilityStatus?: $Enums.OfferingAvailabilityStatus | null
-    offeringNotes?: string
-    serviceConfig?: JsonNullValueInput | InputJsonValue
     createdAt?: Date | string
     updatedAt?: Date | string
     store: StoreCreateNestedOneWithoutServiceOfferingsInput
@@ -104762,9 +102035,6 @@ export namespace Prisma {
     storePrice: Decimal | DecimalJsLike | number | string
     isAvailable?: boolean
     isActive?: boolean
-    availabilityStatus?: $Enums.OfferingAvailabilityStatus | null
-    offeringNotes?: string
-    serviceConfig?: JsonNullValueInput | InputJsonValue
     createdAt?: Date | string
     updatedAt?: Date | string
     bookings?: BookingUncheckedCreateNestedManyWithoutStoreServiceOfferingInput
@@ -104782,9 +102052,6 @@ export namespace Prisma {
     storePrice: Decimal | DecimalJsLike | number | string
     isAvailable?: boolean
     isActive?: boolean
-    availabilityStatus?: $Enums.OfferingAvailabilityStatus | null
-    offeringNotes?: string
-    serviceConfig?: JsonNullValueInput | InputJsonValue
     createdAt?: Date | string
     updatedAt?: Date | string
     store: StoreCreateNestedOneWithoutServiceOfferingsInput
@@ -104801,9 +102068,6 @@ export namespace Prisma {
     storePrice: Decimal | DecimalJsLike | number | string
     isAvailable?: boolean
     isActive?: boolean
-    availabilityStatus?: $Enums.OfferingAvailabilityStatus | null
-    offeringNotes?: string
-    serviceConfig?: JsonNullValueInput | InputJsonValue
     createdAt?: Date | string
     updatedAt?: Date | string
     bookings?: BookingUncheckedCreateNestedManyWithoutStoreServiceOfferingInput
@@ -104958,24 +102222,8 @@ export namespace Prisma {
     code?: StringFieldUpdateOperationsInput | string
     name?: StringFieldUpdateOperationsInput | string
     branchArea?: StringFieldUpdateOperationsInput | string
-    qrIdentifier?: NullableStringFieldUpdateOperationsInput | string | null
+    qrIdentifier?: StringFieldUpdateOperationsInput | string
     status?: EnumStoreStatusFieldUpdateOperationsInput | $Enums.StoreStatus
-    ownerContactName?: NullableStringFieldUpdateOperationsInput | string | null
-    phone?: NullableStringFieldUpdateOperationsInput | string | null
-    email?: NullableStringFieldUpdateOperationsInput | string | null
-    address?: NullableStringFieldUpdateOperationsInput | string | null
-    latitude?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
-    longitude?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
-    storeType?: NullableStringFieldUpdateOperationsInput | string | null
-    registrationType?: NullableStringFieldUpdateOperationsInput | string | null
-    registrationNumber?: NullableStringFieldUpdateOperationsInput | string | null
-    description?: NullableStringFieldUpdateOperationsInput | string | null
-    statusReason?: NullableStringFieldUpdateOperationsInput | string | null
-    statusUpdatedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-    statusUpdatedBy?: NullableStringFieldUpdateOperationsInput | string | null
-    activatedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-    activatedBy?: NullableStringFieldUpdateOperationsInput | string | null
-    onboardedByAdminId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     memberships?: CustomerStoreMembershipUpdateManyWithoutStoreNestedInput
@@ -104988,7 +102236,6 @@ export namespace Prisma {
     originalStorePriceApprovals?: StorePriceApprovalUpdateManyWithoutOriginalStoreNestedInput
     proposedStorePriceApprovals?: StorePriceApprovalUpdateManyWithoutProposedStoreNestedInput
     newStoreSourceChanges?: StoreSourceChangeUpdateManyWithoutNewStoreNestedInput
-    termsAcceptances?: AdminStoreTermsAcceptanceUpdateManyWithoutStoreNestedInput
   }
 
   export type StoreUncheckedUpdateWithoutPreviousStoreSourceChangesInput = {
@@ -104996,24 +102243,8 @@ export namespace Prisma {
     code?: StringFieldUpdateOperationsInput | string
     name?: StringFieldUpdateOperationsInput | string
     branchArea?: StringFieldUpdateOperationsInput | string
-    qrIdentifier?: NullableStringFieldUpdateOperationsInput | string | null
+    qrIdentifier?: StringFieldUpdateOperationsInput | string
     status?: EnumStoreStatusFieldUpdateOperationsInput | $Enums.StoreStatus
-    ownerContactName?: NullableStringFieldUpdateOperationsInput | string | null
-    phone?: NullableStringFieldUpdateOperationsInput | string | null
-    email?: NullableStringFieldUpdateOperationsInput | string | null
-    address?: NullableStringFieldUpdateOperationsInput | string | null
-    latitude?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
-    longitude?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
-    storeType?: NullableStringFieldUpdateOperationsInput | string | null
-    registrationType?: NullableStringFieldUpdateOperationsInput | string | null
-    registrationNumber?: NullableStringFieldUpdateOperationsInput | string | null
-    description?: NullableStringFieldUpdateOperationsInput | string | null
-    statusReason?: NullableStringFieldUpdateOperationsInput | string | null
-    statusUpdatedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-    statusUpdatedBy?: NullableStringFieldUpdateOperationsInput | string | null
-    activatedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-    activatedBy?: NullableStringFieldUpdateOperationsInput | string | null
-    onboardedByAdminId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     memberships?: CustomerStoreMembershipUncheckedUpdateManyWithoutStoreNestedInput
@@ -105026,7 +102257,6 @@ export namespace Prisma {
     originalStorePriceApprovals?: StorePriceApprovalUncheckedUpdateManyWithoutOriginalStoreNestedInput
     proposedStorePriceApprovals?: StorePriceApprovalUncheckedUpdateManyWithoutProposedStoreNestedInput
     newStoreSourceChanges?: StoreSourceChangeUncheckedUpdateManyWithoutNewStoreNestedInput
-    termsAcceptances?: AdminStoreTermsAcceptanceUncheckedUpdateManyWithoutStoreNestedInput
   }
 
   export type StoreUpsertWithoutNewStoreSourceChangesInput = {
@@ -105045,24 +102275,8 @@ export namespace Prisma {
     code?: StringFieldUpdateOperationsInput | string
     name?: StringFieldUpdateOperationsInput | string
     branchArea?: StringFieldUpdateOperationsInput | string
-    qrIdentifier?: NullableStringFieldUpdateOperationsInput | string | null
+    qrIdentifier?: StringFieldUpdateOperationsInput | string
     status?: EnumStoreStatusFieldUpdateOperationsInput | $Enums.StoreStatus
-    ownerContactName?: NullableStringFieldUpdateOperationsInput | string | null
-    phone?: NullableStringFieldUpdateOperationsInput | string | null
-    email?: NullableStringFieldUpdateOperationsInput | string | null
-    address?: NullableStringFieldUpdateOperationsInput | string | null
-    latitude?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
-    longitude?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
-    storeType?: NullableStringFieldUpdateOperationsInput | string | null
-    registrationType?: NullableStringFieldUpdateOperationsInput | string | null
-    registrationNumber?: NullableStringFieldUpdateOperationsInput | string | null
-    description?: NullableStringFieldUpdateOperationsInput | string | null
-    statusReason?: NullableStringFieldUpdateOperationsInput | string | null
-    statusUpdatedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-    statusUpdatedBy?: NullableStringFieldUpdateOperationsInput | string | null
-    activatedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-    activatedBy?: NullableStringFieldUpdateOperationsInput | string | null
-    onboardedByAdminId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     memberships?: CustomerStoreMembershipUpdateManyWithoutStoreNestedInput
@@ -105075,7 +102289,6 @@ export namespace Prisma {
     originalStorePriceApprovals?: StorePriceApprovalUpdateManyWithoutOriginalStoreNestedInput
     proposedStorePriceApprovals?: StorePriceApprovalUpdateManyWithoutProposedStoreNestedInput
     previousStoreSourceChanges?: StoreSourceChangeUpdateManyWithoutPreviousStoreNestedInput
-    termsAcceptances?: AdminStoreTermsAcceptanceUpdateManyWithoutStoreNestedInput
   }
 
   export type StoreUncheckedUpdateWithoutNewStoreSourceChangesInput = {
@@ -105083,24 +102296,8 @@ export namespace Prisma {
     code?: StringFieldUpdateOperationsInput | string
     name?: StringFieldUpdateOperationsInput | string
     branchArea?: StringFieldUpdateOperationsInput | string
-    qrIdentifier?: NullableStringFieldUpdateOperationsInput | string | null
+    qrIdentifier?: StringFieldUpdateOperationsInput | string
     status?: EnumStoreStatusFieldUpdateOperationsInput | $Enums.StoreStatus
-    ownerContactName?: NullableStringFieldUpdateOperationsInput | string | null
-    phone?: NullableStringFieldUpdateOperationsInput | string | null
-    email?: NullableStringFieldUpdateOperationsInput | string | null
-    address?: NullableStringFieldUpdateOperationsInput | string | null
-    latitude?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
-    longitude?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
-    storeType?: NullableStringFieldUpdateOperationsInput | string | null
-    registrationType?: NullableStringFieldUpdateOperationsInput | string | null
-    registrationNumber?: NullableStringFieldUpdateOperationsInput | string | null
-    description?: NullableStringFieldUpdateOperationsInput | string | null
-    statusReason?: NullableStringFieldUpdateOperationsInput | string | null
-    statusUpdatedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-    statusUpdatedBy?: NullableStringFieldUpdateOperationsInput | string | null
-    activatedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-    activatedBy?: NullableStringFieldUpdateOperationsInput | string | null
-    onboardedByAdminId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     memberships?: CustomerStoreMembershipUncheckedUpdateManyWithoutStoreNestedInput
@@ -105113,7 +102310,6 @@ export namespace Prisma {
     originalStorePriceApprovals?: StorePriceApprovalUncheckedUpdateManyWithoutOriginalStoreNestedInput
     proposedStorePriceApprovals?: StorePriceApprovalUncheckedUpdateManyWithoutProposedStoreNestedInput
     previousStoreSourceChanges?: StoreSourceChangeUncheckedUpdateManyWithoutPreviousStoreNestedInput
-    termsAcceptances?: AdminStoreTermsAcceptanceUncheckedUpdateManyWithoutStoreNestedInput
   }
 
   export type StoreProductOfferingUpsertWithoutPreviousSourceChangesInput = {
@@ -105132,8 +102328,6 @@ export namespace Prisma {
     basePrice?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     isAvailable?: BoolFieldUpdateOperationsInput | boolean
     isActive?: BoolFieldUpdateOperationsInput | boolean
-    availabilityStatus?: NullableEnumOfferingAvailabilityStatusFieldUpdateOperationsInput | $Enums.OfferingAvailabilityStatus | null
-    storeAttributes?: JsonNullValueInput | InputJsonValue
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     store?: StoreUpdateOneRequiredWithoutProductOfferingsNestedInput
@@ -105151,8 +102345,6 @@ export namespace Prisma {
     basePrice?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     isAvailable?: BoolFieldUpdateOperationsInput | boolean
     isActive?: BoolFieldUpdateOperationsInput | boolean
-    availabilityStatus?: NullableEnumOfferingAvailabilityStatusFieldUpdateOperationsInput | $Enums.OfferingAvailabilityStatus | null
-    storeAttributes?: JsonNullValueInput | InputJsonValue
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     purchases?: PurchaseUncheckedUpdateManyWithoutStoreProductOfferingNestedInput
@@ -105177,8 +102369,6 @@ export namespace Prisma {
     basePrice?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     isAvailable?: BoolFieldUpdateOperationsInput | boolean
     isActive?: BoolFieldUpdateOperationsInput | boolean
-    availabilityStatus?: NullableEnumOfferingAvailabilityStatusFieldUpdateOperationsInput | $Enums.OfferingAvailabilityStatus | null
-    storeAttributes?: JsonNullValueInput | InputJsonValue
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     store?: StoreUpdateOneRequiredWithoutProductOfferingsNestedInput
@@ -105196,8 +102386,6 @@ export namespace Prisma {
     basePrice?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     isAvailable?: BoolFieldUpdateOperationsInput | boolean
     isActive?: BoolFieldUpdateOperationsInput | boolean
-    availabilityStatus?: NullableEnumOfferingAvailabilityStatusFieldUpdateOperationsInput | $Enums.OfferingAvailabilityStatus | null
-    storeAttributes?: JsonNullValueInput | InputJsonValue
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     purchases?: PurchaseUncheckedUpdateManyWithoutStoreProductOfferingNestedInput
@@ -105222,9 +102410,6 @@ export namespace Prisma {
     storePrice?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     isAvailable?: BoolFieldUpdateOperationsInput | boolean
     isActive?: BoolFieldUpdateOperationsInput | boolean
-    availabilityStatus?: NullableEnumOfferingAvailabilityStatusFieldUpdateOperationsInput | $Enums.OfferingAvailabilityStatus | null
-    offeringNotes?: StringFieldUpdateOperationsInput | string
-    serviceConfig?: JsonNullValueInput | InputJsonValue
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     store?: StoreUpdateOneRequiredWithoutServiceOfferingsNestedInput
@@ -105241,9 +102426,6 @@ export namespace Prisma {
     storePrice?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     isAvailable?: BoolFieldUpdateOperationsInput | boolean
     isActive?: BoolFieldUpdateOperationsInput | boolean
-    availabilityStatus?: NullableEnumOfferingAvailabilityStatusFieldUpdateOperationsInput | $Enums.OfferingAvailabilityStatus | null
-    offeringNotes?: StringFieldUpdateOperationsInput | string
-    serviceConfig?: JsonNullValueInput | InputJsonValue
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     bookings?: BookingUncheckedUpdateManyWithoutStoreServiceOfferingNestedInput
@@ -105267,9 +102449,6 @@ export namespace Prisma {
     storePrice?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     isAvailable?: BoolFieldUpdateOperationsInput | boolean
     isActive?: BoolFieldUpdateOperationsInput | boolean
-    availabilityStatus?: NullableEnumOfferingAvailabilityStatusFieldUpdateOperationsInput | $Enums.OfferingAvailabilityStatus | null
-    offeringNotes?: StringFieldUpdateOperationsInput | string
-    serviceConfig?: JsonNullValueInput | InputJsonValue
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     store?: StoreUpdateOneRequiredWithoutServiceOfferingsNestedInput
@@ -105286,9 +102465,6 @@ export namespace Prisma {
     storePrice?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     isAvailable?: BoolFieldUpdateOperationsInput | boolean
     isActive?: BoolFieldUpdateOperationsInput | boolean
-    availabilityStatus?: NullableEnumOfferingAvailabilityStatusFieldUpdateOperationsInput | $Enums.OfferingAvailabilityStatus | null
-    offeringNotes?: StringFieldUpdateOperationsInput | string
-    serviceConfig?: JsonNullValueInput | InputJsonValue
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     bookings?: BookingUncheckedUpdateManyWithoutStoreServiceOfferingNestedInput
@@ -105298,6 +102474,7 @@ export namespace Prisma {
 
   export type AdminStoreTermsAcceptanceCreateWithoutTermsVersionInput = {
     id?: string
+    storeId: string
     termsVersionCodeSnapshot: string
     termsChecksumSnapshot: string
     authorizedPersonName: string
@@ -105308,7 +102485,6 @@ export namespace Prisma {
     recordedByAdminId: string
     recordedByAdminName: string
     remarks?: string | null
-    store: StoreCreateNestedOneWithoutTermsAcceptancesInput
   }
 
   export type AdminStoreTermsAcceptanceUncheckedCreateWithoutTermsVersionInput = {
@@ -105352,85 +102528,23 @@ export namespace Prisma {
     data: XOR<AdminStoreTermsAcceptanceUpdateManyMutationInput, AdminStoreTermsAcceptanceUncheckedUpdateManyWithoutTermsVersionInput>
   }
 
-  export type StoreCreateWithoutTermsAcceptancesInput = {
-    id?: string
-    code: string
-    name: string
-    branchArea: string
-    qrIdentifier?: string | null
-    status?: $Enums.StoreStatus
-    ownerContactName?: string | null
-    phone?: string | null
-    email?: string | null
-    address?: string | null
-    latitude?: Decimal | DecimalJsLike | number | string | null
-    longitude?: Decimal | DecimalJsLike | number | string | null
-    storeType?: string | null
-    registrationType?: string | null
-    registrationNumber?: string | null
-    description?: string | null
-    statusReason?: string | null
-    statusUpdatedAt?: Date | string | null
-    statusUpdatedBy?: string | null
-    activatedAt?: Date | string | null
-    activatedBy?: string | null
-    onboardedByAdminId?: string | null
-    createdAt?: Date | string
-    updatedAt?: Date | string
-    memberships?: CustomerStoreMembershipCreateNestedManyWithoutStoreInput
-    productOfferings?: StoreProductOfferingCreateNestedManyWithoutStoreInput
-    serviceOfferings?: StoreServiceOfferingCreateNestedManyWithoutStoreInput
-    purchases?: PurchaseCreateNestedManyWithoutStoreInput
-    bookings?: BookingCreateNestedManyWithoutStoreInput
-    preferredRecurringOrders?: RecurringOrderCreateNestedManyWithoutPreferredStoreInput
-    recurringPricingExclusions?: RecurringOrderStorePricingExclusionCreateNestedManyWithoutStoreInput
-    originalStorePriceApprovals?: StorePriceApprovalCreateNestedManyWithoutOriginalStoreInput
-    proposedStorePriceApprovals?: StorePriceApprovalCreateNestedManyWithoutProposedStoreInput
-    previousStoreSourceChanges?: StoreSourceChangeCreateNestedManyWithoutPreviousStoreInput
-    newStoreSourceChanges?: StoreSourceChangeCreateNestedManyWithoutNewStoreInput
-  }
-
-  export type StoreUncheckedCreateWithoutTermsAcceptancesInput = {
-    id?: string
-    code: string
-    name: string
-    branchArea: string
-    qrIdentifier?: string | null
-    status?: $Enums.StoreStatus
-    ownerContactName?: string | null
-    phone?: string | null
-    email?: string | null
-    address?: string | null
-    latitude?: Decimal | DecimalJsLike | number | string | null
-    longitude?: Decimal | DecimalJsLike | number | string | null
-    storeType?: string | null
-    registrationType?: string | null
-    registrationNumber?: string | null
-    description?: string | null
-    statusReason?: string | null
-    statusUpdatedAt?: Date | string | null
-    statusUpdatedBy?: string | null
-    activatedAt?: Date | string | null
-    activatedBy?: string | null
-    onboardedByAdminId?: string | null
-    createdAt?: Date | string
-    updatedAt?: Date | string
-    memberships?: CustomerStoreMembershipUncheckedCreateNestedManyWithoutStoreInput
-    productOfferings?: StoreProductOfferingUncheckedCreateNestedManyWithoutStoreInput
-    serviceOfferings?: StoreServiceOfferingUncheckedCreateNestedManyWithoutStoreInput
-    purchases?: PurchaseUncheckedCreateNestedManyWithoutStoreInput
-    bookings?: BookingUncheckedCreateNestedManyWithoutStoreInput
-    preferredRecurringOrders?: RecurringOrderUncheckedCreateNestedManyWithoutPreferredStoreInput
-    recurringPricingExclusions?: RecurringOrderStorePricingExclusionUncheckedCreateNestedManyWithoutStoreInput
-    originalStorePriceApprovals?: StorePriceApprovalUncheckedCreateNestedManyWithoutOriginalStoreInput
-    proposedStorePriceApprovals?: StorePriceApprovalUncheckedCreateNestedManyWithoutProposedStoreInput
-    previousStoreSourceChanges?: StoreSourceChangeUncheckedCreateNestedManyWithoutPreviousStoreInput
-    newStoreSourceChanges?: StoreSourceChangeUncheckedCreateNestedManyWithoutNewStoreInput
-  }
-
-  export type StoreCreateOrConnectWithoutTermsAcceptancesInput = {
-    where: StoreWhereUniqueInput
-    create: XOR<StoreCreateWithoutTermsAcceptancesInput, StoreUncheckedCreateWithoutTermsAcceptancesInput>
+  export type AdminStoreTermsAcceptanceScalarWhereInput = {
+    AND?: AdminStoreTermsAcceptanceScalarWhereInput | AdminStoreTermsAcceptanceScalarWhereInput[]
+    OR?: AdminStoreTermsAcceptanceScalarWhereInput[]
+    NOT?: AdminStoreTermsAcceptanceScalarWhereInput | AdminStoreTermsAcceptanceScalarWhereInput[]
+    id?: StringFilter<"AdminStoreTermsAcceptance"> | string
+    storeId?: StringFilter<"AdminStoreTermsAcceptance"> | string
+    termsVersionId?: StringFilter<"AdminStoreTermsAcceptance"> | string
+    termsVersionCodeSnapshot?: StringFilter<"AdminStoreTermsAcceptance"> | string
+    termsChecksumSnapshot?: StringFilter<"AdminStoreTermsAcceptance"> | string
+    authorizedPersonName?: StringFilter<"AdminStoreTermsAcceptance"> | string
+    authorizedPersonRole?: StringNullableFilter<"AdminStoreTermsAcceptance"> | string | null
+    acceptedManually?: BoolFilter<"AdminStoreTermsAcceptance"> | boolean
+    acceptanceMethod?: StringFilter<"AdminStoreTermsAcceptance"> | string
+    acceptedAt?: DateTimeFilter<"AdminStoreTermsAcceptance"> | Date | string
+    recordedByAdminId?: StringFilter<"AdminStoreTermsAcceptance"> | string
+    recordedByAdminName?: StringFilter<"AdminStoreTermsAcceptance"> | string
+    remarks?: StringNullableFilter<"AdminStoreTermsAcceptance"> | string | null
   }
 
   export type AdminStoreTermsVersionCreateWithoutAcceptancesInput = {
@@ -105464,93 +102578,6 @@ export namespace Prisma {
   export type AdminStoreTermsVersionCreateOrConnectWithoutAcceptancesInput = {
     where: AdminStoreTermsVersionWhereUniqueInput
     create: XOR<AdminStoreTermsVersionCreateWithoutAcceptancesInput, AdminStoreTermsVersionUncheckedCreateWithoutAcceptancesInput>
-  }
-
-  export type StoreUpsertWithoutTermsAcceptancesInput = {
-    update: XOR<StoreUpdateWithoutTermsAcceptancesInput, StoreUncheckedUpdateWithoutTermsAcceptancesInput>
-    create: XOR<StoreCreateWithoutTermsAcceptancesInput, StoreUncheckedCreateWithoutTermsAcceptancesInput>
-    where?: StoreWhereInput
-  }
-
-  export type StoreUpdateToOneWithWhereWithoutTermsAcceptancesInput = {
-    where?: StoreWhereInput
-    data: XOR<StoreUpdateWithoutTermsAcceptancesInput, StoreUncheckedUpdateWithoutTermsAcceptancesInput>
-  }
-
-  export type StoreUpdateWithoutTermsAcceptancesInput = {
-    id?: StringFieldUpdateOperationsInput | string
-    code?: StringFieldUpdateOperationsInput | string
-    name?: StringFieldUpdateOperationsInput | string
-    branchArea?: StringFieldUpdateOperationsInput | string
-    qrIdentifier?: NullableStringFieldUpdateOperationsInput | string | null
-    status?: EnumStoreStatusFieldUpdateOperationsInput | $Enums.StoreStatus
-    ownerContactName?: NullableStringFieldUpdateOperationsInput | string | null
-    phone?: NullableStringFieldUpdateOperationsInput | string | null
-    email?: NullableStringFieldUpdateOperationsInput | string | null
-    address?: NullableStringFieldUpdateOperationsInput | string | null
-    latitude?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
-    longitude?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
-    storeType?: NullableStringFieldUpdateOperationsInput | string | null
-    registrationType?: NullableStringFieldUpdateOperationsInput | string | null
-    registrationNumber?: NullableStringFieldUpdateOperationsInput | string | null
-    description?: NullableStringFieldUpdateOperationsInput | string | null
-    statusReason?: NullableStringFieldUpdateOperationsInput | string | null
-    statusUpdatedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-    statusUpdatedBy?: NullableStringFieldUpdateOperationsInput | string | null
-    activatedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-    activatedBy?: NullableStringFieldUpdateOperationsInput | string | null
-    onboardedByAdminId?: NullableStringFieldUpdateOperationsInput | string | null
-    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
-    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
-    memberships?: CustomerStoreMembershipUpdateManyWithoutStoreNestedInput
-    productOfferings?: StoreProductOfferingUpdateManyWithoutStoreNestedInput
-    serviceOfferings?: StoreServiceOfferingUpdateManyWithoutStoreNestedInput
-    purchases?: PurchaseUpdateManyWithoutStoreNestedInput
-    bookings?: BookingUpdateManyWithoutStoreNestedInput
-    preferredRecurringOrders?: RecurringOrderUpdateManyWithoutPreferredStoreNestedInput
-    recurringPricingExclusions?: RecurringOrderStorePricingExclusionUpdateManyWithoutStoreNestedInput
-    originalStorePriceApprovals?: StorePriceApprovalUpdateManyWithoutOriginalStoreNestedInput
-    proposedStorePriceApprovals?: StorePriceApprovalUpdateManyWithoutProposedStoreNestedInput
-    previousStoreSourceChanges?: StoreSourceChangeUpdateManyWithoutPreviousStoreNestedInput
-    newStoreSourceChanges?: StoreSourceChangeUpdateManyWithoutNewStoreNestedInput
-  }
-
-  export type StoreUncheckedUpdateWithoutTermsAcceptancesInput = {
-    id?: StringFieldUpdateOperationsInput | string
-    code?: StringFieldUpdateOperationsInput | string
-    name?: StringFieldUpdateOperationsInput | string
-    branchArea?: StringFieldUpdateOperationsInput | string
-    qrIdentifier?: NullableStringFieldUpdateOperationsInput | string | null
-    status?: EnumStoreStatusFieldUpdateOperationsInput | $Enums.StoreStatus
-    ownerContactName?: NullableStringFieldUpdateOperationsInput | string | null
-    phone?: NullableStringFieldUpdateOperationsInput | string | null
-    email?: NullableStringFieldUpdateOperationsInput | string | null
-    address?: NullableStringFieldUpdateOperationsInput | string | null
-    latitude?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
-    longitude?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
-    storeType?: NullableStringFieldUpdateOperationsInput | string | null
-    registrationType?: NullableStringFieldUpdateOperationsInput | string | null
-    registrationNumber?: NullableStringFieldUpdateOperationsInput | string | null
-    description?: NullableStringFieldUpdateOperationsInput | string | null
-    statusReason?: NullableStringFieldUpdateOperationsInput | string | null
-    statusUpdatedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-    statusUpdatedBy?: NullableStringFieldUpdateOperationsInput | string | null
-    activatedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-    activatedBy?: NullableStringFieldUpdateOperationsInput | string | null
-    onboardedByAdminId?: NullableStringFieldUpdateOperationsInput | string | null
-    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
-    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
-    memberships?: CustomerStoreMembershipUncheckedUpdateManyWithoutStoreNestedInput
-    productOfferings?: StoreProductOfferingUncheckedUpdateManyWithoutStoreNestedInput
-    serviceOfferings?: StoreServiceOfferingUncheckedUpdateManyWithoutStoreNestedInput
-    purchases?: PurchaseUncheckedUpdateManyWithoutStoreNestedInput
-    bookings?: BookingUncheckedUpdateManyWithoutStoreNestedInput
-    preferredRecurringOrders?: RecurringOrderUncheckedUpdateManyWithoutPreferredStoreNestedInput
-    recurringPricingExclusions?: RecurringOrderStorePricingExclusionUncheckedUpdateManyWithoutStoreNestedInput
-    originalStorePriceApprovals?: StorePriceApprovalUncheckedUpdateManyWithoutOriginalStoreNestedInput
-    proposedStorePriceApprovals?: StorePriceApprovalUncheckedUpdateManyWithoutProposedStoreNestedInput
-    previousStoreSourceChanges?: StoreSourceChangeUncheckedUpdateManyWithoutPreviousStoreNestedInput
-    newStoreSourceChanges?: StoreSourceChangeUncheckedUpdateManyWithoutNewStoreNestedInput
   }
 
   export type AdminStoreTermsVersionUpsertWithoutAcceptancesInput = {
@@ -106003,23 +103030,6 @@ export namespace Prisma {
     reason: string
     status?: $Enums.StorePriceApprovalStatus
     customerNote?: string | null
-    purchaseItemRef?: string | null
-    orderReference?: string | null
-    originalStoreCode?: string | null
-    proposedStoreCode?: string | null
-    originalOfferingId?: string | null
-    orderTotalBefore?: Decimal | DecimalJsLike | number | string | null
-    orderTotalAfter?: Decimal | DecimalJsLike | number | string | null
-    isConnectedStore?: boolean | null
-    pricingContextStatus?: string | null
-    customerApprovalMethod?: string | null
-    customerApprovalReference?: string | null
-    decisionNotes?: string | null
-    requestedByAdminId?: string | null
-    requestedByAdminName?: string | null
-    requestedAt?: Date | string | null
-    decidedByAdminId?: string | null
-    decidedByAdminName?: string | null
     decidedAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -106450,23 +103460,6 @@ export namespace Prisma {
     reason?: StringFieldUpdateOperationsInput | string
     status?: EnumStorePriceApprovalStatusFieldUpdateOperationsInput | $Enums.StorePriceApprovalStatus
     customerNote?: NullableStringFieldUpdateOperationsInput | string | null
-    purchaseItemRef?: NullableStringFieldUpdateOperationsInput | string | null
-    orderReference?: NullableStringFieldUpdateOperationsInput | string | null
-    originalStoreCode?: NullableStringFieldUpdateOperationsInput | string | null
-    proposedStoreCode?: NullableStringFieldUpdateOperationsInput | string | null
-    originalOfferingId?: NullableStringFieldUpdateOperationsInput | string | null
-    orderTotalBefore?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
-    orderTotalAfter?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
-    isConnectedStore?: NullableBoolFieldUpdateOperationsInput | boolean | null
-    pricingContextStatus?: NullableStringFieldUpdateOperationsInput | string | null
-    customerApprovalMethod?: NullableStringFieldUpdateOperationsInput | string | null
-    customerApprovalReference?: NullableStringFieldUpdateOperationsInput | string | null
-    decisionNotes?: NullableStringFieldUpdateOperationsInput | string | null
-    requestedByAdminId?: NullableStringFieldUpdateOperationsInput | string | null
-    requestedByAdminName?: NullableStringFieldUpdateOperationsInput | string | null
-    requestedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-    decidedByAdminId?: NullableStringFieldUpdateOperationsInput | string | null
-    decidedByAdminName?: NullableStringFieldUpdateOperationsInput | string | null
     decidedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -106496,23 +103489,6 @@ export namespace Prisma {
     reason?: StringFieldUpdateOperationsInput | string
     status?: EnumStorePriceApprovalStatusFieldUpdateOperationsInput | $Enums.StorePriceApprovalStatus
     customerNote?: NullableStringFieldUpdateOperationsInput | string | null
-    purchaseItemRef?: NullableStringFieldUpdateOperationsInput | string | null
-    orderReference?: NullableStringFieldUpdateOperationsInput | string | null
-    originalStoreCode?: NullableStringFieldUpdateOperationsInput | string | null
-    proposedStoreCode?: NullableStringFieldUpdateOperationsInput | string | null
-    originalOfferingId?: NullableStringFieldUpdateOperationsInput | string | null
-    orderTotalBefore?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
-    orderTotalAfter?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
-    isConnectedStore?: NullableBoolFieldUpdateOperationsInput | boolean | null
-    pricingContextStatus?: NullableStringFieldUpdateOperationsInput | string | null
-    customerApprovalMethod?: NullableStringFieldUpdateOperationsInput | string | null
-    customerApprovalReference?: NullableStringFieldUpdateOperationsInput | string | null
-    decisionNotes?: NullableStringFieldUpdateOperationsInput | string | null
-    requestedByAdminId?: NullableStringFieldUpdateOperationsInput | string | null
-    requestedByAdminName?: NullableStringFieldUpdateOperationsInput | string | null
-    requestedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-    decidedByAdminId?: NullableStringFieldUpdateOperationsInput | string | null
-    decidedByAdminName?: NullableStringFieldUpdateOperationsInput | string | null
     decidedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -106536,23 +103512,6 @@ export namespace Prisma {
     reason?: StringFieldUpdateOperationsInput | string
     status?: EnumStorePriceApprovalStatusFieldUpdateOperationsInput | $Enums.StorePriceApprovalStatus
     customerNote?: NullableStringFieldUpdateOperationsInput | string | null
-    purchaseItemRef?: NullableStringFieldUpdateOperationsInput | string | null
-    orderReference?: NullableStringFieldUpdateOperationsInput | string | null
-    originalStoreCode?: NullableStringFieldUpdateOperationsInput | string | null
-    proposedStoreCode?: NullableStringFieldUpdateOperationsInput | string | null
-    originalOfferingId?: NullableStringFieldUpdateOperationsInput | string | null
-    orderTotalBefore?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
-    orderTotalAfter?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
-    isConnectedStore?: NullableBoolFieldUpdateOperationsInput | boolean | null
-    pricingContextStatus?: NullableStringFieldUpdateOperationsInput | string | null
-    customerApprovalMethod?: NullableStringFieldUpdateOperationsInput | string | null
-    customerApprovalReference?: NullableStringFieldUpdateOperationsInput | string | null
-    decisionNotes?: NullableStringFieldUpdateOperationsInput | string | null
-    requestedByAdminId?: NullableStringFieldUpdateOperationsInput | string | null
-    requestedByAdminName?: NullableStringFieldUpdateOperationsInput | string | null
-    requestedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-    decidedByAdminId?: NullableStringFieldUpdateOperationsInput | string | null
-    decidedByAdminName?: NullableStringFieldUpdateOperationsInput | string | null
     decidedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -107118,9 +104077,6 @@ export namespace Prisma {
     storePrice: Decimal | DecimalJsLike | number | string
     isAvailable?: boolean
     isActive?: boolean
-    availabilityStatus?: $Enums.OfferingAvailabilityStatus | null
-    offeringNotes?: string
-    serviceConfig?: JsonNullValueInput | InputJsonValue
     createdAt?: Date | string
     updatedAt?: Date | string
   }
@@ -107274,9 +104230,6 @@ export namespace Prisma {
     storePrice?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     isAvailable?: BoolFieldUpdateOperationsInput | boolean
     isActive?: BoolFieldUpdateOperationsInput | boolean
-    availabilityStatus?: NullableEnumOfferingAvailabilityStatusFieldUpdateOperationsInput | $Enums.OfferingAvailabilityStatus | null
-    offeringNotes?: StringFieldUpdateOperationsInput | string
-    serviceConfig?: JsonNullValueInput | InputJsonValue
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     store?: StoreUpdateOneRequiredWithoutServiceOfferingsNestedInput
@@ -107292,9 +104245,6 @@ export namespace Prisma {
     storePrice?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     isAvailable?: BoolFieldUpdateOperationsInput | boolean
     isActive?: BoolFieldUpdateOperationsInput | boolean
-    availabilityStatus?: NullableEnumOfferingAvailabilityStatusFieldUpdateOperationsInput | $Enums.OfferingAvailabilityStatus | null
-    offeringNotes?: StringFieldUpdateOperationsInput | string
-    serviceConfig?: JsonNullValueInput | InputJsonValue
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     bookings?: BookingUncheckedUpdateManyWithoutStoreServiceOfferingNestedInput
@@ -107309,9 +104259,6 @@ export namespace Prisma {
     storePrice?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     isAvailable?: BoolFieldUpdateOperationsInput | boolean
     isActive?: BoolFieldUpdateOperationsInput | boolean
-    availabilityStatus?: NullableEnumOfferingAvailabilityStatusFieldUpdateOperationsInput | $Enums.OfferingAvailabilityStatus | null
-    offeringNotes?: StringFieldUpdateOperationsInput | string
-    serviceConfig?: JsonNullValueInput | InputJsonValue
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -107342,23 +104289,6 @@ export namespace Prisma {
     reason: string
     status?: $Enums.StorePriceApprovalStatus
     customerNote?: string | null
-    purchaseItemRef?: string | null
-    orderReference?: string | null
-    originalStoreCode?: string | null
-    proposedStoreCode?: string | null
-    originalOfferingId?: string | null
-    orderTotalBefore?: Decimal | DecimalJsLike | number | string | null
-    orderTotalAfter?: Decimal | DecimalJsLike | number | string | null
-    isConnectedStore?: boolean | null
-    pricingContextStatus?: string | null
-    customerApprovalMethod?: string | null
-    customerApprovalReference?: string | null
-    decisionNotes?: string | null
-    requestedByAdminId?: string | null
-    requestedByAdminName?: string | null
-    requestedAt?: Date | string | null
-    decidedByAdminId?: string | null
-    decidedByAdminName?: string | null
     decidedAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -107367,15 +104297,10 @@ export namespace Prisma {
   export type StoreSourceChangeCreateManyBookingInput = {
     id?: string
     purchaseId?: string | null
-    changeType?: $Enums.StoreSourceChangeType | null
-    eventType?: string | null
-    purchaseItemRef?: string | null
-    orderReference?: string | null
+    changeType: $Enums.StoreSourceChangeType
     previousStoreId?: string | null
-    previousStoreCode?: string | null
     previousStoreNameSnapshot?: string | null
     newStoreId: string
-    newStoreCode?: string | null
     newStoreNameSnapshot: string
     previousStoreProductOfferingId?: string | null
     newStoreProductOfferingId?: string | null
@@ -107383,14 +104308,6 @@ export namespace Prisma {
     newStoreServiceOfferingId?: string | null
     previousPrice: Decimal | DecimalJsLike | number | string
     newPrice: Decimal | DecimalJsLike | number | string
-    quantity?: Decimal | DecimalJsLike | number | string | null
-    orderTotalBefore?: Decimal | DecimalJsLike | number | string | null
-    orderTotalAfter?: Decimal | DecimalJsLike | number | string | null
-    isConnectedStore?: boolean | null
-    pricingContextStatus?: string | null
-    approvalId?: string | null
-    actorAdminId?: string | null
-    actorName?: string | null
     reason?: string | null
     createdAt?: Date | string
   }
@@ -107431,23 +104348,6 @@ export namespace Prisma {
     reason?: StringFieldUpdateOperationsInput | string
     status?: EnumStorePriceApprovalStatusFieldUpdateOperationsInput | $Enums.StorePriceApprovalStatus
     customerNote?: NullableStringFieldUpdateOperationsInput | string | null
-    purchaseItemRef?: NullableStringFieldUpdateOperationsInput | string | null
-    orderReference?: NullableStringFieldUpdateOperationsInput | string | null
-    originalStoreCode?: NullableStringFieldUpdateOperationsInput | string | null
-    proposedStoreCode?: NullableStringFieldUpdateOperationsInput | string | null
-    originalOfferingId?: NullableStringFieldUpdateOperationsInput | string | null
-    orderTotalBefore?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
-    orderTotalAfter?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
-    isConnectedStore?: NullableBoolFieldUpdateOperationsInput | boolean | null
-    pricingContextStatus?: NullableStringFieldUpdateOperationsInput | string | null
-    customerApprovalMethod?: NullableStringFieldUpdateOperationsInput | string | null
-    customerApprovalReference?: NullableStringFieldUpdateOperationsInput | string | null
-    decisionNotes?: NullableStringFieldUpdateOperationsInput | string | null
-    requestedByAdminId?: NullableStringFieldUpdateOperationsInput | string | null
-    requestedByAdminName?: NullableStringFieldUpdateOperationsInput | string | null
-    requestedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-    decidedByAdminId?: NullableStringFieldUpdateOperationsInput | string | null
-    decidedByAdminName?: NullableStringFieldUpdateOperationsInput | string | null
     decidedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -107477,23 +104377,6 @@ export namespace Prisma {
     reason?: StringFieldUpdateOperationsInput | string
     status?: EnumStorePriceApprovalStatusFieldUpdateOperationsInput | $Enums.StorePriceApprovalStatus
     customerNote?: NullableStringFieldUpdateOperationsInput | string | null
-    purchaseItemRef?: NullableStringFieldUpdateOperationsInput | string | null
-    orderReference?: NullableStringFieldUpdateOperationsInput | string | null
-    originalStoreCode?: NullableStringFieldUpdateOperationsInput | string | null
-    proposedStoreCode?: NullableStringFieldUpdateOperationsInput | string | null
-    originalOfferingId?: NullableStringFieldUpdateOperationsInput | string | null
-    orderTotalBefore?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
-    orderTotalAfter?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
-    isConnectedStore?: NullableBoolFieldUpdateOperationsInput | boolean | null
-    pricingContextStatus?: NullableStringFieldUpdateOperationsInput | string | null
-    customerApprovalMethod?: NullableStringFieldUpdateOperationsInput | string | null
-    customerApprovalReference?: NullableStringFieldUpdateOperationsInput | string | null
-    decisionNotes?: NullableStringFieldUpdateOperationsInput | string | null
-    requestedByAdminId?: NullableStringFieldUpdateOperationsInput | string | null
-    requestedByAdminName?: NullableStringFieldUpdateOperationsInput | string | null
-    requestedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-    decidedByAdminId?: NullableStringFieldUpdateOperationsInput | string | null
-    decidedByAdminName?: NullableStringFieldUpdateOperationsInput | string | null
     decidedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -107517,23 +104400,6 @@ export namespace Prisma {
     reason?: StringFieldUpdateOperationsInput | string
     status?: EnumStorePriceApprovalStatusFieldUpdateOperationsInput | $Enums.StorePriceApprovalStatus
     customerNote?: NullableStringFieldUpdateOperationsInput | string | null
-    purchaseItemRef?: NullableStringFieldUpdateOperationsInput | string | null
-    orderReference?: NullableStringFieldUpdateOperationsInput | string | null
-    originalStoreCode?: NullableStringFieldUpdateOperationsInput | string | null
-    proposedStoreCode?: NullableStringFieldUpdateOperationsInput | string | null
-    originalOfferingId?: NullableStringFieldUpdateOperationsInput | string | null
-    orderTotalBefore?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
-    orderTotalAfter?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
-    isConnectedStore?: NullableBoolFieldUpdateOperationsInput | boolean | null
-    pricingContextStatus?: NullableStringFieldUpdateOperationsInput | string | null
-    customerApprovalMethod?: NullableStringFieldUpdateOperationsInput | string | null
-    customerApprovalReference?: NullableStringFieldUpdateOperationsInput | string | null
-    decisionNotes?: NullableStringFieldUpdateOperationsInput | string | null
-    requestedByAdminId?: NullableStringFieldUpdateOperationsInput | string | null
-    requestedByAdminName?: NullableStringFieldUpdateOperationsInput | string | null
-    requestedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-    decidedByAdminId?: NullableStringFieldUpdateOperationsInput | string | null
-    decidedByAdminName?: NullableStringFieldUpdateOperationsInput | string | null
     decidedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -107541,24 +104407,11 @@ export namespace Prisma {
 
   export type StoreSourceChangeUpdateWithoutBookingInput = {
     id?: StringFieldUpdateOperationsInput | string
-    changeType?: NullableEnumStoreSourceChangeTypeFieldUpdateOperationsInput | $Enums.StoreSourceChangeType | null
-    eventType?: NullableStringFieldUpdateOperationsInput | string | null
-    purchaseItemRef?: NullableStringFieldUpdateOperationsInput | string | null
-    orderReference?: NullableStringFieldUpdateOperationsInput | string | null
-    previousStoreCode?: NullableStringFieldUpdateOperationsInput | string | null
+    changeType?: EnumStoreSourceChangeTypeFieldUpdateOperationsInput | $Enums.StoreSourceChangeType
     previousStoreNameSnapshot?: NullableStringFieldUpdateOperationsInput | string | null
-    newStoreCode?: NullableStringFieldUpdateOperationsInput | string | null
     newStoreNameSnapshot?: StringFieldUpdateOperationsInput | string
     previousPrice?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     newPrice?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
-    quantity?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
-    orderTotalBefore?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
-    orderTotalAfter?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
-    isConnectedStore?: NullableBoolFieldUpdateOperationsInput | boolean | null
-    pricingContextStatus?: NullableStringFieldUpdateOperationsInput | string | null
-    approvalId?: NullableStringFieldUpdateOperationsInput | string | null
-    actorAdminId?: NullableStringFieldUpdateOperationsInput | string | null
-    actorName?: NullableStringFieldUpdateOperationsInput | string | null
     reason?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     purchase?: PurchaseUpdateOneWithoutStoreSourceChangesNestedInput
@@ -107573,15 +104426,10 @@ export namespace Prisma {
   export type StoreSourceChangeUncheckedUpdateWithoutBookingInput = {
     id?: StringFieldUpdateOperationsInput | string
     purchaseId?: NullableStringFieldUpdateOperationsInput | string | null
-    changeType?: NullableEnumStoreSourceChangeTypeFieldUpdateOperationsInput | $Enums.StoreSourceChangeType | null
-    eventType?: NullableStringFieldUpdateOperationsInput | string | null
-    purchaseItemRef?: NullableStringFieldUpdateOperationsInput | string | null
-    orderReference?: NullableStringFieldUpdateOperationsInput | string | null
+    changeType?: EnumStoreSourceChangeTypeFieldUpdateOperationsInput | $Enums.StoreSourceChangeType
     previousStoreId?: NullableStringFieldUpdateOperationsInput | string | null
-    previousStoreCode?: NullableStringFieldUpdateOperationsInput | string | null
     previousStoreNameSnapshot?: NullableStringFieldUpdateOperationsInput | string | null
     newStoreId?: StringFieldUpdateOperationsInput | string
-    newStoreCode?: NullableStringFieldUpdateOperationsInput | string | null
     newStoreNameSnapshot?: StringFieldUpdateOperationsInput | string
     previousStoreProductOfferingId?: NullableStringFieldUpdateOperationsInput | string | null
     newStoreProductOfferingId?: NullableStringFieldUpdateOperationsInput | string | null
@@ -107589,14 +104437,6 @@ export namespace Prisma {
     newStoreServiceOfferingId?: NullableStringFieldUpdateOperationsInput | string | null
     previousPrice?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     newPrice?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
-    quantity?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
-    orderTotalBefore?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
-    orderTotalAfter?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
-    isConnectedStore?: NullableBoolFieldUpdateOperationsInput | boolean | null
-    pricingContextStatus?: NullableStringFieldUpdateOperationsInput | string | null
-    approvalId?: NullableStringFieldUpdateOperationsInput | string | null
-    actorAdminId?: NullableStringFieldUpdateOperationsInput | string | null
-    actorName?: NullableStringFieldUpdateOperationsInput | string | null
     reason?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -107604,15 +104444,10 @@ export namespace Prisma {
   export type StoreSourceChangeUncheckedUpdateManyWithoutBookingInput = {
     id?: StringFieldUpdateOperationsInput | string
     purchaseId?: NullableStringFieldUpdateOperationsInput | string | null
-    changeType?: NullableEnumStoreSourceChangeTypeFieldUpdateOperationsInput | $Enums.StoreSourceChangeType | null
-    eventType?: NullableStringFieldUpdateOperationsInput | string | null
-    purchaseItemRef?: NullableStringFieldUpdateOperationsInput | string | null
-    orderReference?: NullableStringFieldUpdateOperationsInput | string | null
+    changeType?: EnumStoreSourceChangeTypeFieldUpdateOperationsInput | $Enums.StoreSourceChangeType
     previousStoreId?: NullableStringFieldUpdateOperationsInput | string | null
-    previousStoreCode?: NullableStringFieldUpdateOperationsInput | string | null
     previousStoreNameSnapshot?: NullableStringFieldUpdateOperationsInput | string | null
     newStoreId?: StringFieldUpdateOperationsInput | string
-    newStoreCode?: NullableStringFieldUpdateOperationsInput | string | null
     newStoreNameSnapshot?: StringFieldUpdateOperationsInput | string
     previousStoreProductOfferingId?: NullableStringFieldUpdateOperationsInput | string | null
     newStoreProductOfferingId?: NullableStringFieldUpdateOperationsInput | string | null
@@ -107620,14 +104455,6 @@ export namespace Prisma {
     newStoreServiceOfferingId?: NullableStringFieldUpdateOperationsInput | string | null
     previousPrice?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     newPrice?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
-    quantity?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
-    orderTotalBefore?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
-    orderTotalAfter?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
-    isConnectedStore?: NullableBoolFieldUpdateOperationsInput | boolean | null
-    pricingContextStatus?: NullableStringFieldUpdateOperationsInput | string | null
-    approvalId?: NullableStringFieldUpdateOperationsInput | string | null
-    actorAdminId?: NullableStringFieldUpdateOperationsInput | string | null
-    actorName?: NullableStringFieldUpdateOperationsInput | string | null
     reason?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -107884,8 +104711,6 @@ export namespace Prisma {
     basePrice: Decimal | DecimalJsLike | number | string
     isAvailable?: boolean
     isActive?: boolean
-    availabilityStatus?: $Enums.OfferingAvailabilityStatus | null
-    storeAttributes?: JsonNullValueInput | InputJsonValue
     createdAt?: Date | string
     updatedAt?: Date | string
   }
@@ -108131,8 +104956,6 @@ export namespace Prisma {
     basePrice?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     isAvailable?: BoolFieldUpdateOperationsInput | boolean
     isActive?: BoolFieldUpdateOperationsInput | boolean
-    availabilityStatus?: NullableEnumOfferingAvailabilityStatusFieldUpdateOperationsInput | $Enums.OfferingAvailabilityStatus | null
-    storeAttributes?: JsonNullValueInput | InputJsonValue
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     store?: StoreUpdateOneRequiredWithoutProductOfferingsNestedInput
@@ -108149,8 +104972,6 @@ export namespace Prisma {
     basePrice?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     isAvailable?: BoolFieldUpdateOperationsInput | boolean
     isActive?: BoolFieldUpdateOperationsInput | boolean
-    availabilityStatus?: NullableEnumOfferingAvailabilityStatusFieldUpdateOperationsInput | $Enums.OfferingAvailabilityStatus | null
-    storeAttributes?: JsonNullValueInput | InputJsonValue
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     purchases?: PurchaseUncheckedUpdateManyWithoutStoreProductOfferingNestedInput
@@ -108166,8 +104987,6 @@ export namespace Prisma {
     basePrice?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     isAvailable?: BoolFieldUpdateOperationsInput | boolean
     isActive?: BoolFieldUpdateOperationsInput | boolean
-    availabilityStatus?: NullableEnumOfferingAvailabilityStatusFieldUpdateOperationsInput | $Enums.OfferingAvailabilityStatus | null
-    storeAttributes?: JsonNullValueInput | InputJsonValue
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -108426,23 +105245,6 @@ export namespace Prisma {
     reason: string
     status?: $Enums.StorePriceApprovalStatus
     customerNote?: string | null
-    purchaseItemRef?: string | null
-    orderReference?: string | null
-    originalStoreCode?: string | null
-    proposedStoreCode?: string | null
-    originalOfferingId?: string | null
-    orderTotalBefore?: Decimal | DecimalJsLike | number | string | null
-    orderTotalAfter?: Decimal | DecimalJsLike | number | string | null
-    isConnectedStore?: boolean | null
-    pricingContextStatus?: string | null
-    customerApprovalMethod?: string | null
-    customerApprovalReference?: string | null
-    decisionNotes?: string | null
-    requestedByAdminId?: string | null
-    requestedByAdminName?: string | null
-    requestedAt?: Date | string | null
-    decidedByAdminId?: string | null
-    decidedByAdminName?: string | null
     decidedAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -108451,15 +105253,10 @@ export namespace Prisma {
   export type StoreSourceChangeCreateManyPurchaseInput = {
     id?: string
     bookingId?: string | null
-    changeType?: $Enums.StoreSourceChangeType | null
-    eventType?: string | null
-    purchaseItemRef?: string | null
-    orderReference?: string | null
+    changeType: $Enums.StoreSourceChangeType
     previousStoreId?: string | null
-    previousStoreCode?: string | null
     previousStoreNameSnapshot?: string | null
     newStoreId: string
-    newStoreCode?: string | null
     newStoreNameSnapshot: string
     previousStoreProductOfferingId?: string | null
     newStoreProductOfferingId?: string | null
@@ -108467,14 +105264,6 @@ export namespace Prisma {
     newStoreServiceOfferingId?: string | null
     previousPrice: Decimal | DecimalJsLike | number | string
     newPrice: Decimal | DecimalJsLike | number | string
-    quantity?: Decimal | DecimalJsLike | number | string | null
-    orderTotalBefore?: Decimal | DecimalJsLike | number | string | null
-    orderTotalAfter?: Decimal | DecimalJsLike | number | string | null
-    isConnectedStore?: boolean | null
-    pricingContextStatus?: string | null
-    approvalId?: string | null
-    actorAdminId?: string | null
-    actorName?: string | null
     reason?: string | null
     createdAt?: Date | string
   }
@@ -108515,23 +105304,6 @@ export namespace Prisma {
     reason?: StringFieldUpdateOperationsInput | string
     status?: EnumStorePriceApprovalStatusFieldUpdateOperationsInput | $Enums.StorePriceApprovalStatus
     customerNote?: NullableStringFieldUpdateOperationsInput | string | null
-    purchaseItemRef?: NullableStringFieldUpdateOperationsInput | string | null
-    orderReference?: NullableStringFieldUpdateOperationsInput | string | null
-    originalStoreCode?: NullableStringFieldUpdateOperationsInput | string | null
-    proposedStoreCode?: NullableStringFieldUpdateOperationsInput | string | null
-    originalOfferingId?: NullableStringFieldUpdateOperationsInput | string | null
-    orderTotalBefore?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
-    orderTotalAfter?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
-    isConnectedStore?: NullableBoolFieldUpdateOperationsInput | boolean | null
-    pricingContextStatus?: NullableStringFieldUpdateOperationsInput | string | null
-    customerApprovalMethod?: NullableStringFieldUpdateOperationsInput | string | null
-    customerApprovalReference?: NullableStringFieldUpdateOperationsInput | string | null
-    decisionNotes?: NullableStringFieldUpdateOperationsInput | string | null
-    requestedByAdminId?: NullableStringFieldUpdateOperationsInput | string | null
-    requestedByAdminName?: NullableStringFieldUpdateOperationsInput | string | null
-    requestedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-    decidedByAdminId?: NullableStringFieldUpdateOperationsInput | string | null
-    decidedByAdminName?: NullableStringFieldUpdateOperationsInput | string | null
     decidedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -108561,23 +105333,6 @@ export namespace Prisma {
     reason?: StringFieldUpdateOperationsInput | string
     status?: EnumStorePriceApprovalStatusFieldUpdateOperationsInput | $Enums.StorePriceApprovalStatus
     customerNote?: NullableStringFieldUpdateOperationsInput | string | null
-    purchaseItemRef?: NullableStringFieldUpdateOperationsInput | string | null
-    orderReference?: NullableStringFieldUpdateOperationsInput | string | null
-    originalStoreCode?: NullableStringFieldUpdateOperationsInput | string | null
-    proposedStoreCode?: NullableStringFieldUpdateOperationsInput | string | null
-    originalOfferingId?: NullableStringFieldUpdateOperationsInput | string | null
-    orderTotalBefore?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
-    orderTotalAfter?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
-    isConnectedStore?: NullableBoolFieldUpdateOperationsInput | boolean | null
-    pricingContextStatus?: NullableStringFieldUpdateOperationsInput | string | null
-    customerApprovalMethod?: NullableStringFieldUpdateOperationsInput | string | null
-    customerApprovalReference?: NullableStringFieldUpdateOperationsInput | string | null
-    decisionNotes?: NullableStringFieldUpdateOperationsInput | string | null
-    requestedByAdminId?: NullableStringFieldUpdateOperationsInput | string | null
-    requestedByAdminName?: NullableStringFieldUpdateOperationsInput | string | null
-    requestedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-    decidedByAdminId?: NullableStringFieldUpdateOperationsInput | string | null
-    decidedByAdminName?: NullableStringFieldUpdateOperationsInput | string | null
     decidedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -108601,23 +105356,6 @@ export namespace Prisma {
     reason?: StringFieldUpdateOperationsInput | string
     status?: EnumStorePriceApprovalStatusFieldUpdateOperationsInput | $Enums.StorePriceApprovalStatus
     customerNote?: NullableStringFieldUpdateOperationsInput | string | null
-    purchaseItemRef?: NullableStringFieldUpdateOperationsInput | string | null
-    orderReference?: NullableStringFieldUpdateOperationsInput | string | null
-    originalStoreCode?: NullableStringFieldUpdateOperationsInput | string | null
-    proposedStoreCode?: NullableStringFieldUpdateOperationsInput | string | null
-    originalOfferingId?: NullableStringFieldUpdateOperationsInput | string | null
-    orderTotalBefore?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
-    orderTotalAfter?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
-    isConnectedStore?: NullableBoolFieldUpdateOperationsInput | boolean | null
-    pricingContextStatus?: NullableStringFieldUpdateOperationsInput | string | null
-    customerApprovalMethod?: NullableStringFieldUpdateOperationsInput | string | null
-    customerApprovalReference?: NullableStringFieldUpdateOperationsInput | string | null
-    decisionNotes?: NullableStringFieldUpdateOperationsInput | string | null
-    requestedByAdminId?: NullableStringFieldUpdateOperationsInput | string | null
-    requestedByAdminName?: NullableStringFieldUpdateOperationsInput | string | null
-    requestedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-    decidedByAdminId?: NullableStringFieldUpdateOperationsInput | string | null
-    decidedByAdminName?: NullableStringFieldUpdateOperationsInput | string | null
     decidedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -108625,24 +105363,11 @@ export namespace Prisma {
 
   export type StoreSourceChangeUpdateWithoutPurchaseInput = {
     id?: StringFieldUpdateOperationsInput | string
-    changeType?: NullableEnumStoreSourceChangeTypeFieldUpdateOperationsInput | $Enums.StoreSourceChangeType | null
-    eventType?: NullableStringFieldUpdateOperationsInput | string | null
-    purchaseItemRef?: NullableStringFieldUpdateOperationsInput | string | null
-    orderReference?: NullableStringFieldUpdateOperationsInput | string | null
-    previousStoreCode?: NullableStringFieldUpdateOperationsInput | string | null
+    changeType?: EnumStoreSourceChangeTypeFieldUpdateOperationsInput | $Enums.StoreSourceChangeType
     previousStoreNameSnapshot?: NullableStringFieldUpdateOperationsInput | string | null
-    newStoreCode?: NullableStringFieldUpdateOperationsInput | string | null
     newStoreNameSnapshot?: StringFieldUpdateOperationsInput | string
     previousPrice?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     newPrice?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
-    quantity?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
-    orderTotalBefore?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
-    orderTotalAfter?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
-    isConnectedStore?: NullableBoolFieldUpdateOperationsInput | boolean | null
-    pricingContextStatus?: NullableStringFieldUpdateOperationsInput | string | null
-    approvalId?: NullableStringFieldUpdateOperationsInput | string | null
-    actorAdminId?: NullableStringFieldUpdateOperationsInput | string | null
-    actorName?: NullableStringFieldUpdateOperationsInput | string | null
     reason?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     booking?: BookingUpdateOneWithoutStoreSourceChangesNestedInput
@@ -108657,15 +105382,10 @@ export namespace Prisma {
   export type StoreSourceChangeUncheckedUpdateWithoutPurchaseInput = {
     id?: StringFieldUpdateOperationsInput | string
     bookingId?: NullableStringFieldUpdateOperationsInput | string | null
-    changeType?: NullableEnumStoreSourceChangeTypeFieldUpdateOperationsInput | $Enums.StoreSourceChangeType | null
-    eventType?: NullableStringFieldUpdateOperationsInput | string | null
-    purchaseItemRef?: NullableStringFieldUpdateOperationsInput | string | null
-    orderReference?: NullableStringFieldUpdateOperationsInput | string | null
+    changeType?: EnumStoreSourceChangeTypeFieldUpdateOperationsInput | $Enums.StoreSourceChangeType
     previousStoreId?: NullableStringFieldUpdateOperationsInput | string | null
-    previousStoreCode?: NullableStringFieldUpdateOperationsInput | string | null
     previousStoreNameSnapshot?: NullableStringFieldUpdateOperationsInput | string | null
     newStoreId?: StringFieldUpdateOperationsInput | string
-    newStoreCode?: NullableStringFieldUpdateOperationsInput | string | null
     newStoreNameSnapshot?: StringFieldUpdateOperationsInput | string
     previousStoreProductOfferingId?: NullableStringFieldUpdateOperationsInput | string | null
     newStoreProductOfferingId?: NullableStringFieldUpdateOperationsInput | string | null
@@ -108673,14 +105393,6 @@ export namespace Prisma {
     newStoreServiceOfferingId?: NullableStringFieldUpdateOperationsInput | string | null
     previousPrice?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     newPrice?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
-    quantity?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
-    orderTotalBefore?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
-    orderTotalAfter?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
-    isConnectedStore?: NullableBoolFieldUpdateOperationsInput | boolean | null
-    pricingContextStatus?: NullableStringFieldUpdateOperationsInput | string | null
-    approvalId?: NullableStringFieldUpdateOperationsInput | string | null
-    actorAdminId?: NullableStringFieldUpdateOperationsInput | string | null
-    actorName?: NullableStringFieldUpdateOperationsInput | string | null
     reason?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -108688,15 +105400,10 @@ export namespace Prisma {
   export type StoreSourceChangeUncheckedUpdateManyWithoutPurchaseInput = {
     id?: StringFieldUpdateOperationsInput | string
     bookingId?: NullableStringFieldUpdateOperationsInput | string | null
-    changeType?: NullableEnumStoreSourceChangeTypeFieldUpdateOperationsInput | $Enums.StoreSourceChangeType | null
-    eventType?: NullableStringFieldUpdateOperationsInput | string | null
-    purchaseItemRef?: NullableStringFieldUpdateOperationsInput | string | null
-    orderReference?: NullableStringFieldUpdateOperationsInput | string | null
+    changeType?: EnumStoreSourceChangeTypeFieldUpdateOperationsInput | $Enums.StoreSourceChangeType
     previousStoreId?: NullableStringFieldUpdateOperationsInput | string | null
-    previousStoreCode?: NullableStringFieldUpdateOperationsInput | string | null
     previousStoreNameSnapshot?: NullableStringFieldUpdateOperationsInput | string | null
     newStoreId?: StringFieldUpdateOperationsInput | string
-    newStoreCode?: NullableStringFieldUpdateOperationsInput | string | null
     newStoreNameSnapshot?: StringFieldUpdateOperationsInput | string
     previousStoreProductOfferingId?: NullableStringFieldUpdateOperationsInput | string | null
     newStoreProductOfferingId?: NullableStringFieldUpdateOperationsInput | string | null
@@ -108704,14 +105411,6 @@ export namespace Prisma {
     newStoreServiceOfferingId?: NullableStringFieldUpdateOperationsInput | string | null
     previousPrice?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     newPrice?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
-    quantity?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
-    orderTotalBefore?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
-    orderTotalAfter?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
-    isConnectedStore?: NullableBoolFieldUpdateOperationsInput | boolean | null
-    pricingContextStatus?: NullableStringFieldUpdateOperationsInput | string | null
-    approvalId?: NullableStringFieldUpdateOperationsInput | string | null
-    actorAdminId?: NullableStringFieldUpdateOperationsInput | string | null
-    actorName?: NullableStringFieldUpdateOperationsInput | string | null
     reason?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -108892,8 +105591,6 @@ export namespace Prisma {
     basePrice: Decimal | DecimalJsLike | number | string
     isAvailable?: boolean
     isActive?: boolean
-    availabilityStatus?: $Enums.OfferingAvailabilityStatus | null
-    storeAttributes?: JsonNullValueInput | InputJsonValue
     createdAt?: Date | string
     updatedAt?: Date | string
   }
@@ -108904,9 +105601,6 @@ export namespace Prisma {
     storePrice: Decimal | DecimalJsLike | number | string
     isAvailable?: boolean
     isActive?: boolean
-    availabilityStatus?: $Enums.OfferingAvailabilityStatus | null
-    offeringNotes?: string
-    serviceConfig?: JsonNullValueInput | InputJsonValue
     createdAt?: Date | string
     updatedAt?: Date | string
   }
@@ -109005,23 +105699,6 @@ export namespace Prisma {
     reason: string
     status?: $Enums.StorePriceApprovalStatus
     customerNote?: string | null
-    purchaseItemRef?: string | null
-    orderReference?: string | null
-    originalStoreCode?: string | null
-    proposedStoreCode?: string | null
-    originalOfferingId?: string | null
-    orderTotalBefore?: Decimal | DecimalJsLike | number | string | null
-    orderTotalAfter?: Decimal | DecimalJsLike | number | string | null
-    isConnectedStore?: boolean | null
-    pricingContextStatus?: string | null
-    customerApprovalMethod?: string | null
-    customerApprovalReference?: string | null
-    decisionNotes?: string | null
-    requestedByAdminId?: string | null
-    requestedByAdminName?: string | null
-    requestedAt?: Date | string | null
-    decidedByAdminId?: string | null
-    decidedByAdminName?: string | null
     decidedAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -109045,23 +105722,6 @@ export namespace Prisma {
     reason: string
     status?: $Enums.StorePriceApprovalStatus
     customerNote?: string | null
-    purchaseItemRef?: string | null
-    orderReference?: string | null
-    originalStoreCode?: string | null
-    proposedStoreCode?: string | null
-    originalOfferingId?: string | null
-    orderTotalBefore?: Decimal | DecimalJsLike | number | string | null
-    orderTotalAfter?: Decimal | DecimalJsLike | number | string | null
-    isConnectedStore?: boolean | null
-    pricingContextStatus?: string | null
-    customerApprovalMethod?: string | null
-    customerApprovalReference?: string | null
-    decisionNotes?: string | null
-    requestedByAdminId?: string | null
-    requestedByAdminName?: string | null
-    requestedAt?: Date | string | null
-    decidedByAdminId?: string | null
-    decidedByAdminName?: string | null
     decidedAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -109071,14 +105731,9 @@ export namespace Prisma {
     id?: string
     purchaseId?: string | null
     bookingId?: string | null
-    changeType?: $Enums.StoreSourceChangeType | null
-    eventType?: string | null
-    purchaseItemRef?: string | null
-    orderReference?: string | null
-    previousStoreCode?: string | null
+    changeType: $Enums.StoreSourceChangeType
     previousStoreNameSnapshot?: string | null
     newStoreId: string
-    newStoreCode?: string | null
     newStoreNameSnapshot: string
     previousStoreProductOfferingId?: string | null
     newStoreProductOfferingId?: string | null
@@ -109086,14 +105741,6 @@ export namespace Prisma {
     newStoreServiceOfferingId?: string | null
     previousPrice: Decimal | DecimalJsLike | number | string
     newPrice: Decimal | DecimalJsLike | number | string
-    quantity?: Decimal | DecimalJsLike | number | string | null
-    orderTotalBefore?: Decimal | DecimalJsLike | number | string | null
-    orderTotalAfter?: Decimal | DecimalJsLike | number | string | null
-    isConnectedStore?: boolean | null
-    pricingContextStatus?: string | null
-    approvalId?: string | null
-    actorAdminId?: string | null
-    actorName?: string | null
     reason?: string | null
     createdAt?: Date | string
   }
@@ -109102,14 +105749,9 @@ export namespace Prisma {
     id?: string
     purchaseId?: string | null
     bookingId?: string | null
-    changeType?: $Enums.StoreSourceChangeType | null
-    eventType?: string | null
-    purchaseItemRef?: string | null
-    orderReference?: string | null
+    changeType: $Enums.StoreSourceChangeType
     previousStoreId?: string | null
-    previousStoreCode?: string | null
     previousStoreNameSnapshot?: string | null
-    newStoreCode?: string | null
     newStoreNameSnapshot: string
     previousStoreProductOfferingId?: string | null
     newStoreProductOfferingId?: string | null
@@ -109117,31 +105759,8 @@ export namespace Prisma {
     newStoreServiceOfferingId?: string | null
     previousPrice: Decimal | DecimalJsLike | number | string
     newPrice: Decimal | DecimalJsLike | number | string
-    quantity?: Decimal | DecimalJsLike | number | string | null
-    orderTotalBefore?: Decimal | DecimalJsLike | number | string | null
-    orderTotalAfter?: Decimal | DecimalJsLike | number | string | null
-    isConnectedStore?: boolean | null
-    pricingContextStatus?: string | null
-    approvalId?: string | null
-    actorAdminId?: string | null
-    actorName?: string | null
     reason?: string | null
     createdAt?: Date | string
-  }
-
-  export type AdminStoreTermsAcceptanceCreateManyStoreInput = {
-    id?: string
-    termsVersionId: string
-    termsVersionCodeSnapshot: string
-    termsChecksumSnapshot: string
-    authorizedPersonName: string
-    authorizedPersonRole?: string | null
-    acceptedManually?: boolean
-    acceptanceMethod?: string
-    acceptedAt?: Date | string
-    recordedByAdminId: string
-    recordedByAdminName: string
-    remarks?: string | null
   }
 
   export type CustomerStoreMembershipUpdateWithoutStoreInput = {
@@ -109181,8 +105800,6 @@ export namespace Prisma {
     basePrice?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     isAvailable?: BoolFieldUpdateOperationsInput | boolean
     isActive?: BoolFieldUpdateOperationsInput | boolean
-    availabilityStatus?: NullableEnumOfferingAvailabilityStatusFieldUpdateOperationsInput | $Enums.OfferingAvailabilityStatus | null
-    storeAttributes?: JsonNullValueInput | InputJsonValue
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     product?: ProductUpdateOneRequiredWithoutStoreOfferingsNestedInput
@@ -109199,8 +105816,6 @@ export namespace Prisma {
     basePrice?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     isAvailable?: BoolFieldUpdateOperationsInput | boolean
     isActive?: BoolFieldUpdateOperationsInput | boolean
-    availabilityStatus?: NullableEnumOfferingAvailabilityStatusFieldUpdateOperationsInput | $Enums.OfferingAvailabilityStatus | null
-    storeAttributes?: JsonNullValueInput | InputJsonValue
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     purchases?: PurchaseUncheckedUpdateManyWithoutStoreProductOfferingNestedInput
@@ -109216,8 +105831,6 @@ export namespace Prisma {
     basePrice?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     isAvailable?: BoolFieldUpdateOperationsInput | boolean
     isActive?: BoolFieldUpdateOperationsInput | boolean
-    availabilityStatus?: NullableEnumOfferingAvailabilityStatusFieldUpdateOperationsInput | $Enums.OfferingAvailabilityStatus | null
-    storeAttributes?: JsonNullValueInput | InputJsonValue
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -109227,9 +105840,6 @@ export namespace Prisma {
     storePrice?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     isAvailable?: BoolFieldUpdateOperationsInput | boolean
     isActive?: BoolFieldUpdateOperationsInput | boolean
-    availabilityStatus?: NullableEnumOfferingAvailabilityStatusFieldUpdateOperationsInput | $Enums.OfferingAvailabilityStatus | null
-    offeringNotes?: StringFieldUpdateOperationsInput | string
-    serviceConfig?: JsonNullValueInput | InputJsonValue
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     service?: ServiceUpdateOneRequiredWithoutStoreOfferingsNestedInput
@@ -109245,9 +105855,6 @@ export namespace Prisma {
     storePrice?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     isAvailable?: BoolFieldUpdateOperationsInput | boolean
     isActive?: BoolFieldUpdateOperationsInput | boolean
-    availabilityStatus?: NullableEnumOfferingAvailabilityStatusFieldUpdateOperationsInput | $Enums.OfferingAvailabilityStatus | null
-    offeringNotes?: StringFieldUpdateOperationsInput | string
-    serviceConfig?: JsonNullValueInput | InputJsonValue
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     bookings?: BookingUncheckedUpdateManyWithoutStoreServiceOfferingNestedInput
@@ -109262,9 +105869,6 @@ export namespace Prisma {
     storePrice?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     isAvailable?: BoolFieldUpdateOperationsInput | boolean
     isActive?: BoolFieldUpdateOperationsInput | boolean
-    availabilityStatus?: NullableEnumOfferingAvailabilityStatusFieldUpdateOperationsInput | $Enums.OfferingAvailabilityStatus | null
-    offeringNotes?: StringFieldUpdateOperationsInput | string
-    serviceConfig?: JsonNullValueInput | InputJsonValue
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -109529,23 +106133,6 @@ export namespace Prisma {
     reason?: StringFieldUpdateOperationsInput | string
     status?: EnumStorePriceApprovalStatusFieldUpdateOperationsInput | $Enums.StorePriceApprovalStatus
     customerNote?: NullableStringFieldUpdateOperationsInput | string | null
-    purchaseItemRef?: NullableStringFieldUpdateOperationsInput | string | null
-    orderReference?: NullableStringFieldUpdateOperationsInput | string | null
-    originalStoreCode?: NullableStringFieldUpdateOperationsInput | string | null
-    proposedStoreCode?: NullableStringFieldUpdateOperationsInput | string | null
-    originalOfferingId?: NullableStringFieldUpdateOperationsInput | string | null
-    orderTotalBefore?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
-    orderTotalAfter?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
-    isConnectedStore?: NullableBoolFieldUpdateOperationsInput | boolean | null
-    pricingContextStatus?: NullableStringFieldUpdateOperationsInput | string | null
-    customerApprovalMethod?: NullableStringFieldUpdateOperationsInput | string | null
-    customerApprovalReference?: NullableStringFieldUpdateOperationsInput | string | null
-    decisionNotes?: NullableStringFieldUpdateOperationsInput | string | null
-    requestedByAdminId?: NullableStringFieldUpdateOperationsInput | string | null
-    requestedByAdminName?: NullableStringFieldUpdateOperationsInput | string | null
-    requestedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-    decidedByAdminId?: NullableStringFieldUpdateOperationsInput | string | null
-    decidedByAdminName?: NullableStringFieldUpdateOperationsInput | string | null
     decidedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -109575,23 +106162,6 @@ export namespace Prisma {
     reason?: StringFieldUpdateOperationsInput | string
     status?: EnumStorePriceApprovalStatusFieldUpdateOperationsInput | $Enums.StorePriceApprovalStatus
     customerNote?: NullableStringFieldUpdateOperationsInput | string | null
-    purchaseItemRef?: NullableStringFieldUpdateOperationsInput | string | null
-    orderReference?: NullableStringFieldUpdateOperationsInput | string | null
-    originalStoreCode?: NullableStringFieldUpdateOperationsInput | string | null
-    proposedStoreCode?: NullableStringFieldUpdateOperationsInput | string | null
-    originalOfferingId?: NullableStringFieldUpdateOperationsInput | string | null
-    orderTotalBefore?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
-    orderTotalAfter?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
-    isConnectedStore?: NullableBoolFieldUpdateOperationsInput | boolean | null
-    pricingContextStatus?: NullableStringFieldUpdateOperationsInput | string | null
-    customerApprovalMethod?: NullableStringFieldUpdateOperationsInput | string | null
-    customerApprovalReference?: NullableStringFieldUpdateOperationsInput | string | null
-    decisionNotes?: NullableStringFieldUpdateOperationsInput | string | null
-    requestedByAdminId?: NullableStringFieldUpdateOperationsInput | string | null
-    requestedByAdminName?: NullableStringFieldUpdateOperationsInput | string | null
-    requestedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-    decidedByAdminId?: NullableStringFieldUpdateOperationsInput | string | null
-    decidedByAdminName?: NullableStringFieldUpdateOperationsInput | string | null
     decidedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -109615,23 +106185,6 @@ export namespace Prisma {
     reason?: StringFieldUpdateOperationsInput | string
     status?: EnumStorePriceApprovalStatusFieldUpdateOperationsInput | $Enums.StorePriceApprovalStatus
     customerNote?: NullableStringFieldUpdateOperationsInput | string | null
-    purchaseItemRef?: NullableStringFieldUpdateOperationsInput | string | null
-    orderReference?: NullableStringFieldUpdateOperationsInput | string | null
-    originalStoreCode?: NullableStringFieldUpdateOperationsInput | string | null
-    proposedStoreCode?: NullableStringFieldUpdateOperationsInput | string | null
-    originalOfferingId?: NullableStringFieldUpdateOperationsInput | string | null
-    orderTotalBefore?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
-    orderTotalAfter?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
-    isConnectedStore?: NullableBoolFieldUpdateOperationsInput | boolean | null
-    pricingContextStatus?: NullableStringFieldUpdateOperationsInput | string | null
-    customerApprovalMethod?: NullableStringFieldUpdateOperationsInput | string | null
-    customerApprovalReference?: NullableStringFieldUpdateOperationsInput | string | null
-    decisionNotes?: NullableStringFieldUpdateOperationsInput | string | null
-    requestedByAdminId?: NullableStringFieldUpdateOperationsInput | string | null
-    requestedByAdminName?: NullableStringFieldUpdateOperationsInput | string | null
-    requestedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-    decidedByAdminId?: NullableStringFieldUpdateOperationsInput | string | null
-    decidedByAdminName?: NullableStringFieldUpdateOperationsInput | string | null
     decidedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -109649,23 +106202,6 @@ export namespace Prisma {
     reason?: StringFieldUpdateOperationsInput | string
     status?: EnumStorePriceApprovalStatusFieldUpdateOperationsInput | $Enums.StorePriceApprovalStatus
     customerNote?: NullableStringFieldUpdateOperationsInput | string | null
-    purchaseItemRef?: NullableStringFieldUpdateOperationsInput | string | null
-    orderReference?: NullableStringFieldUpdateOperationsInput | string | null
-    originalStoreCode?: NullableStringFieldUpdateOperationsInput | string | null
-    proposedStoreCode?: NullableStringFieldUpdateOperationsInput | string | null
-    originalOfferingId?: NullableStringFieldUpdateOperationsInput | string | null
-    orderTotalBefore?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
-    orderTotalAfter?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
-    isConnectedStore?: NullableBoolFieldUpdateOperationsInput | boolean | null
-    pricingContextStatus?: NullableStringFieldUpdateOperationsInput | string | null
-    customerApprovalMethod?: NullableStringFieldUpdateOperationsInput | string | null
-    customerApprovalReference?: NullableStringFieldUpdateOperationsInput | string | null
-    decisionNotes?: NullableStringFieldUpdateOperationsInput | string | null
-    requestedByAdminId?: NullableStringFieldUpdateOperationsInput | string | null
-    requestedByAdminName?: NullableStringFieldUpdateOperationsInput | string | null
-    requestedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-    decidedByAdminId?: NullableStringFieldUpdateOperationsInput | string | null
-    decidedByAdminName?: NullableStringFieldUpdateOperationsInput | string | null
     decidedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -109695,23 +106231,6 @@ export namespace Prisma {
     reason?: StringFieldUpdateOperationsInput | string
     status?: EnumStorePriceApprovalStatusFieldUpdateOperationsInput | $Enums.StorePriceApprovalStatus
     customerNote?: NullableStringFieldUpdateOperationsInput | string | null
-    purchaseItemRef?: NullableStringFieldUpdateOperationsInput | string | null
-    orderReference?: NullableStringFieldUpdateOperationsInput | string | null
-    originalStoreCode?: NullableStringFieldUpdateOperationsInput | string | null
-    proposedStoreCode?: NullableStringFieldUpdateOperationsInput | string | null
-    originalOfferingId?: NullableStringFieldUpdateOperationsInput | string | null
-    orderTotalBefore?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
-    orderTotalAfter?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
-    isConnectedStore?: NullableBoolFieldUpdateOperationsInput | boolean | null
-    pricingContextStatus?: NullableStringFieldUpdateOperationsInput | string | null
-    customerApprovalMethod?: NullableStringFieldUpdateOperationsInput | string | null
-    customerApprovalReference?: NullableStringFieldUpdateOperationsInput | string | null
-    decisionNotes?: NullableStringFieldUpdateOperationsInput | string | null
-    requestedByAdminId?: NullableStringFieldUpdateOperationsInput | string | null
-    requestedByAdminName?: NullableStringFieldUpdateOperationsInput | string | null
-    requestedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-    decidedByAdminId?: NullableStringFieldUpdateOperationsInput | string | null
-    decidedByAdminName?: NullableStringFieldUpdateOperationsInput | string | null
     decidedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -109735,23 +106254,6 @@ export namespace Prisma {
     reason?: StringFieldUpdateOperationsInput | string
     status?: EnumStorePriceApprovalStatusFieldUpdateOperationsInput | $Enums.StorePriceApprovalStatus
     customerNote?: NullableStringFieldUpdateOperationsInput | string | null
-    purchaseItemRef?: NullableStringFieldUpdateOperationsInput | string | null
-    orderReference?: NullableStringFieldUpdateOperationsInput | string | null
-    originalStoreCode?: NullableStringFieldUpdateOperationsInput | string | null
-    proposedStoreCode?: NullableStringFieldUpdateOperationsInput | string | null
-    originalOfferingId?: NullableStringFieldUpdateOperationsInput | string | null
-    orderTotalBefore?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
-    orderTotalAfter?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
-    isConnectedStore?: NullableBoolFieldUpdateOperationsInput | boolean | null
-    pricingContextStatus?: NullableStringFieldUpdateOperationsInput | string | null
-    customerApprovalMethod?: NullableStringFieldUpdateOperationsInput | string | null
-    customerApprovalReference?: NullableStringFieldUpdateOperationsInput | string | null
-    decisionNotes?: NullableStringFieldUpdateOperationsInput | string | null
-    requestedByAdminId?: NullableStringFieldUpdateOperationsInput | string | null
-    requestedByAdminName?: NullableStringFieldUpdateOperationsInput | string | null
-    requestedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-    decidedByAdminId?: NullableStringFieldUpdateOperationsInput | string | null
-    decidedByAdminName?: NullableStringFieldUpdateOperationsInput | string | null
     decidedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -109759,24 +106261,11 @@ export namespace Prisma {
 
   export type StoreSourceChangeUpdateWithoutPreviousStoreInput = {
     id?: StringFieldUpdateOperationsInput | string
-    changeType?: NullableEnumStoreSourceChangeTypeFieldUpdateOperationsInput | $Enums.StoreSourceChangeType | null
-    eventType?: NullableStringFieldUpdateOperationsInput | string | null
-    purchaseItemRef?: NullableStringFieldUpdateOperationsInput | string | null
-    orderReference?: NullableStringFieldUpdateOperationsInput | string | null
-    previousStoreCode?: NullableStringFieldUpdateOperationsInput | string | null
+    changeType?: EnumStoreSourceChangeTypeFieldUpdateOperationsInput | $Enums.StoreSourceChangeType
     previousStoreNameSnapshot?: NullableStringFieldUpdateOperationsInput | string | null
-    newStoreCode?: NullableStringFieldUpdateOperationsInput | string | null
     newStoreNameSnapshot?: StringFieldUpdateOperationsInput | string
     previousPrice?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     newPrice?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
-    quantity?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
-    orderTotalBefore?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
-    orderTotalAfter?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
-    isConnectedStore?: NullableBoolFieldUpdateOperationsInput | boolean | null
-    pricingContextStatus?: NullableStringFieldUpdateOperationsInput | string | null
-    approvalId?: NullableStringFieldUpdateOperationsInput | string | null
-    actorAdminId?: NullableStringFieldUpdateOperationsInput | string | null
-    actorName?: NullableStringFieldUpdateOperationsInput | string | null
     reason?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     purchase?: PurchaseUpdateOneWithoutStoreSourceChangesNestedInput
@@ -109792,14 +106281,9 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     purchaseId?: NullableStringFieldUpdateOperationsInput | string | null
     bookingId?: NullableStringFieldUpdateOperationsInput | string | null
-    changeType?: NullableEnumStoreSourceChangeTypeFieldUpdateOperationsInput | $Enums.StoreSourceChangeType | null
-    eventType?: NullableStringFieldUpdateOperationsInput | string | null
-    purchaseItemRef?: NullableStringFieldUpdateOperationsInput | string | null
-    orderReference?: NullableStringFieldUpdateOperationsInput | string | null
-    previousStoreCode?: NullableStringFieldUpdateOperationsInput | string | null
+    changeType?: EnumStoreSourceChangeTypeFieldUpdateOperationsInput | $Enums.StoreSourceChangeType
     previousStoreNameSnapshot?: NullableStringFieldUpdateOperationsInput | string | null
     newStoreId?: StringFieldUpdateOperationsInput | string
-    newStoreCode?: NullableStringFieldUpdateOperationsInput | string | null
     newStoreNameSnapshot?: StringFieldUpdateOperationsInput | string
     previousStoreProductOfferingId?: NullableStringFieldUpdateOperationsInput | string | null
     newStoreProductOfferingId?: NullableStringFieldUpdateOperationsInput | string | null
@@ -109807,14 +106291,6 @@ export namespace Prisma {
     newStoreServiceOfferingId?: NullableStringFieldUpdateOperationsInput | string | null
     previousPrice?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     newPrice?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
-    quantity?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
-    orderTotalBefore?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
-    orderTotalAfter?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
-    isConnectedStore?: NullableBoolFieldUpdateOperationsInput | boolean | null
-    pricingContextStatus?: NullableStringFieldUpdateOperationsInput | string | null
-    approvalId?: NullableStringFieldUpdateOperationsInput | string | null
-    actorAdminId?: NullableStringFieldUpdateOperationsInput | string | null
-    actorName?: NullableStringFieldUpdateOperationsInput | string | null
     reason?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -109823,14 +106299,9 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     purchaseId?: NullableStringFieldUpdateOperationsInput | string | null
     bookingId?: NullableStringFieldUpdateOperationsInput | string | null
-    changeType?: NullableEnumStoreSourceChangeTypeFieldUpdateOperationsInput | $Enums.StoreSourceChangeType | null
-    eventType?: NullableStringFieldUpdateOperationsInput | string | null
-    purchaseItemRef?: NullableStringFieldUpdateOperationsInput | string | null
-    orderReference?: NullableStringFieldUpdateOperationsInput | string | null
-    previousStoreCode?: NullableStringFieldUpdateOperationsInput | string | null
+    changeType?: EnumStoreSourceChangeTypeFieldUpdateOperationsInput | $Enums.StoreSourceChangeType
     previousStoreNameSnapshot?: NullableStringFieldUpdateOperationsInput | string | null
     newStoreId?: StringFieldUpdateOperationsInput | string
-    newStoreCode?: NullableStringFieldUpdateOperationsInput | string | null
     newStoreNameSnapshot?: StringFieldUpdateOperationsInput | string
     previousStoreProductOfferingId?: NullableStringFieldUpdateOperationsInput | string | null
     newStoreProductOfferingId?: NullableStringFieldUpdateOperationsInput | string | null
@@ -109838,38 +106309,17 @@ export namespace Prisma {
     newStoreServiceOfferingId?: NullableStringFieldUpdateOperationsInput | string | null
     previousPrice?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     newPrice?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
-    quantity?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
-    orderTotalBefore?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
-    orderTotalAfter?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
-    isConnectedStore?: NullableBoolFieldUpdateOperationsInput | boolean | null
-    pricingContextStatus?: NullableStringFieldUpdateOperationsInput | string | null
-    approvalId?: NullableStringFieldUpdateOperationsInput | string | null
-    actorAdminId?: NullableStringFieldUpdateOperationsInput | string | null
-    actorName?: NullableStringFieldUpdateOperationsInput | string | null
     reason?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
   export type StoreSourceChangeUpdateWithoutNewStoreInput = {
     id?: StringFieldUpdateOperationsInput | string
-    changeType?: NullableEnumStoreSourceChangeTypeFieldUpdateOperationsInput | $Enums.StoreSourceChangeType | null
-    eventType?: NullableStringFieldUpdateOperationsInput | string | null
-    purchaseItemRef?: NullableStringFieldUpdateOperationsInput | string | null
-    orderReference?: NullableStringFieldUpdateOperationsInput | string | null
-    previousStoreCode?: NullableStringFieldUpdateOperationsInput | string | null
+    changeType?: EnumStoreSourceChangeTypeFieldUpdateOperationsInput | $Enums.StoreSourceChangeType
     previousStoreNameSnapshot?: NullableStringFieldUpdateOperationsInput | string | null
-    newStoreCode?: NullableStringFieldUpdateOperationsInput | string | null
     newStoreNameSnapshot?: StringFieldUpdateOperationsInput | string
     previousPrice?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     newPrice?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
-    quantity?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
-    orderTotalBefore?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
-    orderTotalAfter?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
-    isConnectedStore?: NullableBoolFieldUpdateOperationsInput | boolean | null
-    pricingContextStatus?: NullableStringFieldUpdateOperationsInput | string | null
-    approvalId?: NullableStringFieldUpdateOperationsInput | string | null
-    actorAdminId?: NullableStringFieldUpdateOperationsInput | string | null
-    actorName?: NullableStringFieldUpdateOperationsInput | string | null
     reason?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     purchase?: PurchaseUpdateOneWithoutStoreSourceChangesNestedInput
@@ -109885,14 +106335,9 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     purchaseId?: NullableStringFieldUpdateOperationsInput | string | null
     bookingId?: NullableStringFieldUpdateOperationsInput | string | null
-    changeType?: NullableEnumStoreSourceChangeTypeFieldUpdateOperationsInput | $Enums.StoreSourceChangeType | null
-    eventType?: NullableStringFieldUpdateOperationsInput | string | null
-    purchaseItemRef?: NullableStringFieldUpdateOperationsInput | string | null
-    orderReference?: NullableStringFieldUpdateOperationsInput | string | null
+    changeType?: EnumStoreSourceChangeTypeFieldUpdateOperationsInput | $Enums.StoreSourceChangeType
     previousStoreId?: NullableStringFieldUpdateOperationsInput | string | null
-    previousStoreCode?: NullableStringFieldUpdateOperationsInput | string | null
     previousStoreNameSnapshot?: NullableStringFieldUpdateOperationsInput | string | null
-    newStoreCode?: NullableStringFieldUpdateOperationsInput | string | null
     newStoreNameSnapshot?: StringFieldUpdateOperationsInput | string
     previousStoreProductOfferingId?: NullableStringFieldUpdateOperationsInput | string | null
     newStoreProductOfferingId?: NullableStringFieldUpdateOperationsInput | string | null
@@ -109900,14 +106345,6 @@ export namespace Prisma {
     newStoreServiceOfferingId?: NullableStringFieldUpdateOperationsInput | string | null
     previousPrice?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     newPrice?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
-    quantity?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
-    orderTotalBefore?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
-    orderTotalAfter?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
-    isConnectedStore?: NullableBoolFieldUpdateOperationsInput | boolean | null
-    pricingContextStatus?: NullableStringFieldUpdateOperationsInput | string | null
-    approvalId?: NullableStringFieldUpdateOperationsInput | string | null
-    actorAdminId?: NullableStringFieldUpdateOperationsInput | string | null
-    actorName?: NullableStringFieldUpdateOperationsInput | string | null
     reason?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -109916,14 +106353,9 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     purchaseId?: NullableStringFieldUpdateOperationsInput | string | null
     bookingId?: NullableStringFieldUpdateOperationsInput | string | null
-    changeType?: NullableEnumStoreSourceChangeTypeFieldUpdateOperationsInput | $Enums.StoreSourceChangeType | null
-    eventType?: NullableStringFieldUpdateOperationsInput | string | null
-    purchaseItemRef?: NullableStringFieldUpdateOperationsInput | string | null
-    orderReference?: NullableStringFieldUpdateOperationsInput | string | null
+    changeType?: EnumStoreSourceChangeTypeFieldUpdateOperationsInput | $Enums.StoreSourceChangeType
     previousStoreId?: NullableStringFieldUpdateOperationsInput | string | null
-    previousStoreCode?: NullableStringFieldUpdateOperationsInput | string | null
     previousStoreNameSnapshot?: NullableStringFieldUpdateOperationsInput | string | null
-    newStoreCode?: NullableStringFieldUpdateOperationsInput | string | null
     newStoreNameSnapshot?: StringFieldUpdateOperationsInput | string
     previousStoreProductOfferingId?: NullableStringFieldUpdateOperationsInput | string | null
     newStoreProductOfferingId?: NullableStringFieldUpdateOperationsInput | string | null
@@ -109931,61 +106363,8 @@ export namespace Prisma {
     newStoreServiceOfferingId?: NullableStringFieldUpdateOperationsInput | string | null
     previousPrice?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     newPrice?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
-    quantity?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
-    orderTotalBefore?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
-    orderTotalAfter?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
-    isConnectedStore?: NullableBoolFieldUpdateOperationsInput | boolean | null
-    pricingContextStatus?: NullableStringFieldUpdateOperationsInput | string | null
-    approvalId?: NullableStringFieldUpdateOperationsInput | string | null
-    actorAdminId?: NullableStringFieldUpdateOperationsInput | string | null
-    actorName?: NullableStringFieldUpdateOperationsInput | string | null
     reason?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
-  }
-
-  export type AdminStoreTermsAcceptanceUpdateWithoutStoreInput = {
-    id?: StringFieldUpdateOperationsInput | string
-    termsVersionCodeSnapshot?: StringFieldUpdateOperationsInput | string
-    termsChecksumSnapshot?: StringFieldUpdateOperationsInput | string
-    authorizedPersonName?: StringFieldUpdateOperationsInput | string
-    authorizedPersonRole?: NullableStringFieldUpdateOperationsInput | string | null
-    acceptedManually?: BoolFieldUpdateOperationsInput | boolean
-    acceptanceMethod?: StringFieldUpdateOperationsInput | string
-    acceptedAt?: DateTimeFieldUpdateOperationsInput | Date | string
-    recordedByAdminId?: StringFieldUpdateOperationsInput | string
-    recordedByAdminName?: StringFieldUpdateOperationsInput | string
-    remarks?: NullableStringFieldUpdateOperationsInput | string | null
-    termsVersion?: AdminStoreTermsVersionUpdateOneRequiredWithoutAcceptancesNestedInput
-  }
-
-  export type AdminStoreTermsAcceptanceUncheckedUpdateWithoutStoreInput = {
-    id?: StringFieldUpdateOperationsInput | string
-    termsVersionId?: StringFieldUpdateOperationsInput | string
-    termsVersionCodeSnapshot?: StringFieldUpdateOperationsInput | string
-    termsChecksumSnapshot?: StringFieldUpdateOperationsInput | string
-    authorizedPersonName?: StringFieldUpdateOperationsInput | string
-    authorizedPersonRole?: NullableStringFieldUpdateOperationsInput | string | null
-    acceptedManually?: BoolFieldUpdateOperationsInput | boolean
-    acceptanceMethod?: StringFieldUpdateOperationsInput | string
-    acceptedAt?: DateTimeFieldUpdateOperationsInput | Date | string
-    recordedByAdminId?: StringFieldUpdateOperationsInput | string
-    recordedByAdminName?: StringFieldUpdateOperationsInput | string
-    remarks?: NullableStringFieldUpdateOperationsInput | string | null
-  }
-
-  export type AdminStoreTermsAcceptanceUncheckedUpdateManyWithoutStoreInput = {
-    id?: StringFieldUpdateOperationsInput | string
-    termsVersionId?: StringFieldUpdateOperationsInput | string
-    termsVersionCodeSnapshot?: StringFieldUpdateOperationsInput | string
-    termsChecksumSnapshot?: StringFieldUpdateOperationsInput | string
-    authorizedPersonName?: StringFieldUpdateOperationsInput | string
-    authorizedPersonRole?: NullableStringFieldUpdateOperationsInput | string | null
-    acceptedManually?: BoolFieldUpdateOperationsInput | boolean
-    acceptanceMethod?: StringFieldUpdateOperationsInput | string
-    acceptedAt?: DateTimeFieldUpdateOperationsInput | Date | string
-    recordedByAdminId?: StringFieldUpdateOperationsInput | string
-    recordedByAdminName?: StringFieldUpdateOperationsInput | string
-    remarks?: NullableStringFieldUpdateOperationsInput | string | null
   }
 
   export type StoreMembershipRemovalRequestCreateManyMembershipInput = {
@@ -110117,23 +106496,6 @@ export namespace Prisma {
     reason: string
     status?: $Enums.StorePriceApprovalStatus
     customerNote?: string | null
-    purchaseItemRef?: string | null
-    orderReference?: string | null
-    originalStoreCode?: string | null
-    proposedStoreCode?: string | null
-    originalOfferingId?: string | null
-    orderTotalBefore?: Decimal | DecimalJsLike | number | string | null
-    orderTotalAfter?: Decimal | DecimalJsLike | number | string | null
-    isConnectedStore?: boolean | null
-    pricingContextStatus?: string | null
-    customerApprovalMethod?: string | null
-    customerApprovalReference?: string | null
-    decisionNotes?: string | null
-    requestedByAdminId?: string | null
-    requestedByAdminName?: string | null
-    requestedAt?: Date | string | null
-    decidedByAdminId?: string | null
-    decidedByAdminName?: string | null
     decidedAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -110143,29 +106505,16 @@ export namespace Prisma {
     id?: string
     purchaseId?: string | null
     bookingId?: string | null
-    changeType?: $Enums.StoreSourceChangeType | null
-    eventType?: string | null
-    purchaseItemRef?: string | null
-    orderReference?: string | null
+    changeType: $Enums.StoreSourceChangeType
     previousStoreId?: string | null
-    previousStoreCode?: string | null
     previousStoreNameSnapshot?: string | null
     newStoreId: string
-    newStoreCode?: string | null
     newStoreNameSnapshot: string
     newStoreProductOfferingId?: string | null
     previousStoreServiceOfferingId?: string | null
     newStoreServiceOfferingId?: string | null
     previousPrice: Decimal | DecimalJsLike | number | string
     newPrice: Decimal | DecimalJsLike | number | string
-    quantity?: Decimal | DecimalJsLike | number | string | null
-    orderTotalBefore?: Decimal | DecimalJsLike | number | string | null
-    orderTotalAfter?: Decimal | DecimalJsLike | number | string | null
-    isConnectedStore?: boolean | null
-    pricingContextStatus?: string | null
-    approvalId?: string | null
-    actorAdminId?: string | null
-    actorName?: string | null
     reason?: string | null
     createdAt?: Date | string
   }
@@ -110174,29 +106523,16 @@ export namespace Prisma {
     id?: string
     purchaseId?: string | null
     bookingId?: string | null
-    changeType?: $Enums.StoreSourceChangeType | null
-    eventType?: string | null
-    purchaseItemRef?: string | null
-    orderReference?: string | null
+    changeType: $Enums.StoreSourceChangeType
     previousStoreId?: string | null
-    previousStoreCode?: string | null
     previousStoreNameSnapshot?: string | null
     newStoreId: string
-    newStoreCode?: string | null
     newStoreNameSnapshot: string
     previousStoreProductOfferingId?: string | null
     previousStoreServiceOfferingId?: string | null
     newStoreServiceOfferingId?: string | null
     previousPrice: Decimal | DecimalJsLike | number | string
     newPrice: Decimal | DecimalJsLike | number | string
-    quantity?: Decimal | DecimalJsLike | number | string | null
-    orderTotalBefore?: Decimal | DecimalJsLike | number | string | null
-    orderTotalAfter?: Decimal | DecimalJsLike | number | string | null
-    isConnectedStore?: boolean | null
-    pricingContextStatus?: string | null
-    approvalId?: string | null
-    actorAdminId?: string | null
-    actorName?: string | null
     reason?: string | null
     createdAt?: Date | string
   }
@@ -110374,23 +106710,6 @@ export namespace Prisma {
     reason?: StringFieldUpdateOperationsInput | string
     status?: EnumStorePriceApprovalStatusFieldUpdateOperationsInput | $Enums.StorePriceApprovalStatus
     customerNote?: NullableStringFieldUpdateOperationsInput | string | null
-    purchaseItemRef?: NullableStringFieldUpdateOperationsInput | string | null
-    orderReference?: NullableStringFieldUpdateOperationsInput | string | null
-    originalStoreCode?: NullableStringFieldUpdateOperationsInput | string | null
-    proposedStoreCode?: NullableStringFieldUpdateOperationsInput | string | null
-    originalOfferingId?: NullableStringFieldUpdateOperationsInput | string | null
-    orderTotalBefore?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
-    orderTotalAfter?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
-    isConnectedStore?: NullableBoolFieldUpdateOperationsInput | boolean | null
-    pricingContextStatus?: NullableStringFieldUpdateOperationsInput | string | null
-    customerApprovalMethod?: NullableStringFieldUpdateOperationsInput | string | null
-    customerApprovalReference?: NullableStringFieldUpdateOperationsInput | string | null
-    decisionNotes?: NullableStringFieldUpdateOperationsInput | string | null
-    requestedByAdminId?: NullableStringFieldUpdateOperationsInput | string | null
-    requestedByAdminName?: NullableStringFieldUpdateOperationsInput | string | null
-    requestedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-    decidedByAdminId?: NullableStringFieldUpdateOperationsInput | string | null
-    decidedByAdminName?: NullableStringFieldUpdateOperationsInput | string | null
     decidedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -110420,23 +106739,6 @@ export namespace Prisma {
     reason?: StringFieldUpdateOperationsInput | string
     status?: EnumStorePriceApprovalStatusFieldUpdateOperationsInput | $Enums.StorePriceApprovalStatus
     customerNote?: NullableStringFieldUpdateOperationsInput | string | null
-    purchaseItemRef?: NullableStringFieldUpdateOperationsInput | string | null
-    orderReference?: NullableStringFieldUpdateOperationsInput | string | null
-    originalStoreCode?: NullableStringFieldUpdateOperationsInput | string | null
-    proposedStoreCode?: NullableStringFieldUpdateOperationsInput | string | null
-    originalOfferingId?: NullableStringFieldUpdateOperationsInput | string | null
-    orderTotalBefore?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
-    orderTotalAfter?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
-    isConnectedStore?: NullableBoolFieldUpdateOperationsInput | boolean | null
-    pricingContextStatus?: NullableStringFieldUpdateOperationsInput | string | null
-    customerApprovalMethod?: NullableStringFieldUpdateOperationsInput | string | null
-    customerApprovalReference?: NullableStringFieldUpdateOperationsInput | string | null
-    decisionNotes?: NullableStringFieldUpdateOperationsInput | string | null
-    requestedByAdminId?: NullableStringFieldUpdateOperationsInput | string | null
-    requestedByAdminName?: NullableStringFieldUpdateOperationsInput | string | null
-    requestedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-    decidedByAdminId?: NullableStringFieldUpdateOperationsInput | string | null
-    decidedByAdminName?: NullableStringFieldUpdateOperationsInput | string | null
     decidedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -110460,23 +106762,6 @@ export namespace Prisma {
     reason?: StringFieldUpdateOperationsInput | string
     status?: EnumStorePriceApprovalStatusFieldUpdateOperationsInput | $Enums.StorePriceApprovalStatus
     customerNote?: NullableStringFieldUpdateOperationsInput | string | null
-    purchaseItemRef?: NullableStringFieldUpdateOperationsInput | string | null
-    orderReference?: NullableStringFieldUpdateOperationsInput | string | null
-    originalStoreCode?: NullableStringFieldUpdateOperationsInput | string | null
-    proposedStoreCode?: NullableStringFieldUpdateOperationsInput | string | null
-    originalOfferingId?: NullableStringFieldUpdateOperationsInput | string | null
-    orderTotalBefore?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
-    orderTotalAfter?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
-    isConnectedStore?: NullableBoolFieldUpdateOperationsInput | boolean | null
-    pricingContextStatus?: NullableStringFieldUpdateOperationsInput | string | null
-    customerApprovalMethod?: NullableStringFieldUpdateOperationsInput | string | null
-    customerApprovalReference?: NullableStringFieldUpdateOperationsInput | string | null
-    decisionNotes?: NullableStringFieldUpdateOperationsInput | string | null
-    requestedByAdminId?: NullableStringFieldUpdateOperationsInput | string | null
-    requestedByAdminName?: NullableStringFieldUpdateOperationsInput | string | null
-    requestedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-    decidedByAdminId?: NullableStringFieldUpdateOperationsInput | string | null
-    decidedByAdminName?: NullableStringFieldUpdateOperationsInput | string | null
     decidedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -110484,24 +106769,11 @@ export namespace Prisma {
 
   export type StoreSourceChangeUpdateWithoutPreviousStoreProductOfferingInput = {
     id?: StringFieldUpdateOperationsInput | string
-    changeType?: NullableEnumStoreSourceChangeTypeFieldUpdateOperationsInput | $Enums.StoreSourceChangeType | null
-    eventType?: NullableStringFieldUpdateOperationsInput | string | null
-    purchaseItemRef?: NullableStringFieldUpdateOperationsInput | string | null
-    orderReference?: NullableStringFieldUpdateOperationsInput | string | null
-    previousStoreCode?: NullableStringFieldUpdateOperationsInput | string | null
+    changeType?: EnumStoreSourceChangeTypeFieldUpdateOperationsInput | $Enums.StoreSourceChangeType
     previousStoreNameSnapshot?: NullableStringFieldUpdateOperationsInput | string | null
-    newStoreCode?: NullableStringFieldUpdateOperationsInput | string | null
     newStoreNameSnapshot?: StringFieldUpdateOperationsInput | string
     previousPrice?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     newPrice?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
-    quantity?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
-    orderTotalBefore?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
-    orderTotalAfter?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
-    isConnectedStore?: NullableBoolFieldUpdateOperationsInput | boolean | null
-    pricingContextStatus?: NullableStringFieldUpdateOperationsInput | string | null
-    approvalId?: NullableStringFieldUpdateOperationsInput | string | null
-    actorAdminId?: NullableStringFieldUpdateOperationsInput | string | null
-    actorName?: NullableStringFieldUpdateOperationsInput | string | null
     reason?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     purchase?: PurchaseUpdateOneWithoutStoreSourceChangesNestedInput
@@ -110517,29 +106789,16 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     purchaseId?: NullableStringFieldUpdateOperationsInput | string | null
     bookingId?: NullableStringFieldUpdateOperationsInput | string | null
-    changeType?: NullableEnumStoreSourceChangeTypeFieldUpdateOperationsInput | $Enums.StoreSourceChangeType | null
-    eventType?: NullableStringFieldUpdateOperationsInput | string | null
-    purchaseItemRef?: NullableStringFieldUpdateOperationsInput | string | null
-    orderReference?: NullableStringFieldUpdateOperationsInput | string | null
+    changeType?: EnumStoreSourceChangeTypeFieldUpdateOperationsInput | $Enums.StoreSourceChangeType
     previousStoreId?: NullableStringFieldUpdateOperationsInput | string | null
-    previousStoreCode?: NullableStringFieldUpdateOperationsInput | string | null
     previousStoreNameSnapshot?: NullableStringFieldUpdateOperationsInput | string | null
     newStoreId?: StringFieldUpdateOperationsInput | string
-    newStoreCode?: NullableStringFieldUpdateOperationsInput | string | null
     newStoreNameSnapshot?: StringFieldUpdateOperationsInput | string
     newStoreProductOfferingId?: NullableStringFieldUpdateOperationsInput | string | null
     previousStoreServiceOfferingId?: NullableStringFieldUpdateOperationsInput | string | null
     newStoreServiceOfferingId?: NullableStringFieldUpdateOperationsInput | string | null
     previousPrice?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     newPrice?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
-    quantity?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
-    orderTotalBefore?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
-    orderTotalAfter?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
-    isConnectedStore?: NullableBoolFieldUpdateOperationsInput | boolean | null
-    pricingContextStatus?: NullableStringFieldUpdateOperationsInput | string | null
-    approvalId?: NullableStringFieldUpdateOperationsInput | string | null
-    actorAdminId?: NullableStringFieldUpdateOperationsInput | string | null
-    actorName?: NullableStringFieldUpdateOperationsInput | string | null
     reason?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -110548,53 +106807,27 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     purchaseId?: NullableStringFieldUpdateOperationsInput | string | null
     bookingId?: NullableStringFieldUpdateOperationsInput | string | null
-    changeType?: NullableEnumStoreSourceChangeTypeFieldUpdateOperationsInput | $Enums.StoreSourceChangeType | null
-    eventType?: NullableStringFieldUpdateOperationsInput | string | null
-    purchaseItemRef?: NullableStringFieldUpdateOperationsInput | string | null
-    orderReference?: NullableStringFieldUpdateOperationsInput | string | null
+    changeType?: EnumStoreSourceChangeTypeFieldUpdateOperationsInput | $Enums.StoreSourceChangeType
     previousStoreId?: NullableStringFieldUpdateOperationsInput | string | null
-    previousStoreCode?: NullableStringFieldUpdateOperationsInput | string | null
     previousStoreNameSnapshot?: NullableStringFieldUpdateOperationsInput | string | null
     newStoreId?: StringFieldUpdateOperationsInput | string
-    newStoreCode?: NullableStringFieldUpdateOperationsInput | string | null
     newStoreNameSnapshot?: StringFieldUpdateOperationsInput | string
     newStoreProductOfferingId?: NullableStringFieldUpdateOperationsInput | string | null
     previousStoreServiceOfferingId?: NullableStringFieldUpdateOperationsInput | string | null
     newStoreServiceOfferingId?: NullableStringFieldUpdateOperationsInput | string | null
     previousPrice?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     newPrice?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
-    quantity?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
-    orderTotalBefore?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
-    orderTotalAfter?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
-    isConnectedStore?: NullableBoolFieldUpdateOperationsInput | boolean | null
-    pricingContextStatus?: NullableStringFieldUpdateOperationsInput | string | null
-    approvalId?: NullableStringFieldUpdateOperationsInput | string | null
-    actorAdminId?: NullableStringFieldUpdateOperationsInput | string | null
-    actorName?: NullableStringFieldUpdateOperationsInput | string | null
     reason?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
   export type StoreSourceChangeUpdateWithoutNewStoreProductOfferingInput = {
     id?: StringFieldUpdateOperationsInput | string
-    changeType?: NullableEnumStoreSourceChangeTypeFieldUpdateOperationsInput | $Enums.StoreSourceChangeType | null
-    eventType?: NullableStringFieldUpdateOperationsInput | string | null
-    purchaseItemRef?: NullableStringFieldUpdateOperationsInput | string | null
-    orderReference?: NullableStringFieldUpdateOperationsInput | string | null
-    previousStoreCode?: NullableStringFieldUpdateOperationsInput | string | null
+    changeType?: EnumStoreSourceChangeTypeFieldUpdateOperationsInput | $Enums.StoreSourceChangeType
     previousStoreNameSnapshot?: NullableStringFieldUpdateOperationsInput | string | null
-    newStoreCode?: NullableStringFieldUpdateOperationsInput | string | null
     newStoreNameSnapshot?: StringFieldUpdateOperationsInput | string
     previousPrice?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     newPrice?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
-    quantity?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
-    orderTotalBefore?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
-    orderTotalAfter?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
-    isConnectedStore?: NullableBoolFieldUpdateOperationsInput | boolean | null
-    pricingContextStatus?: NullableStringFieldUpdateOperationsInput | string | null
-    approvalId?: NullableStringFieldUpdateOperationsInput | string | null
-    actorAdminId?: NullableStringFieldUpdateOperationsInput | string | null
-    actorName?: NullableStringFieldUpdateOperationsInput | string | null
     reason?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     purchase?: PurchaseUpdateOneWithoutStoreSourceChangesNestedInput
@@ -110610,29 +106843,16 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     purchaseId?: NullableStringFieldUpdateOperationsInput | string | null
     bookingId?: NullableStringFieldUpdateOperationsInput | string | null
-    changeType?: NullableEnumStoreSourceChangeTypeFieldUpdateOperationsInput | $Enums.StoreSourceChangeType | null
-    eventType?: NullableStringFieldUpdateOperationsInput | string | null
-    purchaseItemRef?: NullableStringFieldUpdateOperationsInput | string | null
-    orderReference?: NullableStringFieldUpdateOperationsInput | string | null
+    changeType?: EnumStoreSourceChangeTypeFieldUpdateOperationsInput | $Enums.StoreSourceChangeType
     previousStoreId?: NullableStringFieldUpdateOperationsInput | string | null
-    previousStoreCode?: NullableStringFieldUpdateOperationsInput | string | null
     previousStoreNameSnapshot?: NullableStringFieldUpdateOperationsInput | string | null
     newStoreId?: StringFieldUpdateOperationsInput | string
-    newStoreCode?: NullableStringFieldUpdateOperationsInput | string | null
     newStoreNameSnapshot?: StringFieldUpdateOperationsInput | string
     previousStoreProductOfferingId?: NullableStringFieldUpdateOperationsInput | string | null
     previousStoreServiceOfferingId?: NullableStringFieldUpdateOperationsInput | string | null
     newStoreServiceOfferingId?: NullableStringFieldUpdateOperationsInput | string | null
     previousPrice?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     newPrice?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
-    quantity?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
-    orderTotalBefore?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
-    orderTotalAfter?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
-    isConnectedStore?: NullableBoolFieldUpdateOperationsInput | boolean | null
-    pricingContextStatus?: NullableStringFieldUpdateOperationsInput | string | null
-    approvalId?: NullableStringFieldUpdateOperationsInput | string | null
-    actorAdminId?: NullableStringFieldUpdateOperationsInput | string | null
-    actorName?: NullableStringFieldUpdateOperationsInput | string | null
     reason?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -110641,29 +106861,16 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     purchaseId?: NullableStringFieldUpdateOperationsInput | string | null
     bookingId?: NullableStringFieldUpdateOperationsInput | string | null
-    changeType?: NullableEnumStoreSourceChangeTypeFieldUpdateOperationsInput | $Enums.StoreSourceChangeType | null
-    eventType?: NullableStringFieldUpdateOperationsInput | string | null
-    purchaseItemRef?: NullableStringFieldUpdateOperationsInput | string | null
-    orderReference?: NullableStringFieldUpdateOperationsInput | string | null
+    changeType?: EnumStoreSourceChangeTypeFieldUpdateOperationsInput | $Enums.StoreSourceChangeType
     previousStoreId?: NullableStringFieldUpdateOperationsInput | string | null
-    previousStoreCode?: NullableStringFieldUpdateOperationsInput | string | null
     previousStoreNameSnapshot?: NullableStringFieldUpdateOperationsInput | string | null
     newStoreId?: StringFieldUpdateOperationsInput | string
-    newStoreCode?: NullableStringFieldUpdateOperationsInput | string | null
     newStoreNameSnapshot?: StringFieldUpdateOperationsInput | string
     previousStoreProductOfferingId?: NullableStringFieldUpdateOperationsInput | string | null
     previousStoreServiceOfferingId?: NullableStringFieldUpdateOperationsInput | string | null
     newStoreServiceOfferingId?: NullableStringFieldUpdateOperationsInput | string | null
     previousPrice?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     newPrice?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
-    quantity?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
-    orderTotalBefore?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
-    orderTotalAfter?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
-    isConnectedStore?: NullableBoolFieldUpdateOperationsInput | boolean | null
-    pricingContextStatus?: NullableStringFieldUpdateOperationsInput | string | null
-    approvalId?: NullableStringFieldUpdateOperationsInput | string | null
-    actorAdminId?: NullableStringFieldUpdateOperationsInput | string | null
-    actorName?: NullableStringFieldUpdateOperationsInput | string | null
     reason?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -110707,23 +106914,6 @@ export namespace Prisma {
     reason: string
     status?: $Enums.StorePriceApprovalStatus
     customerNote?: string | null
-    purchaseItemRef?: string | null
-    orderReference?: string | null
-    originalStoreCode?: string | null
-    proposedStoreCode?: string | null
-    originalOfferingId?: string | null
-    orderTotalBefore?: Decimal | DecimalJsLike | number | string | null
-    orderTotalAfter?: Decimal | DecimalJsLike | number | string | null
-    isConnectedStore?: boolean | null
-    pricingContextStatus?: string | null
-    customerApprovalMethod?: string | null
-    customerApprovalReference?: string | null
-    decisionNotes?: string | null
-    requestedByAdminId?: string | null
-    requestedByAdminName?: string | null
-    requestedAt?: Date | string | null
-    decidedByAdminId?: string | null
-    decidedByAdminName?: string | null
     decidedAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -110733,29 +106923,16 @@ export namespace Prisma {
     id?: string
     purchaseId?: string | null
     bookingId?: string | null
-    changeType?: $Enums.StoreSourceChangeType | null
-    eventType?: string | null
-    purchaseItemRef?: string | null
-    orderReference?: string | null
+    changeType: $Enums.StoreSourceChangeType
     previousStoreId?: string | null
-    previousStoreCode?: string | null
     previousStoreNameSnapshot?: string | null
     newStoreId: string
-    newStoreCode?: string | null
     newStoreNameSnapshot: string
     previousStoreProductOfferingId?: string | null
     newStoreProductOfferingId?: string | null
     newStoreServiceOfferingId?: string | null
     previousPrice: Decimal | DecimalJsLike | number | string
     newPrice: Decimal | DecimalJsLike | number | string
-    quantity?: Decimal | DecimalJsLike | number | string | null
-    orderTotalBefore?: Decimal | DecimalJsLike | number | string | null
-    orderTotalAfter?: Decimal | DecimalJsLike | number | string | null
-    isConnectedStore?: boolean | null
-    pricingContextStatus?: string | null
-    approvalId?: string | null
-    actorAdminId?: string | null
-    actorName?: string | null
     reason?: string | null
     createdAt?: Date | string
   }
@@ -110764,29 +106941,16 @@ export namespace Prisma {
     id?: string
     purchaseId?: string | null
     bookingId?: string | null
-    changeType?: $Enums.StoreSourceChangeType | null
-    eventType?: string | null
-    purchaseItemRef?: string | null
-    orderReference?: string | null
+    changeType: $Enums.StoreSourceChangeType
     previousStoreId?: string | null
-    previousStoreCode?: string | null
     previousStoreNameSnapshot?: string | null
     newStoreId: string
-    newStoreCode?: string | null
     newStoreNameSnapshot: string
     previousStoreProductOfferingId?: string | null
     newStoreProductOfferingId?: string | null
     previousStoreServiceOfferingId?: string | null
     previousPrice: Decimal | DecimalJsLike | number | string
     newPrice: Decimal | DecimalJsLike | number | string
-    quantity?: Decimal | DecimalJsLike | number | string | null
-    orderTotalBefore?: Decimal | DecimalJsLike | number | string | null
-    orderTotalAfter?: Decimal | DecimalJsLike | number | string | null
-    isConnectedStore?: boolean | null
-    pricingContextStatus?: string | null
-    approvalId?: string | null
-    actorAdminId?: string | null
-    actorName?: string | null
     reason?: string | null
     createdAt?: Date | string
   }
@@ -110872,23 +107036,6 @@ export namespace Prisma {
     reason?: StringFieldUpdateOperationsInput | string
     status?: EnumStorePriceApprovalStatusFieldUpdateOperationsInput | $Enums.StorePriceApprovalStatus
     customerNote?: NullableStringFieldUpdateOperationsInput | string | null
-    purchaseItemRef?: NullableStringFieldUpdateOperationsInput | string | null
-    orderReference?: NullableStringFieldUpdateOperationsInput | string | null
-    originalStoreCode?: NullableStringFieldUpdateOperationsInput | string | null
-    proposedStoreCode?: NullableStringFieldUpdateOperationsInput | string | null
-    originalOfferingId?: NullableStringFieldUpdateOperationsInput | string | null
-    orderTotalBefore?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
-    orderTotalAfter?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
-    isConnectedStore?: NullableBoolFieldUpdateOperationsInput | boolean | null
-    pricingContextStatus?: NullableStringFieldUpdateOperationsInput | string | null
-    customerApprovalMethod?: NullableStringFieldUpdateOperationsInput | string | null
-    customerApprovalReference?: NullableStringFieldUpdateOperationsInput | string | null
-    decisionNotes?: NullableStringFieldUpdateOperationsInput | string | null
-    requestedByAdminId?: NullableStringFieldUpdateOperationsInput | string | null
-    requestedByAdminName?: NullableStringFieldUpdateOperationsInput | string | null
-    requestedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-    decidedByAdminId?: NullableStringFieldUpdateOperationsInput | string | null
-    decidedByAdminName?: NullableStringFieldUpdateOperationsInput | string | null
     decidedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -110918,23 +107065,6 @@ export namespace Prisma {
     reason?: StringFieldUpdateOperationsInput | string
     status?: EnumStorePriceApprovalStatusFieldUpdateOperationsInput | $Enums.StorePriceApprovalStatus
     customerNote?: NullableStringFieldUpdateOperationsInput | string | null
-    purchaseItemRef?: NullableStringFieldUpdateOperationsInput | string | null
-    orderReference?: NullableStringFieldUpdateOperationsInput | string | null
-    originalStoreCode?: NullableStringFieldUpdateOperationsInput | string | null
-    proposedStoreCode?: NullableStringFieldUpdateOperationsInput | string | null
-    originalOfferingId?: NullableStringFieldUpdateOperationsInput | string | null
-    orderTotalBefore?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
-    orderTotalAfter?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
-    isConnectedStore?: NullableBoolFieldUpdateOperationsInput | boolean | null
-    pricingContextStatus?: NullableStringFieldUpdateOperationsInput | string | null
-    customerApprovalMethod?: NullableStringFieldUpdateOperationsInput | string | null
-    customerApprovalReference?: NullableStringFieldUpdateOperationsInput | string | null
-    decisionNotes?: NullableStringFieldUpdateOperationsInput | string | null
-    requestedByAdminId?: NullableStringFieldUpdateOperationsInput | string | null
-    requestedByAdminName?: NullableStringFieldUpdateOperationsInput | string | null
-    requestedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-    decidedByAdminId?: NullableStringFieldUpdateOperationsInput | string | null
-    decidedByAdminName?: NullableStringFieldUpdateOperationsInput | string | null
     decidedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -110958,23 +107088,6 @@ export namespace Prisma {
     reason?: StringFieldUpdateOperationsInput | string
     status?: EnumStorePriceApprovalStatusFieldUpdateOperationsInput | $Enums.StorePriceApprovalStatus
     customerNote?: NullableStringFieldUpdateOperationsInput | string | null
-    purchaseItemRef?: NullableStringFieldUpdateOperationsInput | string | null
-    orderReference?: NullableStringFieldUpdateOperationsInput | string | null
-    originalStoreCode?: NullableStringFieldUpdateOperationsInput | string | null
-    proposedStoreCode?: NullableStringFieldUpdateOperationsInput | string | null
-    originalOfferingId?: NullableStringFieldUpdateOperationsInput | string | null
-    orderTotalBefore?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
-    orderTotalAfter?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
-    isConnectedStore?: NullableBoolFieldUpdateOperationsInput | boolean | null
-    pricingContextStatus?: NullableStringFieldUpdateOperationsInput | string | null
-    customerApprovalMethod?: NullableStringFieldUpdateOperationsInput | string | null
-    customerApprovalReference?: NullableStringFieldUpdateOperationsInput | string | null
-    decisionNotes?: NullableStringFieldUpdateOperationsInput | string | null
-    requestedByAdminId?: NullableStringFieldUpdateOperationsInput | string | null
-    requestedByAdminName?: NullableStringFieldUpdateOperationsInput | string | null
-    requestedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-    decidedByAdminId?: NullableStringFieldUpdateOperationsInput | string | null
-    decidedByAdminName?: NullableStringFieldUpdateOperationsInput | string | null
     decidedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -110982,24 +107095,11 @@ export namespace Prisma {
 
   export type StoreSourceChangeUpdateWithoutPreviousStoreServiceOfferingInput = {
     id?: StringFieldUpdateOperationsInput | string
-    changeType?: NullableEnumStoreSourceChangeTypeFieldUpdateOperationsInput | $Enums.StoreSourceChangeType | null
-    eventType?: NullableStringFieldUpdateOperationsInput | string | null
-    purchaseItemRef?: NullableStringFieldUpdateOperationsInput | string | null
-    orderReference?: NullableStringFieldUpdateOperationsInput | string | null
-    previousStoreCode?: NullableStringFieldUpdateOperationsInput | string | null
+    changeType?: EnumStoreSourceChangeTypeFieldUpdateOperationsInput | $Enums.StoreSourceChangeType
     previousStoreNameSnapshot?: NullableStringFieldUpdateOperationsInput | string | null
-    newStoreCode?: NullableStringFieldUpdateOperationsInput | string | null
     newStoreNameSnapshot?: StringFieldUpdateOperationsInput | string
     previousPrice?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     newPrice?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
-    quantity?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
-    orderTotalBefore?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
-    orderTotalAfter?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
-    isConnectedStore?: NullableBoolFieldUpdateOperationsInput | boolean | null
-    pricingContextStatus?: NullableStringFieldUpdateOperationsInput | string | null
-    approvalId?: NullableStringFieldUpdateOperationsInput | string | null
-    actorAdminId?: NullableStringFieldUpdateOperationsInput | string | null
-    actorName?: NullableStringFieldUpdateOperationsInput | string | null
     reason?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     purchase?: PurchaseUpdateOneWithoutStoreSourceChangesNestedInput
@@ -111015,29 +107115,16 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     purchaseId?: NullableStringFieldUpdateOperationsInput | string | null
     bookingId?: NullableStringFieldUpdateOperationsInput | string | null
-    changeType?: NullableEnumStoreSourceChangeTypeFieldUpdateOperationsInput | $Enums.StoreSourceChangeType | null
-    eventType?: NullableStringFieldUpdateOperationsInput | string | null
-    purchaseItemRef?: NullableStringFieldUpdateOperationsInput | string | null
-    orderReference?: NullableStringFieldUpdateOperationsInput | string | null
+    changeType?: EnumStoreSourceChangeTypeFieldUpdateOperationsInput | $Enums.StoreSourceChangeType
     previousStoreId?: NullableStringFieldUpdateOperationsInput | string | null
-    previousStoreCode?: NullableStringFieldUpdateOperationsInput | string | null
     previousStoreNameSnapshot?: NullableStringFieldUpdateOperationsInput | string | null
     newStoreId?: StringFieldUpdateOperationsInput | string
-    newStoreCode?: NullableStringFieldUpdateOperationsInput | string | null
     newStoreNameSnapshot?: StringFieldUpdateOperationsInput | string
     previousStoreProductOfferingId?: NullableStringFieldUpdateOperationsInput | string | null
     newStoreProductOfferingId?: NullableStringFieldUpdateOperationsInput | string | null
     newStoreServiceOfferingId?: NullableStringFieldUpdateOperationsInput | string | null
     previousPrice?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     newPrice?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
-    quantity?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
-    orderTotalBefore?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
-    orderTotalAfter?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
-    isConnectedStore?: NullableBoolFieldUpdateOperationsInput | boolean | null
-    pricingContextStatus?: NullableStringFieldUpdateOperationsInput | string | null
-    approvalId?: NullableStringFieldUpdateOperationsInput | string | null
-    actorAdminId?: NullableStringFieldUpdateOperationsInput | string | null
-    actorName?: NullableStringFieldUpdateOperationsInput | string | null
     reason?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -111046,53 +107133,27 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     purchaseId?: NullableStringFieldUpdateOperationsInput | string | null
     bookingId?: NullableStringFieldUpdateOperationsInput | string | null
-    changeType?: NullableEnumStoreSourceChangeTypeFieldUpdateOperationsInput | $Enums.StoreSourceChangeType | null
-    eventType?: NullableStringFieldUpdateOperationsInput | string | null
-    purchaseItemRef?: NullableStringFieldUpdateOperationsInput | string | null
-    orderReference?: NullableStringFieldUpdateOperationsInput | string | null
+    changeType?: EnumStoreSourceChangeTypeFieldUpdateOperationsInput | $Enums.StoreSourceChangeType
     previousStoreId?: NullableStringFieldUpdateOperationsInput | string | null
-    previousStoreCode?: NullableStringFieldUpdateOperationsInput | string | null
     previousStoreNameSnapshot?: NullableStringFieldUpdateOperationsInput | string | null
     newStoreId?: StringFieldUpdateOperationsInput | string
-    newStoreCode?: NullableStringFieldUpdateOperationsInput | string | null
     newStoreNameSnapshot?: StringFieldUpdateOperationsInput | string
     previousStoreProductOfferingId?: NullableStringFieldUpdateOperationsInput | string | null
     newStoreProductOfferingId?: NullableStringFieldUpdateOperationsInput | string | null
     newStoreServiceOfferingId?: NullableStringFieldUpdateOperationsInput | string | null
     previousPrice?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     newPrice?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
-    quantity?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
-    orderTotalBefore?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
-    orderTotalAfter?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
-    isConnectedStore?: NullableBoolFieldUpdateOperationsInput | boolean | null
-    pricingContextStatus?: NullableStringFieldUpdateOperationsInput | string | null
-    approvalId?: NullableStringFieldUpdateOperationsInput | string | null
-    actorAdminId?: NullableStringFieldUpdateOperationsInput | string | null
-    actorName?: NullableStringFieldUpdateOperationsInput | string | null
     reason?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
   export type StoreSourceChangeUpdateWithoutNewStoreServiceOfferingInput = {
     id?: StringFieldUpdateOperationsInput | string
-    changeType?: NullableEnumStoreSourceChangeTypeFieldUpdateOperationsInput | $Enums.StoreSourceChangeType | null
-    eventType?: NullableStringFieldUpdateOperationsInput | string | null
-    purchaseItemRef?: NullableStringFieldUpdateOperationsInput | string | null
-    orderReference?: NullableStringFieldUpdateOperationsInput | string | null
-    previousStoreCode?: NullableStringFieldUpdateOperationsInput | string | null
+    changeType?: EnumStoreSourceChangeTypeFieldUpdateOperationsInput | $Enums.StoreSourceChangeType
     previousStoreNameSnapshot?: NullableStringFieldUpdateOperationsInput | string | null
-    newStoreCode?: NullableStringFieldUpdateOperationsInput | string | null
     newStoreNameSnapshot?: StringFieldUpdateOperationsInput | string
     previousPrice?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     newPrice?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
-    quantity?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
-    orderTotalBefore?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
-    orderTotalAfter?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
-    isConnectedStore?: NullableBoolFieldUpdateOperationsInput | boolean | null
-    pricingContextStatus?: NullableStringFieldUpdateOperationsInput | string | null
-    approvalId?: NullableStringFieldUpdateOperationsInput | string | null
-    actorAdminId?: NullableStringFieldUpdateOperationsInput | string | null
-    actorName?: NullableStringFieldUpdateOperationsInput | string | null
     reason?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     purchase?: PurchaseUpdateOneWithoutStoreSourceChangesNestedInput
@@ -111108,29 +107169,16 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     purchaseId?: NullableStringFieldUpdateOperationsInput | string | null
     bookingId?: NullableStringFieldUpdateOperationsInput | string | null
-    changeType?: NullableEnumStoreSourceChangeTypeFieldUpdateOperationsInput | $Enums.StoreSourceChangeType | null
-    eventType?: NullableStringFieldUpdateOperationsInput | string | null
-    purchaseItemRef?: NullableStringFieldUpdateOperationsInput | string | null
-    orderReference?: NullableStringFieldUpdateOperationsInput | string | null
+    changeType?: EnumStoreSourceChangeTypeFieldUpdateOperationsInput | $Enums.StoreSourceChangeType
     previousStoreId?: NullableStringFieldUpdateOperationsInput | string | null
-    previousStoreCode?: NullableStringFieldUpdateOperationsInput | string | null
     previousStoreNameSnapshot?: NullableStringFieldUpdateOperationsInput | string | null
     newStoreId?: StringFieldUpdateOperationsInput | string
-    newStoreCode?: NullableStringFieldUpdateOperationsInput | string | null
     newStoreNameSnapshot?: StringFieldUpdateOperationsInput | string
     previousStoreProductOfferingId?: NullableStringFieldUpdateOperationsInput | string | null
     newStoreProductOfferingId?: NullableStringFieldUpdateOperationsInput | string | null
     previousStoreServiceOfferingId?: NullableStringFieldUpdateOperationsInput | string | null
     previousPrice?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     newPrice?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
-    quantity?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
-    orderTotalBefore?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
-    orderTotalAfter?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
-    isConnectedStore?: NullableBoolFieldUpdateOperationsInput | boolean | null
-    pricingContextStatus?: NullableStringFieldUpdateOperationsInput | string | null
-    approvalId?: NullableStringFieldUpdateOperationsInput | string | null
-    actorAdminId?: NullableStringFieldUpdateOperationsInput | string | null
-    actorName?: NullableStringFieldUpdateOperationsInput | string | null
     reason?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -111139,29 +107187,16 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     purchaseId?: NullableStringFieldUpdateOperationsInput | string | null
     bookingId?: NullableStringFieldUpdateOperationsInput | string | null
-    changeType?: NullableEnumStoreSourceChangeTypeFieldUpdateOperationsInput | $Enums.StoreSourceChangeType | null
-    eventType?: NullableStringFieldUpdateOperationsInput | string | null
-    purchaseItemRef?: NullableStringFieldUpdateOperationsInput | string | null
-    orderReference?: NullableStringFieldUpdateOperationsInput | string | null
+    changeType?: EnumStoreSourceChangeTypeFieldUpdateOperationsInput | $Enums.StoreSourceChangeType
     previousStoreId?: NullableStringFieldUpdateOperationsInput | string | null
-    previousStoreCode?: NullableStringFieldUpdateOperationsInput | string | null
     previousStoreNameSnapshot?: NullableStringFieldUpdateOperationsInput | string | null
     newStoreId?: StringFieldUpdateOperationsInput | string
-    newStoreCode?: NullableStringFieldUpdateOperationsInput | string | null
     newStoreNameSnapshot?: StringFieldUpdateOperationsInput | string
     previousStoreProductOfferingId?: NullableStringFieldUpdateOperationsInput | string | null
     newStoreProductOfferingId?: NullableStringFieldUpdateOperationsInput | string | null
     previousStoreServiceOfferingId?: NullableStringFieldUpdateOperationsInput | string | null
     previousPrice?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     newPrice?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
-    quantity?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
-    orderTotalBefore?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
-    orderTotalAfter?: NullableDecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string | null
-    isConnectedStore?: NullableBoolFieldUpdateOperationsInput | boolean | null
-    pricingContextStatus?: NullableStringFieldUpdateOperationsInput | string | null
-    approvalId?: NullableStringFieldUpdateOperationsInput | string | null
-    actorAdminId?: NullableStringFieldUpdateOperationsInput | string | null
-    actorName?: NullableStringFieldUpdateOperationsInput | string | null
     reason?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -111183,6 +107218,7 @@ export namespace Prisma {
 
   export type AdminStoreTermsAcceptanceUpdateWithoutTermsVersionInput = {
     id?: StringFieldUpdateOperationsInput | string
+    storeId?: StringFieldUpdateOperationsInput | string
     termsVersionCodeSnapshot?: StringFieldUpdateOperationsInput | string
     termsChecksumSnapshot?: StringFieldUpdateOperationsInput | string
     authorizedPersonName?: StringFieldUpdateOperationsInput | string
@@ -111193,7 +107229,6 @@ export namespace Prisma {
     recordedByAdminId?: StringFieldUpdateOperationsInput | string
     recordedByAdminName?: StringFieldUpdateOperationsInput | string
     remarks?: NullableStringFieldUpdateOperationsInput | string | null
-    store?: StoreUpdateOneRequiredWithoutTermsAcceptancesNestedInput
   }
 
   export type AdminStoreTermsAcceptanceUncheckedUpdateWithoutTermsVersionInput = {

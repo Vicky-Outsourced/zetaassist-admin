@@ -9,6 +9,7 @@ import {
   mapPrismaTermsVersionToRecord,
 } from '@/lib/db/mappers';
 import { prisma, type PrismaTransactionClient } from '@/lib/db/prisma';
+import { loadEntityMetaMap } from '@/lib/db/entity-meta';
 import { generateId } from '@/lib/db/store';
 import type { ZetaDatabaseState } from '@/lib/db/seed-data';
 import { evaluateProductOfferingMrpCompliance } from '@/lib/services/offerings';
@@ -46,28 +47,57 @@ export class StoreTermsDomainError extends Error {
  */
 export async function loadStoreActivationContextFromPrisma(
   tx: PrismaTransactionClient,
-  storeId?: string
+  storeId?: string,
+  options?: { preloadedStoreMeta?: Record<string, unknown> }
 ): Promise<ZetaDatabaseState> {
-  const [stores, spo, sso, products, prodExts, productCats, services, srvExts, serviceCats, versions, acceptances] =
-    await Promise.all([
-      tx.store.findMany(),
-      storeId
-        ? tx.storeProductOffering.findMany({ where: { storeId } })
-        : tx.storeProductOffering.findMany(),
-      storeId
-        ? tx.storeServiceOffering.findMany({ where: { storeId } })
-        : tx.storeServiceOffering.findMany(),
-      tx.product.findMany(),
-      tx.adminProductCatalogExt.findMany(),
-      tx.productCategory.findMany(),
-      tx.service.findMany(),
-      tx.adminServiceCatalogExt.findMany(),
-      tx.serviceCategory.findMany(),
-      tx.adminStoreTermsVersion.findMany({ orderBy: { createdAt: 'desc' } }),
-      storeId
-        ? tx.adminStoreTermsAcceptance.findMany({ where: { storeId }, orderBy: { acceptedAt: 'desc' } })
-        : tx.adminStoreTermsAcceptance.findMany({ orderBy: { acceptedAt: 'desc' } }),
-    ]);
+  const [
+    stores,
+    spo,
+    sso,
+    products,
+    prodExts,
+    productCats,
+    services,
+    srvExts,
+    serviceCats,
+    versions,
+    acceptances,
+    storeMetas,
+  ] = await Promise.all([
+    tx.store.findMany(),
+    storeId
+      ? tx.storeProductOffering.findMany({ where: { storeId } })
+      : tx.storeProductOffering.findMany(),
+    storeId
+      ? tx.storeServiceOffering.findMany({ where: { storeId } })
+      : tx.storeServiceOffering.findMany(),
+    tx.product.findMany(),
+    tx.adminProductCatalogExt.findMany(),
+    tx.productCategory.findMany(),
+    tx.service.findMany(),
+    tx.adminServiceCatalogExt.findMany(),
+    tx.serviceCategory.findMany(),
+    tx.adminStoreTermsVersion.findMany({ orderBy: { createdAt: 'desc' } }),
+    storeId
+      ? tx.adminStoreTermsAcceptance.findMany({ where: { storeId }, orderBy: { acceptedAt: 'desc' } })
+      : tx.adminStoreTermsAcceptance.findMany({ orderBy: { acceptedAt: 'desc' } }),
+    storeId && options?.preloadedStoreMeta
+      ? Promise.resolve(new Map([[storeId, options.preloadedStoreMeta]]))
+      : loadEntityMetaMap(tx, 'STORE', storeId ? [storeId] : undefined),
+  ]);
+
+  const [prodOfferingMetas, srvOfferingMetas] = await Promise.all([
+    loadEntityMetaMap(
+      tx,
+      'STORE_PRODUCT_OFFERING',
+      storeId ? spo.map((o) => o.id) : undefined
+    ),
+    loadEntityMetaMap(
+      tx,
+      'STORE_SERVICE_OFFERING',
+      storeId ? sso.map((o) => o.id) : undefined
+    ),
+  ]);
 
   const prodExtMap = new Map(prodExts.map((e) => [e.productId, e]));
   const srvExtMap = new Map(srvExts.map((e) => [e.serviceId, e]));
@@ -95,9 +125,13 @@ export async function loadStoreActivationContextFromPrisma(
       createdAt: c.createdAt.toISOString(),
       updatedAt: c.updatedAt.toISOString(),
     })),
-    stores: stores.map((s) => mapPrismaStoreToRecord(s)),
-    storeProductOfferings: spo.map(mapPrismaProductOfferingToRecord),
-    storeServiceOfferings: sso.map(mapPrismaServiceOfferingToRecord),
+    stores: stores.map((s) => mapPrismaStoreToRecord(s, [], [], storeMetas.get(s.id))),
+    storeProductOfferings: spo.map((o) =>
+      mapPrismaProductOfferingToRecord(o, prodOfferingMetas.get(o.id))
+    ),
+    storeServiceOfferings: sso.map((o) =>
+      mapPrismaServiceOfferingToRecord(o, srvOfferingMetas.get(o.id))
+    ),
     offeringAuditHistory: [],
     purchaseItemSources: [],
     orderPriceApprovals: [],
@@ -143,10 +177,12 @@ export async function loadStoreActivationContextFromPrisma(
   };
 }
 
+export const STORE_TERMS_TX_OPTIONS = { maxWait: 10_000, timeout: 30_000 } as const;
+
 export async function runWithStoreTermsCriticalSection<T>(
   operation: (tx: PrismaTransactionClient) => Promise<T>
 ): Promise<T> {
-  return prisma.$transaction((tx) => operation(tx));
+  return prisma.$transaction((tx) => operation(tx), STORE_TERMS_TX_OPTIONS);
 }
 
 export function normalizeTermsMarkdown(contentMarkdown: string): string {
@@ -369,7 +405,7 @@ export interface EvaluateActivationOptions {
 
 /**
  * Evaluates all 6 server-side activation prerequisites for a Store:
- * 1. Exactly one valid QR identifier assigned on admin_stores.
+ * 1. Exactly one valid QR identifier assigned on stores.
  * 2. Required Store profile/location details complete.
  * 3. Every mapped Product Offering passes positive price + MRP validation regardless of availability.
  * 4. Every mapped Service Offering has positive price AND >= 1 AVAILABLE & eligible offering

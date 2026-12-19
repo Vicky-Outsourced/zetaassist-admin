@@ -1,14 +1,15 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { requireAdmin } from '@/lib/auth/session';
+import { loadEntityMeta, mergeEntityMeta } from '@/lib/db/entity-meta';
 import {
   mapPrismaStoreToRecord,
   paiseToDecimalString,
-  paiseToRupeesNumber,
 } from '@/lib/db/mappers';
 import { prisma } from '@/lib/db/prisma';
 import { mapPostgresError } from '@/lib/db/store';
 import { recordAuditLog } from '@/lib/services/audit';
 import {
+  OFFERING_TX_OPTIONS,
   buildProductOfferingView,
   buildServiceOfferingView,
   loadOfferingsContextFromPrisma,
@@ -181,7 +182,6 @@ export async function PATCH(
                 basePrice: paiseToDecimalString(o.storeSellingPricePaise),
                 isAvailable: o.availabilityStatus === 'AVAILABLE',
                 isActive: true,
-                availabilityStatus: o.availabilityStatus,
               },
             });
           } else {
@@ -189,10 +189,12 @@ export async function PATCH(
               where: { id: o.id },
               data: {
                 isAvailable: o.availabilityStatus === 'AVAILABLE',
-                availabilityStatus: o.availabilityStatus,
               },
             });
           }
+          await mergeEntityMeta(tx, 'STORE_PRODUCT_OFFERING', o.id, {
+            availabilityStatus: o.availabilityStatus,
+          });
         }
 
         for (const o of ctx.storeServiceOfferings) {
@@ -206,7 +208,6 @@ export async function PATCH(
                 storePrice: paiseToDecimalString(o.storePricePaise),
                 isAvailable: o.availabilityStatus === 'AVAILABLE',
                 isActive: true,
-                availabilityStatus: o.availabilityStatus,
               },
             });
           } else {
@@ -214,10 +215,12 @@ export async function PATCH(
               where: { id: o.id },
               data: {
                 isAvailable: o.availabilityStatus === 'AVAILABLE',
-                availabilityStatus: o.availabilityStatus,
               },
             });
           }
+          await mergeEntityMeta(tx, 'STORE_SERVICE_OFFERING', o.id, {
+            availabilityStatus: o.availabilityStatus,
+          });
         }
 
         for (const h of ctx.offeringAuditHistory) {
@@ -230,8 +233,8 @@ export async function PATCH(
               itemId: h.itemId,
               itemName: h.itemName,
               eventType: h.eventType,
-              previousPrice: h.previousPricePaise !== null ? paiseToDecimalString(h.previousPricePaise) : null,
-              newPrice: h.newPricePaise !== null ? paiseToDecimalString(h.newPricePaise) : null,
+              previousPricePaise: h.previousPricePaise !== null ? BigInt(h.previousPricePaise) : null,
+              newPricePaise: h.newPricePaise !== null ? BigInt(h.newPricePaise) : null,
               previousAvailability: h.previousAvailability,
               newAvailability: h.newAvailability,
               reason: h.reason,
@@ -260,7 +263,7 @@ export async function PATCH(
         );
 
         return target;
-      });
+      }, OFFERING_TX_OPTIONS);
 
       if (!updatedStore) {
         return NextResponse.json({ error: 'Store not found.' }, { status: 404 });
@@ -304,7 +307,8 @@ export async function PATCH(
           where: { id },
           data: { qrIdentifier: nextQr },
         });
-        const record = mapPrismaStoreToRecord(updated);
+        const meta = await loadEntityMeta(tx, 'STORE', id);
+        const record = mapPrismaStoreToRecord(updated, [], [], meta);
 
         await recordAuditLog(
           {
@@ -361,14 +365,17 @@ export async function PATCH(
         if (!row) {
           return { status: 404 as const, body: { error: 'Store not found.' } };
         }
-        const lockedTarget = mapPrismaStoreToRecord(row);
+        const existingMeta = await loadEntityMeta(tx, 'STORE', id);
+        const lockedTarget = mapPrismaStoreToRecord(row, [], [], existingMeta);
         const transition = validateStageBStatusTransition(lockedTarget.status, targetStatus);
         if (!transition.valid) {
           return { status: 422 as const, body: { error: transition.error } };
         }
 
         if (targetStatus === 'ACTIVE' && lockedTarget.status !== 'ACTIVE') {
-          const ctx = await loadStoreActivationContextFromPrisma(tx, lockedTarget.id);
+          const ctx = await loadStoreActivationContextFromPrisma(tx, lockedTarget.id, {
+            preloadedStoreMeta: existingMeta,
+          });
           const evalResult = evaluateStoreActivationPrerequisites(ctx, lockedTarget, {
             mode: 'OPERATIONAL_REACTIVATE',
           });
@@ -411,12 +418,20 @@ export async function PATCH(
           where: { id },
           data: {
             status: targetStatus,
-            statusReason: reasonStr,
-            statusUpdatedAt: new Date(),
-            statusUpdatedBy: auth.admin.id,
           },
         });
-        const updatedRecord = mapPrismaStoreToRecord(updatedRow);
+        const nextMeta = await mergeEntityMeta(
+          tx,
+          'STORE',
+          id,
+          {
+            statusReason: reasonStr,
+            statusUpdatedAt: new Date().toISOString(),
+            statusUpdatedBy: auth.admin.id,
+          },
+          existingMeta
+        );
+        const updatedRecord = mapPrismaStoreToRecord(updatedRow, [], [], nextMeta);
 
         await recordAuditLog(
           {
@@ -459,7 +474,8 @@ export async function PATCH(
     const result = await prisma.$transaction(async (tx) => {
       const row = await tx.store.findUnique({ where: { id } });
       if (!row) return { status: 404 as const, body: { error: 'Store not found.' } };
-      const target = mapPrismaStoreToRecord(row);
+      const existingMeta = await loadEntityMeta(tx, 'STORE', id);
+      const target = mapPrismaStoreToRecord(row, [], [], existingMeta);
 
       const normalizedCode = parsed.data.code.toUpperCase();
       const codeConflict = await tx.store.findUnique({ where: { code: normalizedCode } });
@@ -528,6 +544,15 @@ export async function PATCH(
           name: parsed.data.name,
           code: normalizedCode,
           branchArea: parsed.data.branchIdentifier,
+          qrIdentifier: nextQrIdentifier ?? row.qrIdentifier,
+          status: nextStatus,
+        },
+      });
+      const nextMeta = await mergeEntityMeta(
+        tx,
+        'STORE',
+        id,
+        {
           ownerContactName: parsed.data.ownerContactName,
           phone: parsed.data.phone,
           email: parsed.data.email,
@@ -544,17 +569,16 @@ export async function PATCH(
               ? parsed.data.registrationNumber
               : target.registrationNumber,
           description: parsed.data.description,
-          qrIdentifier: nextQrIdentifier,
-          status: nextStatus,
           ...(parsed.data.statusReason !== undefined
             ? { statusReason: parsed.data.statusReason }
             : {}),
           ...(prev.status !== nextStatus
-            ? { statusUpdatedAt: new Date(), statusUpdatedBy: auth.admin.id }
+            ? { statusUpdatedAt: new Date().toISOString(), statusUpdatedBy: auth.admin.id }
             : {}),
         },
-      });
-      const updated = mapPrismaStoreToRecord(updatedRow);
+        existingMeta
+      );
+      const updated = mapPrismaStoreToRecord(updatedRow, [], [], nextMeta);
 
       await recordAuditLog(
         {

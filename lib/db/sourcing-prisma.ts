@@ -1,6 +1,7 @@
 import { Prisma } from '@/lib/generated/prisma';
 import type { PrismaTransactionClient } from '@/lib/db/prisma';
 import { prisma } from '@/lib/db/prisma';
+import { mergeEntityMeta } from '@/lib/db/entity-meta';
 import {
   mapPrismaBookingToRecord,
   mapPrismaPaymentReconciliationToRecord,
@@ -96,33 +97,42 @@ export async function loadSourcingContext(client: DbClient = prisma): Promise<Ze
     client.storeSourceChange.findMany({ orderBy: { createdAt: 'desc' }, take: 1000 }),
     client.adminPurchasePaymentReconciliation.findMany(),
     client.adminEntityMeta.findMany({
-      where: { entityType: { in: ['BOOKING', 'PURCHASE', 'PRODUCT', 'SERVICE'] } },
+      where: {
+        entityType: {
+          in: [
+            'STORE',
+            'STORE_PRODUCT_OFFERING',
+            'STORE_SERVICE_OFFERING',
+            'STORE_PRICE_APPROVAL',
+            'STORE_SOURCE_CHANGE',
+            'BOOKING',
+            'PURCHASE',
+            'PRODUCT',
+            'SERVICE',
+          ],
+        },
+      },
     }),
     client.adminSettings.findFirst(),
   ]);
 
   const productExtMap = new Map(rawProductExts.map((e) => [e.productId, e]));
   const serviceExtMap = new Map(rawServiceExts.map((e) => [e.serviceId, e]));
-  const bookingMetaMap = new Map(
-    rawMetas
-      .filter((m) => m.entityType === 'BOOKING')
-      .map((m) => [m.entityId, (m.payload ?? {}) as Record<string, unknown>])
-  );
-  const purchaseMetaMap = new Map(
-    rawMetas
-      .filter((m) => m.entityType === 'PURCHASE')
-      .map((m) => [m.entityId, (m.payload ?? {}) as Record<string, unknown>])
-  );
-  const productMetaMap = new Map(
-    rawMetas
-      .filter((m) => m.entityType === 'PRODUCT')
-      .map((m) => [m.entityId, (m.payload ?? {}) as Record<string, unknown>])
-  );
-  const serviceMetaMap = new Map(
-    rawMetas
-      .filter((m) => m.entityType === 'SERVICE')
-      .map((m) => [m.entityId, (m.payload ?? {}) as Record<string, unknown>])
-  );
+  const metaMapFor = (type: string) =>
+    new Map(
+      rawMetas
+        .filter((m) => m.entityType === type)
+        .map((m) => [m.entityId, (m.payload ?? {}) as Record<string, unknown>])
+    );
+  const storeMetaMap = metaMapFor('STORE');
+  const prodOfferingMetaMap = metaMapFor('STORE_PRODUCT_OFFERING');
+  const srvOfferingMetaMap = metaMapFor('STORE_SERVICE_OFFERING');
+  const approvalMetaMap = metaMapFor('STORE_PRICE_APPROVAL');
+  const sourceChangeMetaMap = metaMapFor('STORE_SOURCE_CHANGE');
+  const bookingMetaMap = metaMapFor('BOOKING');
+  const purchaseMetaMap = metaMapFor('PURCHASE');
+  const productMetaMap = metaMapFor('PRODUCT');
+  const serviceMetaMap = metaMapFor('SERVICE');
   const recMap = new Map(rawReconciliations.map((r) => [r.purchaseId, r]));
 
   const customers: CustomerRecord[] = rawCustomers.map((c) => ({
@@ -200,15 +210,23 @@ export async function loadSourcingContext(client: DbClient = prisma): Promise<Ze
     services: rawServices.map((s) =>
       mapPrismaServiceToRecord(s, serviceExtMap.get(s.id), serviceMetaMap.get(s.id))
     ),
-    stores: rawStores.map((st) => mapPrismaStoreToRecord(st)),
+    stores: rawStores.map((st) => mapPrismaStoreToRecord(st, [], [], storeMetaMap.get(st.id))),
     storeTermsVersions: [],
     storeTermsAcceptances: [],
-    storeProductOfferings: rawProductOfferings.map((o) => mapPrismaProductOfferingToRecord(o)),
-    storeServiceOfferings: rawServiceOfferings.map((o) => mapPrismaServiceOfferingToRecord(o)),
+    storeProductOfferings: rawProductOfferings.map((o) =>
+      mapPrismaProductOfferingToRecord(o, prodOfferingMetaMap.get(o.id))
+    ),
+    storeServiceOfferings: rawServiceOfferings.map((o) =>
+      mapPrismaServiceOfferingToRecord(o, srvOfferingMetaMap.get(o.id))
+    ),
     offeringAuditHistory: [],
     purchaseItemSources: rawItemSources.map((s) => mapPrismaPurchaseItemSourceToRecord(s)),
-    orderPriceApprovals: rawApprovals.map((a) => mapPrismaPriceApprovalToRecord(a)),
-    orderSourcingHistory: rawHistory.map((h) => mapPrismaSourceChangeToHistoryRecord(h)),
+    orderPriceApprovals: rawApprovals.map((a) =>
+      mapPrismaPriceApprovalToRecord(a, approvalMetaMap.get(a.id))
+    ),
+    orderSourcingHistory: rawHistory.map((h) =>
+      mapPrismaSourceChangeToHistoryRecord(h, sourceChangeMetaMap.get(h.id))
+    ),
     customers,
     bookings: rawBookings.map((b) => mapPrismaBookingToRecord(b, bookingMetaMap.get(b.id))),
     purchases: rawPurchases.map((p) =>
@@ -248,15 +266,15 @@ export async function syncPurchasePaymentReconciliationSnapshotInTx(
     create: {
       purchaseId: purchase.id,
       status: rec.status,
-      originalTotal: new Prisma.Decimal(paiseToDecimalString(rec.originalTotalPaise)),
-      revisedAcceptedTotal: new Prisma.Decimal(paiseToDecimalString(rec.revisedAcceptedTotalPaise)),
-      collectedAmount: new Prisma.Decimal(paiseToDecimalString(rec.collectedAmountPaise)),
-      overpaymentDelta: new Prisma.Decimal(paiseToDecimalString(rec.overpaymentDeltaPaise)),
-      settledOverpayment: new Prisma.Decimal(paiseToDecimalString(rec.settledOverpaymentPaise)),
-      reconciledOverpayment: new Prisma.Decimal(paiseToDecimalString(rec.reconciledOverpaymentPaise)),
-      remainingUnreconciled: new Prisma.Decimal(paiseToDecimalString(rec.remainingUnreconciledPaise)),
-      effectiveNetCollected: new Prisma.Decimal(paiseToDecimalString(rec.effectiveNetCollectedPaise)),
-      additionalAmountDue: new Prisma.Decimal(paiseToDecimalString(rec.additionalAmountDuePaise)),
+      originalTotalPaise: BigInt(Math.round(rec.originalTotalPaise)),
+      revisedAcceptedTotalPaise: BigInt(Math.round(rec.revisedAcceptedTotalPaise)),
+      collectedAmountPaise: BigInt(Math.round(rec.collectedAmountPaise)),
+      overpaymentDeltaPaise: BigInt(Math.round(rec.overpaymentDeltaPaise)),
+      settledOverpaymentPaise: BigInt(Math.round(rec.settledOverpaymentPaise)),
+      reconciledOverpaymentPaise: BigInt(Math.round(rec.reconciledOverpaymentPaise)),
+      remainingUnreconciledPaise: BigInt(Math.round(rec.remainingUnreconciledPaise)),
+      effectiveNetCollectedPaise: BigInt(Math.round(rec.effectiveNetCollectedPaise)),
+      additionalAmountDuePaise: BigInt(Math.round(rec.additionalAmountDuePaise)),
       reconciledVia: rec.reconciledVia,
       reconciliationReference: rec.reconciliationReference,
       reconciliationNotes: rec.reconciliationNotes,
@@ -270,15 +288,15 @@ export async function syncPurchasePaymentReconciliationSnapshotInTx(
     },
     update: {
       status: rec.status,
-      originalTotal: new Prisma.Decimal(paiseToDecimalString(rec.originalTotalPaise)),
-      revisedAcceptedTotal: new Prisma.Decimal(paiseToDecimalString(rec.revisedAcceptedTotalPaise)),
-      collectedAmount: new Prisma.Decimal(paiseToDecimalString(rec.collectedAmountPaise)),
-      overpaymentDelta: new Prisma.Decimal(paiseToDecimalString(rec.overpaymentDeltaPaise)),
-      settledOverpayment: new Prisma.Decimal(paiseToDecimalString(rec.settledOverpaymentPaise)),
-      reconciledOverpayment: new Prisma.Decimal(paiseToDecimalString(rec.reconciledOverpaymentPaise)),
-      remainingUnreconciled: new Prisma.Decimal(paiseToDecimalString(rec.remainingUnreconciledPaise)),
-      effectiveNetCollected: new Prisma.Decimal(paiseToDecimalString(rec.effectiveNetCollectedPaise)),
-      additionalAmountDue: new Prisma.Decimal(paiseToDecimalString(rec.additionalAmountDuePaise)),
+      originalTotalPaise: BigInt(Math.round(rec.originalTotalPaise)),
+      revisedAcceptedTotalPaise: BigInt(Math.round(rec.revisedAcceptedTotalPaise)),
+      collectedAmountPaise: BigInt(Math.round(rec.collectedAmountPaise)),
+      overpaymentDeltaPaise: BigInt(Math.round(rec.overpaymentDeltaPaise)),
+      settledOverpaymentPaise: BigInt(Math.round(rec.settledOverpaymentPaise)),
+      reconciledOverpaymentPaise: BigInt(Math.round(rec.reconciledOverpaymentPaise)),
+      remainingUnreconciledPaise: BigInt(Math.round(rec.remainingUnreconciledPaise)),
+      effectiveNetCollectedPaise: BigInt(Math.round(rec.effectiveNetCollectedPaise)),
+      additionalAmountDuePaise: BigInt(Math.round(rec.additionalAmountDuePaise)),
       reconciledVia: rec.reconciledVia,
       reconciliationReference: rec.reconciliationReference,
       reconciliationNotes: rec.reconciliationNotes,
@@ -394,10 +412,10 @@ export async function syncSourcingStateToPrisma(
         currentStoreCode: s.currentStoreCode,
         currentStoreName: s.currentStoreName,
         currentOfferingId: s.currentOfferingId,
-        acceptedUnitPrice: new Prisma.Decimal(paiseToDecimalString(s.acceptedUnitPricePaise)),
-        acceptedLineTotal: new Prisma.Decimal(paiseToDecimalString(s.acceptedLineTotalPaise)),
-        currentUnitPrice: new Prisma.Decimal(paiseToDecimalString(s.currentUnitPricePaise)),
-        currentLineTotal: new Prisma.Decimal(paiseToDecimalString(s.currentLineTotalPaise)),
+        acceptedUnitPricePaise: BigInt(Math.round(s.acceptedUnitPricePaise)),
+        acceptedLineTotalPaise: BigInt(Math.round(s.acceptedLineTotalPaise)),
+        currentUnitPricePaise: BigInt(Math.round(s.currentUnitPricePaise)),
+        currentLineTotalPaise: BigInt(Math.round(s.currentLineTotalPaise)),
         pendingApprovalId: s.pendingApprovalId,
         lastPricingContextStatus: s.lastPricingContextStatus,
         isConnectedStoreContext: s.isConnectedStoreContext,
@@ -412,10 +430,10 @@ export async function syncSourcingStateToPrisma(
         currentStoreCode: s.currentStoreCode,
         currentStoreName: s.currentStoreName,
         currentOfferingId: s.currentOfferingId,
-        acceptedUnitPrice: new Prisma.Decimal(paiseToDecimalString(s.acceptedUnitPricePaise)),
-        acceptedLineTotal: new Prisma.Decimal(paiseToDecimalString(s.acceptedLineTotalPaise)),
-        currentUnitPrice: new Prisma.Decimal(paiseToDecimalString(s.currentUnitPricePaise)),
-        currentLineTotal: new Prisma.Decimal(paiseToDecimalString(s.currentLineTotalPaise)),
+        acceptedUnitPricePaise: BigInt(Math.round(s.acceptedUnitPricePaise)),
+        acceptedLineTotalPaise: BigInt(Math.round(s.acceptedLineTotalPaise)),
+        currentUnitPricePaise: BigInt(Math.round(s.currentUnitPricePaise)),
+        currentLineTotalPaise: BigInt(Math.round(s.currentLineTotalPaise)),
         pendingApprovalId: s.pendingApprovalId,
         lastPricingContextStatus: s.lastPricingContextStatus,
         isConnectedStoreContext: s.isConnectedStoreContext,
@@ -446,15 +464,10 @@ export async function syncSourcingStateToPrisma(
         customerId,
         scope: isBooking ? 'BOOKING' : 'PURCHASE',
         purchaseId: a.purchaseId,
-        purchaseItemRef: a.purchaseItemRef,
         bookingId: a.bookingId,
-        orderReference: a.orderReference,
         originalStoreId: a.previousStoreId,
-        originalStoreCode: a.previousStoreCode,
         originalStoreNameSnapshot: a.previousStoreName,
-        originalOfferingId: a.previousOfferingId,
         proposedStoreId: a.targetStoreId,
-        proposedStoreCode: a.targetStoreCode,
         proposedStoreNameSnapshot: a.targetStoreName,
         proposedStoreProductOfferingId: isBooking ? null : a.targetOfferingId || null,
         proposedStoreServiceOfferingId: isBooking ? a.targetOfferingId || null : null,
@@ -462,31 +475,40 @@ export async function syncSourcingStateToPrisma(
         proposedPrice: new Prisma.Decimal(paiseToDecimalString(a.proposedUnitPricePaise)),
         priceDifference: new Prisma.Decimal(paiseToDecimalString(a.deltaPaise)),
         quantity: new Prisma.Decimal(a.quantity),
-        orderTotalBefore: new Prisma.Decimal(paiseToDecimalString(a.orderTotalBeforePaise)),
-        orderTotalAfter: new Prisma.Decimal(paiseToDecimalString(a.orderTotalAfterPaise)),
-        isConnectedStore: a.isConnectedStore,
-        pricingContextStatus: a.pricingContextStatus,
         reason: a.reason,
         status: APPROVAL_STATUS_TO_PRISMA[a.status],
-        customerApprovalMethod: a.customerApprovalMethod,
-        customerApprovalReference: a.customerApprovalReference,
-        decisionNotes: a.decisionNotes,
-        requestedByAdminId: a.requestedByAdminId || null,
-        requestedByAdminName: a.requestedByAdminName,
-        requestedAt: new Date(a.requestedAt),
-        decidedByAdminId: a.decidedByAdminId,
-        decidedByAdminName: a.decidedByAdminName,
+        customerNote: a.decisionNotes ?? null,
         decidedAt: a.decidedAt ? new Date(a.decidedAt) : null,
       },
       update: {
         status: APPROVAL_STATUS_TO_PRISMA[a.status],
-        customerApprovalMethod: a.customerApprovalMethod,
-        customerApprovalReference: a.customerApprovalReference,
-        decisionNotes: a.decisionNotes,
-        decidedByAdminId: a.decidedByAdminId,
-        decidedByAdminName: a.decidedByAdminName,
+        customerNote: a.decisionNotes ?? null,
         decidedAt: a.decidedAt ? new Date(a.decidedAt) : null,
       },
+    });
+    await mergeEntityMeta(tx, 'STORE_PRICE_APPROVAL', a.id, {
+      purchaseItemRef: a.purchaseItemRef,
+      orderReference: a.orderReference,
+      productId: a.productId,
+      serviceId: a.serviceId,
+      itemName: a.itemName,
+      originalStoreCode: a.previousStoreCode,
+      proposedStoreCode: a.targetStoreCode,
+      originalOfferingId: a.previousOfferingId,
+      acceptedTotalPaise: a.acceptedTotalPaise,
+      proposedTotalPaise: a.proposedTotalPaise,
+      orderTotalBeforePaise: a.orderTotalBeforePaise,
+      orderTotalAfterPaise: a.orderTotalAfterPaise,
+      isConnectedStore: a.isConnectedStore,
+      pricingContextStatus: a.pricingContextStatus,
+      customerApprovalMethod: a.customerApprovalMethod,
+      customerApprovalReference: a.customerApprovalReference,
+      decisionNotes: a.decisionNotes,
+      requestedByAdminId: a.requestedByAdminId || null,
+      requestedByAdminName: a.requestedByAdminName,
+      requestedAt: a.requestedAt,
+      decidedByAdminId: a.decidedByAdminId,
+      decidedByAdminName: a.decidedByAdminName,
     });
   }
 
@@ -503,14 +525,9 @@ export async function syncSourcingStateToPrisma(
         purchaseId: h.purchaseId,
         bookingId: h.bookingId,
         changeType: mapEventTypeToChangeType(h.eventType),
-        eventType: h.eventType,
-        purchaseItemRef: h.purchaseItemRef,
-        orderReference: h.orderReference,
         previousStoreId: h.previousStoreId,
-        previousStoreCode: h.previousStoreCode,
         previousStoreNameSnapshot: h.previousStoreCode,
         newStoreId,
-        newStoreCode: h.newStoreCode,
         newStoreNameSnapshot: h.newStoreCode ?? newStoreId,
         previousStoreProductOfferingId: isBooking ? null : h.previousOfferingId,
         newStoreProductOfferingId: isBooking ? null : h.newOfferingId,
@@ -518,17 +535,24 @@ export async function syncSourcingStateToPrisma(
         newStoreServiceOfferingId: isBooking ? h.newOfferingId : null,
         previousPrice: new Prisma.Decimal(paiseToDecimalString(h.acceptedUnitPricePaise)),
         newPrice: new Prisma.Decimal(paiseToDecimalString(h.currentUnitPricePaise)),
-        quantity: new Prisma.Decimal(h.quantity),
-        orderTotalBefore: new Prisma.Decimal(paiseToDecimalString(h.orderTotalBeforePaise)),
-        orderTotalAfter: new Prisma.Decimal(paiseToDecimalString(h.orderTotalAfterPaise)),
-        isConnectedStore: h.isConnectedStore,
-        pricingContextStatus: h.pricingContextStatus,
-        approvalId: h.approvalId,
-        actorAdminId: h.actorAdminId === 'SYSTEM_MIGRATION' ? null : h.actorAdminId,
-        actorName: h.actorName,
         reason: h.reason,
         createdAt: new Date(h.createdAt),
       },
+    });
+    await mergeEntityMeta(tx, 'STORE_SOURCE_CHANGE', h.id, {
+      eventType: h.eventType,
+      purchaseItemRef: h.purchaseItemRef,
+      orderReference: h.orderReference,
+      previousStoreCode: h.previousStoreCode,
+      newStoreCode: h.newStoreCode,
+      quantity: h.quantity,
+      orderTotalBeforePaise: h.orderTotalBeforePaise,
+      orderTotalAfterPaise: h.orderTotalAfterPaise,
+      isConnectedStore: h.isConnectedStore,
+      pricingContextStatus: h.pricingContextStatus,
+      approvalId: h.approvalId,
+      actorAdminId: h.actorAdminId === 'SYSTEM_MIGRATION' ? null : h.actorAdminId,
+      actorName: h.actorName,
     });
   }
 }

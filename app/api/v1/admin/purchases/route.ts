@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { requireAdmin } from '@/lib/auth/session';
+import { loadEntityMetaMap } from '@/lib/db/entity-meta';
 import { prisma, paginateList } from '@/lib/db/store';
 import {
   mapPrismaPriceApprovalToRecord,
@@ -44,6 +45,11 @@ export async function GET(req: NextRequest) {
 
   const metaMap = new Map(metas.map((m) => [m.entityId, (m.payload ?? {}) as Record<string, unknown>]));
   const recMap = new Map(reconciliations.map((r) => [r.purchaseId, r]));
+  const approvalMetas = await loadEntityMetaMap(
+    prisma,
+    'STORE_PRICE_APPROVAL',
+    approvals.map((a) => a.id)
+  );
 
   const enriched = purchases
     .map((raw) => {
@@ -53,7 +59,7 @@ export async function GET(req: NextRequest) {
         .map(mapPrismaPurchaseItemSourceToRecord);
       const priceApprovals = approvals
         .filter((a) => a.purchaseId === raw.id)
-        .map(mapPrismaPriceApprovalToRecord);
+        .map((a) => mapPrismaPriceApprovalToRecord(a, approvalMetas.get(a.id)));
 
       return {
         ...p,

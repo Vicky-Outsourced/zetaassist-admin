@@ -22,12 +22,12 @@ export async function GET(req: NextRequest) {
     id: n.id,
     title: n.title,
     message: n.message,
-    targetAudience: n.audienceType as NotificationRecord['targetAudience'],
-    targetCustomerIds: Array.isArray(n.recipientIds) ? (n.recipientIds as string[]) : [],
+    targetAudience: n.targetAudience as NotificationRecord['targetAudience'],
+    targetCustomerIds: Array.isArray(n.targetCustomerIds) ? (n.targetCustomerIds as string[]) : [],
     recipientCount: n.recipientCount,
     sentByAdminId: n.sentByAdminId,
     sentByName: n.sentByName,
-    deliveryStatus: 'DISPATCHED',
+    deliveryStatus: (n.deliveryStatus as NotificationRecord['deliveryStatus']) || 'DISPATCHED',
     createdAt: n.createdAt.toISOString(),
   }));
 
@@ -96,11 +96,12 @@ export async function POST(req: NextRequest) {
       data: {
         title: parsed.data.title,
         message: parsed.data.message,
-        audienceType: parsed.data.targetAudience,
-        recipientIds: parsed.data.targetAudience === 'SELECTED_CUSTOMERS' ? recipientIds : [],
+        targetAudience: parsed.data.targetAudience,
+        targetCustomerIds: parsed.data.targetAudience === 'SELECTED_CUSTOMERS' ? recipientIds : [],
         recipientCount: recipientIds.length,
         sentByAdminId: auth.admin.id,
         sentByName: auth.admin.name,
+        deliveryStatus: 'DISPATCHED',
       },
     });
 
@@ -120,14 +121,14 @@ export async function POST(req: NextRequest) {
       id: campaign.id,
       title: campaign.title,
       message: campaign.message,
-      targetAudience: campaign.audienceType as NotificationRecord['targetAudience'],
-      targetCustomerIds: Array.isArray(campaign.recipientIds)
-        ? (campaign.recipientIds as string[])
+      targetAudience: campaign.targetAudience as NotificationRecord['targetAudience'],
+      targetCustomerIds: Array.isArray(campaign.targetCustomerIds)
+        ? (campaign.targetCustomerIds as string[])
         : [],
       recipientCount: campaign.recipientCount,
       sentByAdminId: campaign.sentByAdminId,
       sentByName: campaign.sentByName,
-      deliveryStatus: 'DISPATCHED',
+      deliveryStatus: (campaign.deliveryStatus as NotificationRecord['deliveryStatus']) || 'DISPATCHED',
       createdAt: campaign.createdAt.toISOString(),
     };
 

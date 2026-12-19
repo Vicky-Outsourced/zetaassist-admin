@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { requireAdmin } from '@/lib/auth/session';
+import { loadEntityMetaMap } from '@/lib/db/entity-meta';
 import { prisma } from '@/lib/db/store';
 import { mapPrismaBookingToRecord, mapPrismaPriceApprovalToRecord } from '@/lib/db/mappers';
 import { applyBookingAction, BusinessRuleError } from '@/lib/services/operations';
@@ -27,14 +28,23 @@ export async function GET(
     return NextResponse.json({ error: 'Booking not found.' }, { status: 404 });
   }
 
-  const metaRow = await prisma.adminEntityMeta.findUnique({
-    where: { entityType_entityId: { entityType: 'BOOKING', entityId: raw.id } },
-  });
+  const [metaRow, approvalMetas] = await Promise.all([
+    prisma.adminEntityMeta.findUnique({
+      where: { entityType_entityId: { entityType: 'BOOKING', entityId: raw.id } },
+    }),
+    loadEntityMetaMap(
+      prisma,
+      'STORE_PRICE_APPROVAL',
+      raw.storePriceApprovals.map((a) => a.id)
+    ),
+  ]);
   const booking = mapPrismaBookingToRecord(
     raw,
     (metaRow?.payload ?? {}) as Record<string, unknown>
   );
-  const priceApprovals = raw.storePriceApprovals.map(mapPrismaPriceApprovalToRecord);
+  const priceApprovals = raw.storePriceApprovals.map((a) =>
+    mapPrismaPriceApprovalToRecord(a, approvalMetas.get(a.id))
+  );
   const pendingApproval =
     priceApprovals.find((a) => a.status === 'PENDING_APPROVAL') ?? null;
 
