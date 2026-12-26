@@ -2,6 +2,11 @@ import { NextRequest, NextResponse } from 'next/server';
 import { requireAdmin } from '@/lib/auth/session';
 import { prisma } from '@/lib/db/prisma';
 import { recordAuditLog } from '@/lib/services/audit';
+import {
+  buildPublicMediaUrl,
+  findExistingPublicAssetIds,
+  resolveAssetId,
+} from '@/lib/services/media-storage';
 import { bannerSchema } from '@/lib/validations/schemas';
 import type { BannerRecord, PublicationStatus } from '@/types';
 
@@ -26,7 +31,12 @@ export async function PATCH(
   }
 
   const prevStatus: PublicationStatus = target.isActive ? 'PUBLISHED' : 'DRAFT';
-  const prev = { title: target.title, status: prevStatus, displayOrder: target.displayOrder };
+  const prev = {
+    title: target.title,
+    status: prevStatus,
+    displayOrder: target.displayOrder,
+    imageAssetId: target.imageAssetId,
+  };
 
   let updatedRow = target;
   if (Object.keys(body).length === 1 && (body.status === 'DRAFT' || body.status === 'PUBLISHED')) {
@@ -48,12 +58,30 @@ export async function PATCH(
         { status: 400 }
       );
     }
+
+    const requestedAssetId = resolveAssetId(parsed.data.imageAssetId ?? parsed.data.imageUrl);
+    if (!requestedAssetId) {
+      return NextResponse.json(
+        { error: 'Select a valid uploaded banner image asset.' },
+        { status: 400 }
+      );
+    }
+    const existingAssets = await findExistingPublicAssetIds([requestedAssetId]);
+    if (!existingAssets.has(requestedAssetId)) {
+      return NextResponse.json(
+        { error: 'Selected banner image asset does not exist or is not public.' },
+        { status: 400 }
+      );
+    }
+
     updatedRow = await prisma.$transaction(async (tx) => {
       const row = await tx.promotionalBanner.update({
         where: { id },
         data: {
           title: parsed.data.title,
+          description: parsed.data.description || null,
           ctaLabel: parsed.data.destination,
+          imageAssetId: requestedAssetId,
           displayOrder: parsed.data.displayOrder,
           isActive: parsed.data.status === 'PUBLISHED',
         },
@@ -64,7 +92,6 @@ export async function PATCH(
           entityType: 'PROMOTIONAL_BANNER',
           entityId: id,
           payload: {
-            imageUrl: parsed.data.imageUrl,
             destination: parsed.data.destination,
             startDate: parsed.data.startDate,
             endDate: parsed.data.endDate,
@@ -72,7 +99,6 @@ export async function PATCH(
         },
         update: {
           payload: {
-            imageUrl: parsed.data.imageUrl,
             destination: parsed.data.destination,
             startDate: parsed.data.startDate,
             endDate: parsed.data.endDate,
@@ -91,10 +117,12 @@ export async function PATCH(
     id: updatedRow.id,
     title: updatedRow.title,
     description: updatedRow.description ?? '',
-    imageUrl: typeof mp.imageUrl === 'string' ? mp.imageUrl : '',
+    imageAssetId: updatedRow.imageAssetId,
+    imageUrl: updatedRow.imageAssetId ? buildPublicMediaUrl({ id: updatedRow.imageAssetId }) : '',
     destination: typeof mp.destination === 'string' ? mp.destination : updatedRow.ctaLabel ?? '',
     displayOrder: updatedRow.displayOrder,
-    startDate: typeof mp.startDate === 'string' ? mp.startDate : updatedRow.createdAt.toISOString().slice(0, 10),
+    startDate:
+      typeof mp.startDate === 'string' ? mp.startDate : updatedRow.createdAt.toISOString().slice(0, 10),
     endDate: typeof mp.endDate === 'string' ? mp.endDate : '2099-12-31',
     status: updatedRow.isActive ? 'PUBLISHED' : 'DRAFT',
     createdAt: updatedRow.createdAt.toISOString(),
@@ -109,7 +137,12 @@ export async function PATCH(
     module: 'Banners',
     recordId: banner.id,
     previousValue: prev,
-    updatedValue: { title: banner.title, status: banner.status, displayOrder: banner.displayOrder },
+    updatedValue: {
+      title: banner.title,
+      status: banner.status,
+      displayOrder: banner.displayOrder,
+      imageAssetId: banner.imageAssetId,
+    },
   });
 
   return NextResponse.json({ banner });

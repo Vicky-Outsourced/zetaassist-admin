@@ -3,6 +3,11 @@ import { requireAdmin } from '@/lib/auth/session';
 import { prisma } from '@/lib/db/prisma';
 import { paginateList } from '@/lib/db/store';
 import { recordAuditLog } from '@/lib/services/audit';
+import {
+  buildPublicMediaUrl,
+  findExistingPublicAssetIds,
+  resolveAssetId,
+} from '@/lib/services/media-storage';
 import { bannerSchema } from '@/lib/validations/schemas';
 import type { BannerRecord, PublicationStatus } from '@/types';
 
@@ -29,10 +34,12 @@ function mapBanner(
     id: b.id,
     title: b.title,
     description: b.description ?? '',
-    imageUrl: typeof meta?.imageUrl === 'string' ? meta.imageUrl : '',
+    imageAssetId: b.imageAssetId,
+    imageUrl: b.imageAssetId ? buildPublicMediaUrl({ id: b.imageAssetId }) : '',
     destination: typeof meta?.destination === 'string' ? meta.destination : b.ctaLabel ?? '',
     displayOrder: b.displayOrder,
-    startDate: typeof meta?.startDate === 'string' ? meta.startDate : b.createdAt.toISOString().slice(0, 10),
+    startDate:
+      typeof meta?.startDate === 'string' ? meta.startDate : b.createdAt.toISOString().slice(0, 10),
     endDate: typeof meta?.endDate === 'string' ? meta.endDate : '2099-12-31',
     status: (b.isActive ? 'PUBLISHED' : 'DRAFT') as PublicationStatus,
     createdAt: b.createdAt.toISOString(),
@@ -96,19 +103,33 @@ export async function POST(req: NextRequest) {
     );
   }
 
+  const requestedAssetId = resolveAssetId(parsed.data.imageAssetId ?? parsed.data.imageUrl);
+  if (!requestedAssetId) {
+    return NextResponse.json(
+      { error: 'Select a valid uploaded banner image asset.' },
+      { status: 400 }
+    );
+  }
+  const existingAssets = await findExistingPublicAssetIds([requestedAssetId]);
+  if (!existingAssets.has(requestedAssetId)) {
+    return NextResponse.json(
+      { error: 'Selected banner image asset does not exist or is not public.' },
+      { status: 400 }
+    );
+  }
+
   const created = await prisma.$transaction(async (tx) => {
-    const asset = await tx.fileAsset.findFirst({ where: { visibility: 'PUBLIC' } });
     const row = await tx.promotionalBanner.create({
       data: {
         title: parsed.data.title,
+        description: parsed.data.description || null,
         ctaLabel: parsed.data.destination,
-        imageAssetId: asset?.id ?? crypto.randomUUID(),
+        imageAssetId: requestedAssetId,
         displayOrder: parsed.data.displayOrder,
         isActive: parsed.data.status === 'PUBLISHED',
       },
     });
     const metaPayload = {
-      imageUrl: parsed.data.imageUrl,
       destination: parsed.data.destination,
       startDate: parsed.data.startDate,
       endDate: parsed.data.endDate,
@@ -127,7 +148,11 @@ export async function POST(req: NextRequest) {
         action: 'BANNER_CREATED',
         module: 'Banners',
         recordId: banner.id,
-        updatedValue: { title: banner.title, status: banner.status },
+        updatedValue: {
+          title: banner.title,
+          status: banner.status,
+          imageAssetId: banner.imageAssetId,
+        },
       },
       tx
     );

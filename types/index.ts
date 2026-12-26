@@ -143,6 +143,7 @@ export interface ProductCategoryRecord {
   id: string;
   name: string;
   description: string;
+  imageAssetId?: string | null;
   imageUrl: string | null;
   displayOrder: number;
   isActive: boolean;
@@ -154,6 +155,8 @@ export interface ProductRecord {
   id: string;
   name: string;
   description: string;
+  imageAssetId?: string | null;
+  imageAssetIds?: string[];
   imageUrl: string | null;
   imageUrls?: string[];
   categoryId: string;
@@ -181,6 +184,7 @@ export interface ServiceCategoryRecord {
   id: string;
   name: string;
   description: string;
+  imageAssetId?: string | null;
   imageUrl: string | null;
   displayOrder: number;
   isActive: boolean;
@@ -192,6 +196,8 @@ export interface ServiceRecord {
   id: string;
   name: string;
   description: string;
+  imageAssetId?: string | null;
+  imageAssetIds?: string[];
   imageUrl: string | null;
   imageUrls?: string[];
   categoryId: string;
@@ -360,6 +366,7 @@ export interface BannerRecord {
   id: string;
   title: string;
   description: string;
+  imageAssetId?: string | null;
   imageUrl: string;
   destination: string;
   displayOrder: number;
@@ -374,6 +381,7 @@ export interface OfferRecord {
   id: string;
   name: string;
   description: string;
+  imageAssetId?: string | null;
   imageUrl: string | null;
   startDate: string;
   endDate: string;
@@ -422,6 +430,8 @@ export interface MediaAssetRecord {
   fileName: string;
   mimeType: string;
   sizeBytes: number;
+  width?: number;
+  height?: number;
   url: string;
   checksum: string;
   uploadedById: string;

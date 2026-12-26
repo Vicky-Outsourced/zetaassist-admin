@@ -11,11 +11,13 @@ export function MultiImagePickerField({
   onChange,
   label = 'Catalog Images',
   hint = 'First image serves as the primary display thumbnail. Reorder or upload additional assets.',
+  folder = 'admin',
 }: {
   value: string[];
   onChange: (urls: string[]) => void;
   label?: string;
   hint?: string;
+  folder?: 'products' | 'services' | 'banners' | 'categories' | 'offers' | 'admin';
 }) {
   const [open, setOpen] = useState(false);
   const [assets, setAssets] = useState<MediaAssetRecord[]>([]);
@@ -82,6 +84,7 @@ export function MultiImagePickerField({
     try {
       const formData = new FormData();
       formData.append('file', file);
+      formData.append('folder', folder);
       const res = await apiFetch<{ asset: MediaAssetRecord }>('/api/v1/admin/media', {
         method: 'POST',
         body: formData,
@@ -103,7 +106,7 @@ export function MultiImagePickerField({
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
             {value.map((url, idx) => (
               <div
-                key={`${url}-${idx}`}
+                key={url}
                 className={`border rounded-md overflow-hidden bg-white ${
                   idx === 0 ? 'border-[#1D4ED8] ring-1 ring-[#1D4ED8]' : 'border-slate-200'
                 }`}

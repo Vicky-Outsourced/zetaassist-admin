@@ -83,7 +83,7 @@ export function MediaView() {
     <div className="space-y-6">
       <PageHeader
         title="Media Management"
-        description="Upload and reuse validated image assets (PNG, JPEG, WEBP, GIF up to 3 MB) across products, services, categories, banners, and offers. Duplicate files are detected by checksum."
+        description="Upload and reuse validated image assets (PNG, JPEG, WEBP, GIF up to 3 MB) stored directly in PostgreSQL across products, services, categories, banners, and offers."
         actions={
           <label className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium text-white bg-[#1D4ED8] hover:bg-blue-800 rounded-md cursor-pointer transition-colors whitespace-nowrap">
             <Upload className="w-4 h-4" />
@@ -146,6 +146,7 @@ export function MediaView() {
                     </div>
                     <div className="text-[11px] font-mono text-slate-500 mt-0.5">
                       {asset.mimeType} · {(asset.sizeBytes / 1024).toFixed(1)} KB
+                      {asset.width && asset.height ? ` · ${asset.width}×${asset.height}` : ''}
                     </div>
                   </div>
                   <div className="pt-2 text-[11px] text-slate-400 font-mono">

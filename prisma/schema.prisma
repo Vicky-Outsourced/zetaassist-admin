@@ -219,6 +219,11 @@ model FileAsset {
   sizeBytes        Int            @map("size_bytes")
   width            Int?
   height           Int?
+  data             Bytes?
+  checksumSha256   String?        @map("checksum_sha256")
+  createdByAdminId String?        @map("created_by_admin_id")
+  migrationStatus  String?        @map("migration_status")
+  migrationNote    String?        @map("migration_note")
   visibility       FileVisibility @default(PUBLIC)
   createdAt        DateTime       @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt        DateTime       @updatedAt @map("updated_at") @db.Timestamptz(3)
@@ -231,6 +236,8 @@ model FileAsset {
   promotionalBanners PromotionalBanner[]
 
   @@index([visibility, createdAt(sort: Desc)])
+  @@index([checksumSha256])
+  @@index([migrationStatus])
   @@map("file_assets")
 }
 

@@ -648,6 +648,7 @@ export function ProductsView() {
             value={imageUrls}
             onChange={setImageUrls}
             label="Product Gallery Images"
+            folder="products"
           />
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">

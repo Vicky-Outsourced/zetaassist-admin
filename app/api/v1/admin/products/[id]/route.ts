@@ -10,10 +10,43 @@ import {
 import { prisma } from '@/lib/db/prisma';
 import { mapPostgresError } from '@/lib/db/store';
 import { recordAuditLog } from '@/lib/services/audit';
+import {
+  findExistingPublicAssetIds,
+  resolveAssetId,
+} from '@/lib/services/media-storage';
 import { countMrpBlockedOfferingsForProduct } from '@/lib/services/offerings';
 import { parseRupeesToPaise } from '@/lib/services/pricing';
 import { productSchema } from '@/lib/validations/schemas';
 import type { ZetaDatabaseState } from '@/lib/db/seed-data';
+
+function resolveOrderedAssetIds(input: {
+  imageAssetIds?: string[];
+  imageAssetId?: string | null;
+  imageUrls?: string[];
+  imageUrl?: string | null;
+}): string[] {
+  const candidates: string[] = [];
+  if (Array.isArray(input.imageAssetIds) && input.imageAssetIds.length > 0) {
+    candidates.push(...input.imageAssetIds);
+  } else if (Array.isArray(input.imageUrls) && input.imageUrls.length > 0) {
+    candidates.push(...input.imageUrls);
+  } else if (input.imageAssetId) {
+    candidates.push(input.imageAssetId);
+  } else if (input.imageUrl) {
+    candidates.push(input.imageUrl);
+  }
+
+  const seen = new Set<string>();
+  const resolved: string[] = [];
+  for (const raw of candidates) {
+    const id = resolveAssetId(raw);
+    if (id && !seen.has(id)) {
+      seen.add(id);
+      resolved.push(id);
+    }
+  }
+  return resolved;
+}
 
 export async function PATCH(
   req: NextRequest,
@@ -32,7 +65,15 @@ export async function PATCH(
 
   try {
     const outcome = await prisma.$transaction(async (tx) => {
-      const targetRow = await tx.product.findUnique({ where: { id } });
+      const targetRow = await tx.product.findUnique({
+        where: { id },
+        include: {
+          images: {
+            orderBy: { displayOrder: 'asc' },
+            select: { fileAssetId: true, displayOrder: true },
+          },
+        },
+      });
       if (!targetRow) return { status: 404 as const, body: { error: 'Product not found.' } };
 
       const existingExt = await tx.adminProductCatalogExt.findUnique({ where: { productId: id } });
@@ -54,9 +95,11 @@ export async function PATCH(
         mrpValue: prevRec.mrpValue ?? null,
         price: prevRec.price,
         isActive: prevRec.isActive,
+        imageAssetIds: prevRec.imageAssetIds ?? [],
       };
 
       let updatedRow = targetRow;
+      let updatedImages = targetRow.images;
       let updatedExt = existingExt;
       let nextMeta = (existingMeta?.payload ?? {}) as Record<string, unknown>;
 
@@ -64,7 +107,14 @@ export async function PATCH(
         updatedRow = await tx.product.update({
           where: { id },
           data: { isActive: body.isActive },
+          include: {
+            images: {
+              orderBy: { displayOrder: 'asc' },
+              select: { fileAssetId: true, displayOrder: true },
+            },
+          },
         });
+        updatedImages = updatedRow.images;
       } else {
         const parsed = productSchema.safeParse(body);
         if (!parsed.success) {
@@ -73,18 +123,31 @@ export async function PATCH(
             body: { error: parsed.error.issues[0]?.message || 'Invalid product update.' },
           };
         }
-        const { storeIds, imageUrls, mrpValue, ...prodData } = parsed.data;
+        const { storeIds, imageUrls, imageAssetIds, imageAssetId, mrpValue, ...prodData } =
+          parsed.data;
+
+        const resolvedAssetIds = resolveOrderedAssetIds({
+          imageAssetIds,
+          imageAssetId,
+          imageUrls,
+          imageUrl: prodData.imageUrl,
+        });
+
+        if (resolvedAssetIds.length > 0) {
+          const existingAssets = await findExistingPublicAssetIds(resolvedAssetIds);
+          const missing = resolvedAssetIds.filter((assetId) => !existingAssets.has(assetId));
+          if (missing.length > 0) {
+            return {
+              status: 400 as const,
+              body: { error: 'One or more selected image assets do not exist or are not public.' },
+            };
+          }
+        }
+
         const mrpPaise =
           prodData.mrpApplicable && mrpValue !== null && mrpValue !== undefined
             ? parseRupeesToPaise(mrpValue, { allowZero: false })
             : null;
-
-        const normalizedImages =
-          Array.isArray(imageUrls) && imageUrls.length > 0
-            ? Array.from(new Set(imageUrls.map((u) => u.trim()).filter(Boolean)))
-            : prodData.imageUrl
-              ? [prodData.imageUrl]
-              : [];
 
         updatedRow = await tx.product.update({
           where: { id },
@@ -105,7 +168,29 @@ export async function PATCH(
             isAvailable: prodData.isAvailable,
             isActive: prodData.isActive,
           },
+          include: {
+            images: {
+              orderBy: { displayOrder: 'asc' },
+              select: { fileAssetId: true, displayOrder: true },
+            },
+          },
         });
+
+        // Replace ONLY this product's image associations atomically; never deletes shared FileAssets.
+        await tx.productImage.deleteMany({ where: { productId: id } });
+        if (resolvedAssetIds.length > 0) {
+          await tx.productImage.createMany({
+            data: resolvedAssetIds.map((fileAssetId, displayOrder) => ({
+              productId: id,
+              fileAssetId,
+              displayOrder,
+            })),
+          });
+        }
+        updatedImages = resolvedAssetIds.map((fileAssetId, displayOrder) => ({
+          fileAssetId,
+          displayOrder,
+        }));
 
         updatedExt = await tx.adminProductCatalogExt.upsert({
           where: { productId: id },
@@ -130,8 +215,6 @@ export async function PATCH(
           trackInventory: prodData.trackInventory,
           stockQuantity: prodData.trackInventory ? prodData.stockQuantity : 0,
           lowStockThreshold: prodData.lowStockThreshold,
-          imageUrl: normalizedImages[0] ?? '',
-          imageUrls: normalizedImages,
         };
         await tx.adminEntityMeta.upsert({
           where: { entityType_entityId: { entityType: 'PRODUCT', entityId: id } },
@@ -161,7 +244,11 @@ export async function PATCH(
         }
       }
 
-      const updatedRec = mapPrismaProductToRecord(updatedRow, updatedExt, nextMeta);
+      const updatedRec = mapPrismaProductToRecord(
+        { ...updatedRow, images: updatedImages },
+        updatedExt,
+        nextMeta
+      );
       const allOfferings = await tx.storeProductOffering.findMany({ where: { productId: id } });
       const offeringMetas = await loadEntityMetaMap(
         tx,
@@ -191,6 +278,7 @@ export async function PATCH(
             price: updatedRec.price,
             mrpValue: updatedRec.mrpValue ?? null,
             isActive: updatedRec.isActive,
+            imageAssetIds: updatedRec.imageAssetIds ?? [],
           },
         },
         tx

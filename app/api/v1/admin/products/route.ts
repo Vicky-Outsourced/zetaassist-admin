@@ -11,10 +11,43 @@ import {
 import { prisma } from '@/lib/db/prisma';
 import { mapPostgresError, paginateList } from '@/lib/db/store';
 import { recordAuditLog } from '@/lib/services/audit';
+import {
+  findExistingPublicAssetIds,
+  resolveAssetId,
+} from '@/lib/services/media-storage';
 import { countMrpBlockedOfferingsForProduct } from '@/lib/services/offerings';
 import { parseRupeesToPaise } from '@/lib/services/pricing';
 import { productSchema } from '@/lib/validations/schemas';
 import type { ZetaDatabaseState } from '@/lib/db/seed-data';
+
+function resolveOrderedAssetIds(input: {
+  imageAssetIds?: string[];
+  imageAssetId?: string | null;
+  imageUrls?: string[];
+  imageUrl?: string | null;
+}): string[] {
+  const candidates: string[] = [];
+  if (Array.isArray(input.imageAssetIds) && input.imageAssetIds.length > 0) {
+    candidates.push(...input.imageAssetIds);
+  } else if (Array.isArray(input.imageUrls) && input.imageUrls.length > 0) {
+    candidates.push(...input.imageUrls);
+  } else if (input.imageAssetId) {
+    candidates.push(input.imageAssetId);
+  } else if (input.imageUrl) {
+    candidates.push(input.imageUrl);
+  }
+
+  const seen = new Set<string>();
+  const resolved: string[] = [];
+  for (const raw of candidates) {
+    const id = resolveAssetId(raw);
+    if (id && !seen.has(id)) {
+      seen.add(id);
+      resolved.push(id);
+    }
+  }
+  return resolved;
+}
 
 export async function GET(req: NextRequest) {
   const auth = await requireAdmin(req);
@@ -28,7 +61,15 @@ export async function GET(req: NextRequest) {
   const brand = (searchParams.get('brand') || '').trim().toLowerCase();
 
   const [products, exts, cats, stores, offerings, metas, offeringMetas] = await Promise.all([
-    prisma.product.findMany({ orderBy: { createdAt: 'desc' } }),
+    prisma.product.findMany({
+      orderBy: { createdAt: 'desc' },
+      include: {
+        images: {
+          orderBy: { displayOrder: 'asc' },
+          select: { fileAssetId: true, displayOrder: true },
+        },
+      },
+    }),
     prisma.adminProductCatalogExt.findMany(),
     prisma.productCategory.findMany({ orderBy: { displayOrder: 'asc' } }),
     prisma.store.findMany({ orderBy: { code: 'asc' } }),
@@ -64,16 +105,9 @@ export async function GET(req: NextRequest) {
       const assignedStores = prodOffers
         .map((o) => storeMap.get(o.storeId))
         .filter((s): s is NonNullable<typeof s> => Boolean(s));
-      const meta = metaMap.get(p.id);
-      const imageUrls = Array.isArray(meta?.imageUrls)
-        ? (meta.imageUrls as string[])
-        : rec.imageUrl
-          ? [rec.imageUrl]
-          : [];
       const trackInventory = rec.stockQuantity !== null;
       return {
         ...rec,
-        imageUrls,
         trackInventory,
         isAvailable: p.isAvailable,
         mrpValue: rec.mrpValue ?? null,
@@ -144,7 +178,25 @@ export async function POST(req: NextRequest) {
     );
   }
 
-  const { storeIds, imageUrls, mrpValue, ...prodData } = parsed.data;
+  const { storeIds, imageUrls, imageAssetIds, imageAssetId, mrpValue, ...prodData } = parsed.data;
+  const resolvedAssetIds = resolveOrderedAssetIds({
+    imageAssetIds,
+    imageAssetId,
+    imageUrls,
+    imageUrl: prodData.imageUrl,
+  });
+
+  if (resolvedAssetIds.length > 0) {
+    const existingAssets = await findExistingPublicAssetIds(resolvedAssetIds);
+    const missing = resolvedAssetIds.filter((id) => !existingAssets.has(id));
+    if (missing.length > 0) {
+      return NextResponse.json(
+        { error: 'One or more selected image assets do not exist or are not public.' },
+        { status: 400 }
+      );
+    }
+  }
+
   const mrpPaise =
     prodData.mrpApplicable && mrpValue !== null && mrpValue !== undefined
       ? parseRupeesToPaise(mrpValue, { allowZero: false })
@@ -154,13 +206,6 @@ export async function POST(req: NextRequest) {
     const created = await prisma.$transaction(async (tx) => {
       const cat = await tx.productCategory.findUnique({ where: { id: prodData.categoryId } });
       if (!cat) return { status: 400 as const, error: 'Selected product category does not exist.' };
-
-      const normalizedImages =
-        Array.isArray(imageUrls) && imageUrls.length > 0
-          ? Array.from(new Set(imageUrls.map((u) => u.trim()).filter(Boolean)))
-          : prodData.imageUrl
-            ? [prodData.imageUrl]
-            : [];
 
       const row = await tx.product.create({
         data: {
@@ -182,6 +227,16 @@ export async function POST(req: NextRequest) {
         },
       });
 
+      if (resolvedAssetIds.length > 0) {
+        await tx.productImage.createMany({
+          data: resolvedAssetIds.map((fileAssetId, idx) => ({
+            productId: row.id,
+            fileAssetId,
+            displayOrder: idx,
+          })),
+        });
+      }
+
       const ext = await tx.adminProductCatalogExt.create({
         data: {
           productId: row.id,
@@ -197,8 +252,6 @@ export async function POST(req: NextRequest) {
         trackInventory: prodData.trackInventory,
         stockQuantity: prodData.trackInventory ? prodData.stockQuantity : 0,
         lowStockThreshold: prodData.lowStockThreshold,
-        imageUrl: normalizedImages[0] ?? '',
-        imageUrls: normalizedImages,
       };
       await tx.adminEntityMeta.create({
         data: {
@@ -225,7 +278,17 @@ export async function POST(req: NextRequest) {
         }
       }
 
-      const rec = mapPrismaProductToRecord(row, ext, metaPayload);
+      const rec = mapPrismaProductToRecord(
+        {
+          ...row,
+          images: resolvedAssetIds.map((fileAssetId, displayOrder) => ({
+            fileAssetId,
+            displayOrder,
+          })),
+        },
+        ext,
+        metaPayload
+      );
       await recordAuditLog(
         {
           actorAdminId: auth.admin.id,
@@ -240,6 +303,7 @@ export async function POST(req: NextRequest) {
             variant: rec.variant,
             price: rec.price,
             mrpValue: mrpPaise !== null ? paiseToRupeesNumber(mrpPaise) : null,
+            imageAssetIds: resolvedAssetIds,
           },
         },
         tx

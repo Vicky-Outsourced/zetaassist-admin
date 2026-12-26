@@ -1,13 +1,25 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { computeChecksum } from '@/lib/auth/crypto';
 import { requireAdmin } from '@/lib/auth/session';
-import { prisma } from '@/lib/db/prisma';
 import { paginateList } from '@/lib/db/store';
 import { recordAuditLog } from '@/lib/services/audit';
+import {
+  ALLOWED_IMAGE_MIME_TYPES,
+  detectAndValidateImage,
+  MAX_UPLOAD_SIZE_BYTES,
+} from '@/lib/services/image-validation';
+import {
+  buildPublicMediaUrl,
+  insertMediaAssetBinary,
+  listPublicMediaMetadata,
+} from '@/lib/services/media-storage';
 import type { MediaAssetRecord } from '@/types';
 
-const ALLOWED_MIME_TYPES = new Set(['image/png', 'image/jpeg', 'image/webp', 'image/gif']);
-const MAX_FILE_SIZE_BYTES = 3 * 1024 * 1024;
+const ALLOWED_FOLDERS = new Set(['products', 'services', 'banners', 'categories', 'offers', 'admin']);
+
+function normalizeFolder(raw: FormDataEntryValue | null): string {
+  const value = typeof raw === 'string' ? raw.trim().toLowerCase() : '';
+  return ALLOWED_FOLDERS.has(value) ? value : 'admin';
+}
 
 export async function GET(req: NextRequest) {
   const auth = await requireAdmin(req);
@@ -16,32 +28,28 @@ export async function GET(req: NextRequest) {
   const { searchParams } = new URL(req.url);
   const search = (searchParams.get('search') || '').trim().toLowerCase();
 
-  const [assets, blobs] = await Promise.all([
-    prisma.fileAsset.findMany({ orderBy: { createdAt: 'desc' } }),
-    prisma.adminMediaBlob.findMany(),
-  ]);
-  const blobMap = new Map(blobs.map((b) => [b.fileAssetId, b]));
+  const assets = await listPublicMediaMetadata();
 
-  const mapped: MediaAssetRecord[] = assets.map((a) => {
-    const blob = blobMap.get(a.id);
-    return {
-      id: a.id,
-      fileName: a.originalFilename,
-      mimeType: a.mimeType,
-      sizeBytes: a.sizeBytes,
-      checksum: blob?.checksum ?? a.storageKey,
-      url: blob?.dataUrl ?? '',
-      uploadedById: blob?.uploadedById ?? 'system',
-      uploadedByName: blob?.uploadedByName ?? 'System',
-      createdAt: a.createdAt.toISOString(),
-    };
-  });
+  const mapped: MediaAssetRecord[] = assets.map((a) => ({
+    id: a.id,
+    fileName: a.originalFilename,
+    mimeType: a.mimeType,
+    sizeBytes: a.sizeBytes,
+    checksum: a.checksumSha256 ?? '',
+    width: a.width ?? undefined,
+    height: a.height ?? undefined,
+    url: buildPublicMediaUrl(a),
+    uploadedById: a.createdByAdminId ?? 'system',
+    uploadedByName: 'Admin',
+    createdAt: a.createdAt.toISOString(),
+  }));
 
   const filtered = mapped.filter((m) => {
     if (!search) return true;
     return (
       m.fileName.toLowerCase().includes(search) ||
-      m.mimeType.toLowerCase().includes(search)
+      m.mimeType.toLowerCase().includes(search) ||
+      m.id.toLowerCase().includes(search)
     );
   });
 
@@ -61,96 +69,78 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: 'Select an image file to upload.' }, { status: 400 });
     }
 
-    if (!ALLOWED_MIME_TYPES.has(file.type)) {
+    if (file.type && !ALLOWED_IMAGE_MIME_TYPES.has(file.type)) {
       return NextResponse.json(
         { error: 'Unsupported file type. Upload PNG, JPEG, WEBP, or GIF images only.' },
         { status: 400 }
       );
     }
 
-    if (file.size <= 0 || file.size > MAX_FILE_SIZE_BYTES) {
+    if (file.size <= 0 || file.size > MAX_UPLOAD_SIZE_BYTES) {
+      const maxMb = (MAX_UPLOAD_SIZE_BYTES / (1024 * 1024)).toFixed(1).replace(/\.0$/, '');
       return NextResponse.json(
-        { error: 'File size must be between 1 byte and 3 MB.' },
+        { error: `File size must be between 1 byte and ${maxMb} MB.` },
         { status: 400 }
       );
     }
 
     const buffer = Buffer.from(await file.arrayBuffer());
-    const checksum = computeChecksum(buffer);
-    const existingBlob = await prisma.adminMediaBlob.findUnique({ where: { checksum } });
-    if (existingBlob) {
-      const existingAsset = await prisma.fileAsset.findUnique({
-        where: { id: existingBlob.fileAssetId },
-      });
-      if (existingAsset) {
-        return NextResponse.json({
-          asset: {
-            id: existingAsset.id,
-            fileName: existingAsset.originalFilename,
-            mimeType: existingAsset.mimeType,
-            sizeBytes: existingAsset.sizeBytes,
-            checksum: existingBlob.checksum,
-            dataUrl: existingBlob.dataUrl,
-            uploadedBy: existingBlob.uploadedByName,
-            createdAt: existingAsset.createdAt.toISOString(),
-          },
-          deduplicated: true,
-        });
-      }
+    const validation = detectAndValidateImage(buffer, file.type || undefined);
+    if (!validation.ok) {
+      return NextResponse.json({ error: validation.error }, { status: 400 });
     }
 
-    const dataUrl = `data:${file.type};base64,${buffer.toString('base64')}`;
+    const folder = normalizeFolder(formData.get('folder'));
     const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, '_').slice(0, 120) || 'image';
 
-    const asset = await prisma.$transaction(async (tx) => {
-      const fa = await tx.fileAsset.create({
-        data: {
-          storageKey: `admin/${checksum}/${safeName}`,
-          originalFilename: safeName,
-          mimeType: file.type,
-          sizeBytes: file.size,
-          visibility: 'PUBLIC',
-        },
-      });
-      const blob = await tx.adminMediaBlob.create({
-        data: {
-          fileAssetId: fa.id,
-          checksum,
-          dataUrl,
-          uploadedById: auth.admin.id,
-          uploadedByName: auth.admin.name,
-        },
-      });
-
-      const rec: MediaAssetRecord = {
-        id: fa.id,
-        fileName: fa.originalFilename,
-        mimeType: fa.mimeType,
-        sizeBytes: fa.sizeBytes,
-        checksum: blob.checksum,
-        url: blob.dataUrl,
-        uploadedById: blob.uploadedById,
-        uploadedByName: blob.uploadedByName,
-        createdAt: fa.createdAt.toISOString(),
-      };
-
-      await recordAuditLog(
-        {
-          actorAdminId: auth.admin.id,
-          actorName: auth.admin.name,
-          actorRole: auth.admin.role,
-          action: 'MEDIA_UPLOADED',
-          module: 'Media',
-          recordId: rec.id,
-          updatedValue: { fileName: rec.fileName, mimeType: rec.mimeType, sizeBytes: rec.sizeBytes },
-        },
-        tx
-      );
-      return rec;
+    // Always create a new, immutable asset ID so replacing an image or reusing a filename
+    // can never collide with or mutate another record's image.
+    const stored = await insertMediaAssetBinary({
+      buffer,
+      originalFilename: safeName,
+      mimeType: validation.info.mimeType,
+      width: validation.info.width,
+      height: validation.info.height,
+      visibility: 'PUBLIC',
+      createdByAdminId: auth.admin.id,
+      folder,
     });
 
-    return NextResponse.json({ asset, deduplicated: false }, { status: 201 });
-  } catch {
+    const asset: MediaAssetRecord = {
+      id: stored.id,
+      fileName: stored.originalFilename,
+      mimeType: stored.mimeType,
+      sizeBytes: stored.sizeBytes,
+      checksum: stored.checksumSha256 ?? '',
+      width: stored.width ?? undefined,
+      height: stored.height ?? undefined,
+      url: buildPublicMediaUrl(stored),
+      uploadedById: auth.admin.id,
+      uploadedByName: auth.admin.name,
+      createdAt: stored.createdAt.toISOString(),
+    };
+
+    await recordAuditLog({
+      actorAdminId: auth.admin.id,
+      actorName: auth.admin.name,
+      actorRole: auth.admin.role,
+      action: 'MEDIA_UPLOADED',
+      module: 'Media',
+      recordId: asset.id,
+      updatedValue: {
+        fileName: asset.fileName,
+        mimeType: asset.mimeType,
+        sizeBytes: asset.sizeBytes,
+        width: asset.width,
+        height: asset.height,
+        checksumSha256: asset.checksum,
+        storage: 'POSTGRES_BYTEA',
+      },
+    });
+
+    return NextResponse.json({ asset, assetId: asset.id, deduplicated: false }, { status: 201 });
+  } catch (err) {
+    console.error('[POST /api/v1/admin/media] Upload failed:', err);
     return NextResponse.json({ error: 'Unable to process uploaded image.' }, { status: 500 });
   }
 }

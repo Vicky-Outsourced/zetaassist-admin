@@ -2,6 +2,11 @@ import { NextRequest, NextResponse } from 'next/server';
 import { requireAdmin } from '@/lib/auth/session';
 import { prisma } from '@/lib/db/prisma';
 import { recordAuditLog } from '@/lib/services/audit';
+import {
+  buildPublicMediaUrl,
+  findExistingPublicAssetIds,
+  resolveAssetId,
+} from '@/lib/services/media-storage';
 import { offerSchema } from '@/lib/validations/schemas';
 import type { OfferRecord } from '@/types';
 
@@ -25,7 +30,11 @@ export async function PATCH(
     return NextResponse.json({ error: 'Invalid request body.' }, { status: 400 });
   }
 
-  const prev = { name: target.title, isActive: target.isActive };
+  const prev = {
+    name: target.title,
+    isActive: target.isActive,
+    imageAssetId: target.imageAssetId,
+  };
 
   const updated = await prisma.$transaction(async (tx) => {
     let row;
@@ -43,6 +52,19 @@ export async function PATCH(
       if (parsed.data.endDate < parsed.data.startDate) {
         return { error: 'Offer end date must be on or after start date.' };
       }
+
+      const rawImageRef = parsed.data.imageAssetId ?? parsed.data.imageUrl;
+      const requestedAssetId = rawImageRef ? resolveAssetId(rawImageRef) : null;
+      if (parsed.data.imageAssetId && !requestedAssetId) {
+        return { error: 'Invalid image asset identifier.' };
+      }
+      if (requestedAssetId) {
+        const existingAssets = await findExistingPublicAssetIds([requestedAssetId]);
+        if (!existingAssets.has(requestedAssetId)) {
+          return { error: 'Selected image asset does not exist or is not public.' };
+        }
+      }
+
       await tx.offerProduct.deleteMany({ where: { offerId: id } });
       await tx.offerService.deleteMany({ where: { offerId: id } });
       row = await tx.offer.update({
@@ -50,13 +72,18 @@ export async function PATCH(
         data: {
           title: parsed.data.name,
           description: parsed.data.description,
+          imageAssetId: requestedAssetId,
           eligibility: parsed.data.eligibility,
           startDate: new Date(`${parsed.data.startDate}T00:00:00.000Z`),
           endDate: new Date(`${parsed.data.endDate}T23:59:59.999Z`),
           isActive: parsed.data.isActive,
           isPublished: parsed.data.isActive,
-          linkedProducts: { create: parsed.data.applicableProductIds.map((productId) => ({ productId })) },
-          linkedServices: { create: parsed.data.applicableServiceIds.map((serviceId) => ({ serviceId })) },
+          linkedProducts: {
+            create: parsed.data.applicableProductIds.map((productId) => ({ productId })),
+          },
+          linkedServices: {
+            create: parsed.data.applicableServiceIds.map((serviceId) => ({ serviceId })),
+          },
         },
         include: { linkedProducts: true, linkedServices: true },
       });
@@ -66,7 +93,8 @@ export async function PATCH(
       id: row.id,
       name: row.title,
       description: row.description,
-      imageUrl: null,
+      imageAssetId: row.imageAssetId ?? null,
+      imageUrl: row.imageAssetId ? buildPublicMediaUrl({ id: row.imageAssetId }) : null,
       eligibility: row.eligibility ?? '',
       startDate: row.startDate.toISOString().slice(0, 10),
       endDate: row.endDate.toISOString().slice(0, 10),
@@ -86,7 +114,11 @@ export async function PATCH(
         module: 'Offers',
         recordId: offer.id,
         previousValue: prev,
-        updatedValue: { name: offer.name, isActive: offer.isActive },
+        updatedValue: {
+          name: offer.name,
+          isActive: offer.isActive,
+          imageAssetId: offer.imageAssetId,
+        },
       },
       tx
     );

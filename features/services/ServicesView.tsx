@@ -622,6 +622,7 @@ export function ServicesView() {
             value={imageUrls}
             onChange={setImageUrls}
             label="Service Gallery Images"
+            folder="services"
           />
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">

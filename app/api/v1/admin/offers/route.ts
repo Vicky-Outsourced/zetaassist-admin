@@ -3,6 +3,11 @@ import { requireAdmin } from '@/lib/auth/session';
 import { prisma } from '@/lib/db/prisma';
 import { paginateList } from '@/lib/db/store';
 import { recordAuditLog } from '@/lib/services/audit';
+import {
+  buildPublicMediaUrl,
+  findExistingPublicAssetIds,
+  resolveAssetId,
+} from '@/lib/services/media-storage';
 import { offerSchema } from '@/lib/validations/schemas';
 import type { OfferRecord } from '@/types';
 
@@ -10,6 +15,7 @@ function mapOffer(o: {
   id: string;
   title: string;
   description: string;
+  imageAssetId: string | null;
   startDate: Date;
   endDate: Date;
   terms: string | null;
@@ -24,7 +30,8 @@ function mapOffer(o: {
     id: o.id,
     name: o.title,
     description: o.description,
-    imageUrl: null,
+    imageAssetId: o.imageAssetId ?? null,
+    imageUrl: o.imageAssetId ? buildPublicMediaUrl({ id: o.imageAssetId }) : null,
     eligibility: o.eligibility ?? '',
     startDate: o.startDate.toISOString().slice(0, 10),
     endDate: o.endDate.toISOString().slice(0, 10),
@@ -104,11 +111,27 @@ export async function POST(req: NextRequest) {
     );
   }
 
+  const rawImageRef = parsed.data.imageAssetId ?? parsed.data.imageUrl;
+  const requestedAssetId = rawImageRef ? resolveAssetId(rawImageRef) : null;
+  if (parsed.data.imageAssetId && !requestedAssetId) {
+    return NextResponse.json({ error: 'Invalid image asset identifier.' }, { status: 400 });
+  }
+  if (requestedAssetId) {
+    const existingAssets = await findExistingPublicAssetIds([requestedAssetId]);
+    if (!existingAssets.has(requestedAssetId)) {
+      return NextResponse.json(
+        { error: 'Selected image asset does not exist or is not public.' },
+        { status: 400 }
+      );
+    }
+  }
+
   const created = await prisma.$transaction(async (tx) => {
     const row = await tx.offer.create({
       data: {
         title: parsed.data.name,
         description: parsed.data.description,
+        imageAssetId: requestedAssetId,
         eligibility: parsed.data.eligibility,
         startDate: new Date(`${parsed.data.startDate}T00:00:00.000Z`),
         endDate: new Date(`${parsed.data.endDate}T23:59:59.999Z`),
@@ -133,7 +156,11 @@ export async function POST(req: NextRequest) {
         action: 'OFFER_CREATED',
         module: 'Offers',
         recordId: offer.id,
-        updatedValue: { name: offer.name, isActive: offer.isActive },
+        updatedValue: {
+          name: offer.name,
+          isActive: offer.isActive,
+          imageAssetId: offer.imageAssetId,
+        },
       },
       tx
     );

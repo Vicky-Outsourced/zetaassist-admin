@@ -200,6 +200,7 @@ export const storeAssignmentsSchema = z.object({
 export const categorySchema = z.object({
   name: z.string().trim().min(2, 'Category name is required').max(100),
   description: z.string().trim().max(400).default(''),
+  imageAssetId: z.string().trim().nullable().optional(),
   imageUrl: z.string().trim().nullable().optional(),
   displayOrder: z.number().int().min(0).default(0),
   isActive: z.boolean().default(true),
@@ -211,11 +212,14 @@ const attributesMapSchema = z
   .default({});
 
 const imageUrlsSchema = z.array(z.string().trim().min(1)).max(10).optional();
+const imageAssetIdsSchema = z.array(z.string().trim().min(1)).max(10).optional();
 
 export const productSchema = z
   .object({
     name: z.string().trim().min(2, 'Product name is required').max(140),
     description: z.string().trim().min(2, 'Description is required').max(1000),
+    imageAssetId: z.string().trim().nullable().optional(),
+    imageAssetIds: imageAssetIdsSchema,
     imageUrl: z.string().trim().nullable().optional(),
     imageUrls: imageUrlsSchema,
     categoryId: z.string().min(1, 'Category is required'),
@@ -274,6 +278,8 @@ export const productSchema = z
 export const serviceSchema = z.object({
   name: z.string().trim().min(2, 'Service name is required').max(140),
   description: z.string().trim().min(2, 'Description is required').max(1000),
+  imageAssetId: z.string().trim().nullable().optional(),
+  imageAssetIds: imageAssetIdsSchema,
   imageUrl: z.string().trim().nullable().optional(),
   imageUrls: imageUrlsSchema,
   categoryId: z.string().min(1, 'Category is required'),
@@ -300,7 +306,8 @@ export const stockAdjustmentSchema = z.object({
 export const bannerSchema = z.object({
   title: z.string().trim().min(2, 'Title is required').max(120),
   description: z.string().trim().max(400).default(''),
-  imageUrl: z.string().trim().min(1, 'Banner image is required'),
+  imageAssetId: z.string().trim().nullable().optional(),
+  imageUrl: z.string().trim().optional().default(''),
   destination: z.string().trim().min(1, 'Destination is required').max(200),
   displayOrder: z.number().int().min(0).default(0),
   startDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Use YYYY-MM-DD'),
@@ -311,6 +318,7 @@ export const bannerSchema = z.object({
 export const offerSchema = z.object({
   name: z.string().trim().min(2, 'Offer name is required').max(140),
   description: z.string().trim().min(2, 'Description is required').max(600),
+  imageAssetId: z.string().trim().nullable().optional(),
   imageUrl: z.string().trim().nullable().optional(),
   startDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Use YYYY-MM-DD'),
   endDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Use YYYY-MM-DD'),

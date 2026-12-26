@@ -3,6 +3,11 @@ import { requireAdmin } from '@/lib/auth/session';
 import { prisma } from '@/lib/db/prisma';
 import { paginateList } from '@/lib/db/store';
 import { recordAuditLog } from '@/lib/services/audit';
+import {
+  buildPublicMediaUrl,
+  findExistingPublicAssetIds,
+  resolveAssetId,
+} from '@/lib/services/media-storage';
 import { categorySchema } from '@/lib/validations/schemas';
 import type { ServiceCategoryRecord } from '@/types';
 
@@ -25,7 +30,8 @@ export async function GET(req: NextRequest) {
       id: c.id,
       name: c.name,
       description: c.description ?? '',
-      imageUrl: '',
+      imageAssetId: c.imageAssetId ?? null,
+      imageUrl: c.imageAssetId ? buildPublicMediaUrl({ id: c.imageAssetId }) : '',
       displayOrder: c.displayOrder,
       isActive: c.isActive,
       createdAt: c.createdAt.toISOString(),
@@ -66,6 +72,20 @@ export async function POST(req: NextRequest) {
     );
   }
 
+  const requestedAssetId = resolveAssetId(parsed.data.imageAssetId ?? parsed.data.imageUrl);
+  if (parsed.data.imageAssetId && !requestedAssetId) {
+    return NextResponse.json({ error: 'Invalid image asset identifier.' }, { status: 400 });
+  }
+  if (requestedAssetId) {
+    const existingAssets = await findExistingPublicAssetIds([requestedAssetId]);
+    if (!existingAssets.has(requestedAssetId)) {
+      return NextResponse.json(
+        { error: 'Selected image asset does not exist or is not public.' },
+        { status: 400 }
+      );
+    }
+  }
+
   const existing = await prisma.serviceCategory.findFirst({
     where: { name: { equals: parsed.data.name, mode: 'insensitive' } },
   });
@@ -80,6 +100,7 @@ export async function POST(req: NextRequest) {
     data: {
       name: parsed.data.name,
       description: parsed.data.description,
+      imageAssetId: requestedAssetId,
       displayOrder: parsed.data.displayOrder,
       isActive: parsed.data.isActive,
     },
@@ -89,7 +110,8 @@ export async function POST(req: NextRequest) {
     id: row.id,
     name: row.name,
     description: row.description ?? '',
-    imageUrl: parsed.data.imageUrl ?? null,
+    imageAssetId: row.imageAssetId ?? null,
+    imageUrl: row.imageAssetId ? buildPublicMediaUrl({ id: row.imageAssetId }) : '',
     displayOrder: row.displayOrder,
     isActive: row.isActive,
     createdAt: row.createdAt.toISOString(),
@@ -103,7 +125,11 @@ export async function POST(req: NextRequest) {
     action: 'SERVICE_CATEGORY_CREATED',
     module: 'Service Categories',
     recordId: created.id,
-    updatedValue: { name: created.name, displayOrder: created.displayOrder },
+    updatedValue: {
+      name: created.name,
+      displayOrder: created.displayOrder,
+      imageAssetId: created.imageAssetId,
+    },
   });
 
   return NextResponse.json({ category: created }, { status: 201 });

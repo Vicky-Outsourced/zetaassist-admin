@@ -270,7 +270,7 @@ export function mapPrismaProductToRecord(
     isActive: boolean;
     createdAt: Date;
     updatedAt: Date;
-    images?: { fileAssetId: string }[];
+    images?: { fileAssetId: string; displayOrder?: number }[];
   },
   ext?: {
     brand: string;
@@ -284,6 +284,11 @@ export function mapPrismaProductToRecord(
   const mrpPaise = decimalToPaiseOrNull(p.mrp);
   const mrpApplicable = ext?.mrpApplicable ?? mrpPaise !== null;
   const priceRupees = decimalToRupees(p.price);
+  const orderedImages = Array.isArray(p.images)
+    ? [...p.images].sort((a, b) => (a.displayOrder ?? 0) - (b.displayOrder ?? 0))
+    : [];
+  const relationalAssetIds = orderedImages.map((img) => img.fileAssetId);
+  const relationalUrls = relationalAssetIds.map((id) => `/api/media/${encodeURIComponent(id)}`);
   return {
     id: p.id,
     name: p.name,
@@ -299,8 +304,10 @@ export function mapPrismaProductToRecord(
     trackInventory: Boolean(meta?.trackInventory),
     stockQuantity: typeof meta?.stockQuantity === 'number' ? meta.stockQuantity : 0,
     lowStockThreshold: typeof meta?.lowStockThreshold === 'number' ? meta.lowStockThreshold : 5,
-    imageUrl: typeof meta?.imageUrl === 'string' ? meta.imageUrl : '',
-    imageUrls: Array.isArray(meta?.imageUrls) ? (meta.imageUrls as string[]) : [],
+    imageAssetId: relationalAssetIds[0] ?? null,
+    imageAssetIds: relationalAssetIds,
+    imageUrl: relationalUrls[0] ?? '',
+    imageUrls: relationalUrls,
     brand: ext?.brand ?? '',
     variant: ext?.variant ?? '',
     packSize: ext?.packSize ?? '',
@@ -326,6 +333,7 @@ export function mapPrismaServiceToRecord(
     isActive: boolean;
     createdAt: Date;
     updatedAt: Date;
+    images?: { fileAssetId: string; displayOrder?: number }[];
   },
   ext?: {
     scope: string;
@@ -338,6 +346,11 @@ export function mapPrismaServiceToRecord(
 ): ServiceRecord {
   const durationStr = s.estimatedDuration ?? '60 mins';
   const parsedDuration = Number.parseInt(durationStr, 10) || 60;
+  const orderedImages = Array.isArray(s.images)
+    ? [...s.images].sort((a, b) => (a.displayOrder ?? 0) - (b.displayOrder ?? 0))
+    : [];
+  const relationalAssetIds = orderedImages.map((img) => img.fileAssetId);
+  const relationalUrls = relationalAssetIds.map((id) => `/api/media/${encodeURIComponent(id)}`);
   return {
     id: s.id,
     name: s.name,
@@ -347,7 +360,10 @@ export function mapPrismaServiceToRecord(
     durationMinutes: parsedDuration,
     confirmationMode:
       meta?.confirmationMode === 'INSTANT' ? 'INSTANT' : 'MANUAL_REVIEW',
-    imageUrl: typeof meta?.imageUrl === 'string' ? meta.imageUrl : '',
+    imageAssetId: relationalAssetIds[0] ?? null,
+    imageAssetIds: relationalAssetIds,
+    imageUrl: relationalUrls[0] ?? '',
+    imageUrls: relationalUrls,
     isAvailable: s.isActive,
     isActive: s.isActive,
     scope: ext?.scope ?? '',

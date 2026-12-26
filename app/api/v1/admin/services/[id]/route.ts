@@ -5,8 +5,41 @@ import { mapPrismaServiceToRecord, paiseToDecimalString } from '@/lib/db/mappers
 import { prisma } from '@/lib/db/prisma';
 import { mapPostgresError } from '@/lib/db/store';
 import { recordAuditLog } from '@/lib/services/audit';
+import {
+  findExistingPublicAssetIds,
+  resolveAssetId,
+} from '@/lib/services/media-storage';
 import { parseRupeesToPaise } from '@/lib/services/pricing';
 import { serviceSchema } from '@/lib/validations/schemas';
+
+function resolveOrderedAssetIds(input: {
+  imageAssetIds?: string[];
+  imageAssetId?: string | null;
+  imageUrls?: string[];
+  imageUrl?: string | null;
+}): string[] {
+  const candidates: string[] = [];
+  if (Array.isArray(input.imageAssetIds) && input.imageAssetIds.length > 0) {
+    candidates.push(...input.imageAssetIds);
+  } else if (Array.isArray(input.imageUrls) && input.imageUrls.length > 0) {
+    candidates.push(...input.imageUrls);
+  } else if (input.imageAssetId) {
+    candidates.push(input.imageAssetId);
+  } else if (input.imageUrl) {
+    candidates.push(input.imageUrl);
+  }
+
+  const seen = new Set<string>();
+  const resolved: string[] = [];
+  for (const raw of candidates) {
+    const id = resolveAssetId(raw);
+    if (id && !seen.has(id)) {
+      seen.add(id);
+      resolved.push(id);
+    }
+  }
+  return resolved;
+}
 
 export async function PATCH(
   req: NextRequest,
@@ -25,7 +58,15 @@ export async function PATCH(
 
   try {
     const outcome = await prisma.$transaction(async (tx) => {
-      const targetRow = await tx.service.findUnique({ where: { id } });
+      const targetRow = await tx.service.findUnique({
+        where: { id },
+        include: {
+          images: {
+            orderBy: { displayOrder: 'asc' },
+            select: { fileAssetId: true, displayOrder: true },
+          },
+        },
+      });
       if (!targetRow) return { status: 404 as const, body: { error: 'Service not found.' } };
 
       const existingExt = await tx.adminServiceCatalogExt.findUnique({ where: { serviceId: id } });
@@ -45,9 +86,11 @@ export async function PATCH(
         confirmationMode: prevRec.confirmationMode,
         scope: prevRec.scope ?? '',
         isActive: prevRec.isActive,
+        imageAssetIds: prevRec.imageAssetIds ?? [],
       };
 
       let updatedRow = targetRow;
+      let updatedImages = targetRow.images;
       let updatedExt = existingExt;
       let nextMeta = (existingMeta?.payload ?? {}) as Record<string, unknown>;
 
@@ -55,7 +98,14 @@ export async function PATCH(
         updatedRow = await tx.service.update({
           where: { id },
           data: { isActive: body.isActive },
+          include: {
+            images: {
+              orderBy: { displayOrder: 'asc' },
+              select: { fileAssetId: true, displayOrder: true },
+            },
+          },
         });
+        updatedImages = updatedRow.images;
       } else {
         const parsed = serviceSchema.safeParse(body);
         if (!parsed.success) {
@@ -64,13 +114,24 @@ export async function PATCH(
             body: { error: parsed.error.issues[0]?.message || 'Invalid service update.' },
           };
         }
-        const { storeIds, imageUrls, ...srvData } = parsed.data;
-        const normalizedImages =
-          Array.isArray(imageUrls) && imageUrls.length > 0
-            ? Array.from(new Set(imageUrls.map((u) => u.trim()).filter(Boolean)))
-            : srvData.imageUrl
-              ? [srvData.imageUrl]
-              : [];
+        const { storeIds, imageUrls, imageAssetIds, imageAssetId, ...srvData } = parsed.data;
+        const resolvedAssetIds = resolveOrderedAssetIds({
+          imageAssetIds,
+          imageAssetId,
+          imageUrls,
+          imageUrl: srvData.imageUrl,
+        });
+
+        if (resolvedAssetIds.length > 0) {
+          const existingAssets = await findExistingPublicAssetIds(resolvedAssetIds);
+          const missing = resolvedAssetIds.filter((assetId) => !existingAssets.has(assetId));
+          if (missing.length > 0) {
+            return {
+              status: 400 as const,
+              body: { error: 'One or more selected image assets do not exist or are not public.' },
+            };
+          }
+        }
 
         updatedRow = await tx.service.update({
           where: { id },
@@ -85,7 +146,29 @@ export async function PATCH(
             isFeatured: false,
             isActive: srvData.isActive,
           },
+          include: {
+            images: {
+              orderBy: { displayOrder: 'asc' },
+              select: { fileAssetId: true, displayOrder: true },
+            },
+          },
         });
+
+        // Replace ONLY this service's image associations atomically; never deletes shared FileAssets.
+        await tx.serviceImage.deleteMany({ where: { serviceId: id } });
+        if (resolvedAssetIds.length > 0) {
+          await tx.serviceImage.createMany({
+            data: resolvedAssetIds.map((fileAssetId, displayOrder) => ({
+              serviceId: id,
+              fileAssetId,
+              displayOrder,
+            })),
+          });
+        }
+        updatedImages = resolvedAssetIds.map((fileAssetId, displayOrder) => ({
+          fileAssetId,
+          displayOrder,
+        }));
 
         updatedExt = await tx.adminServiceCatalogExt.upsert({
           where: { serviceId: id },
@@ -108,8 +191,6 @@ export async function PATCH(
 
         nextMeta = {
           confirmationMode: srvData.confirmationMode,
-          imageUrl: normalizedImages[0] ?? '',
-          imageUrls: normalizedImages,
         };
         await tx.adminEntityMeta.upsert({
           where: { entityType_entityId: { entityType: 'SERVICE', entityId: id } },
@@ -139,7 +220,11 @@ export async function PATCH(
         }
       }
 
-      const updatedRec = mapPrismaServiceToRecord(updatedRow, updatedExt, nextMeta);
+      const updatedRec = mapPrismaServiceToRecord(
+        { ...updatedRow, images: updatedImages },
+        updatedExt,
+        nextMeta
+      );
       await recordAuditLog(
         {
           actorAdminId: auth.admin.id,
@@ -154,6 +239,7 @@ export async function PATCH(
             price: updatedRec.price,
             durationMinutes: updatedRec.durationMinutes,
             isActive: updatedRec.isActive,
+            imageAssetIds: updatedRec.imageAssetIds ?? [],
           },
         },
         tx
