@@ -192,12 +192,6 @@ enum StoreSourceChangeType {
   HIGHER_APPROVED
 }
 
-enum OfferingAvailabilityStatus {
-  AVAILABLE
-  UNAVAILABLE
-  TEMPORARILY_DISABLED
-}
-
 enum FaqCategory {
   SERVICE_BOOKINGS
   PRODUCT_PURCHASES
@@ -860,6 +854,7 @@ model Store {
   proposedStorePriceApprovals StorePriceApproval[]                  @relation("ApprovalProposedStore")
   previousStoreSourceChanges  StoreSourceChange[]                   @relation("SourceChangePreviousStore")
   newStoreSourceChanges       StoreSourceChange[]                   @relation("SourceChangeNewStore")
+  termsAcceptances            AdminStoreTermsAcceptance[]
 
   @@index([status])
   @@map("stores")
@@ -1082,6 +1077,7 @@ model AdminSession {
   revokedAt   DateTime? @map("revoked_at") @db.Timestamptz(3)
   createdAt   DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
 
+  @@index([adminUserId, revokedAt])
   @@map("admin_sessions")
 }
 
@@ -1098,6 +1094,8 @@ model AdminAuditLog {
   remarks       String?
   createdAt     DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
 
+  @@index([module, recordId, createdAt(sort: Desc)])
+  @@index([createdAt(sort: Desc)])
   @@map("admin_audit_logs")
 }
 
@@ -1124,6 +1122,7 @@ model AdminStockAdjustment {
   actorName      String   @map("actor_name")
   createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
 
+  @@index([productId, createdAt(sort: Desc)])
   @@map("admin_stock_adjustments")
 }
 
@@ -1142,17 +1141,6 @@ model AdminNotificationCampaign {
   @@map("admin_notification_campaigns")
 }
 
-model AdminMediaBlob {
-  fileAssetId    String   @id @map("file_asset_id")
-  checksum       String   @unique
-  dataUrl        String   @map("data_url")
-  uploadedById   String   @map("uploaded_by_id")
-  uploadedByName String   @map("uploaded_by_name")
-  createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
-
-  @@map("admin_media_blobs")
-}
-
 model AdminSettings {
   singletonKey String   @id @map("singleton_key")
   payload      Json
@@ -1167,7 +1155,6 @@ model AdminProductCatalogExt {
   variant       String   @default("")
   packSize      String   @default("") @map("pack_size")
   mrpApplicable Boolean  @default(false) @map("mrp_applicable")
-  mrpPaise      BigInt?  @map("mrp_paise")
   attributes    Json     @default("{}")
   updatedAt     DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
 
@@ -1204,6 +1191,8 @@ model AdminOfferingAuditHistory {
   actorName            String   @map("actor_name")
   createdAt            DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
 
+  @@index([storeId, createdAt(sort: Desc)])
+  @@index([offeringId, createdAt(sort: Desc)])
   @@map("admin_offering_audit_history")
 }
 
@@ -1227,7 +1216,7 @@ model AdminStoreTermsVersion {
 
 model AdminStoreTermsAcceptance {
   id                       String   @id @default(uuid())
-  storeId                  String   @map("store_id")
+  storeId                  String   @map("store_id") @db.Uuid
   termsVersionId           String   @map("terms_version_id")
   termsVersionCodeSnapshot String   @map("terms_version_code_snapshot")
   termsChecksumSnapshot    String   @map("terms_checksum_snapshot")
@@ -1240,8 +1229,11 @@ model AdminStoreTermsAcceptance {
   recordedByAdminName      String   @map("recorded_by_admin_name")
   remarks                  String?
 
+  store        Store                  @relation(fields: [storeId], references: [id], onDelete: Restrict)
   termsVersion AdminStoreTermsVersion @relation(fields: [termsVersionId], references: [id], onDelete: Restrict)
 
+  @@index([storeId])
+  @@index([termsVersionId])
   @@map("admin_store_terms_acceptances")
 }
 
@@ -1282,28 +1274,28 @@ model AdminPurchaseItemSource {
 }
 
 model AdminPurchasePaymentReconciliation {
-  purchaseId                  String    @id @map("purchase_id")
-  status                      String    @default("NOT_REQUIRED")
-  originalTotalPaise          BigInt    @map("original_total_paise")
-  revisedAcceptedTotalPaise   BigInt    @map("revised_accepted_total_paise")
-  collectedAmountPaise        BigInt    @map("collected_amount_paise")
-  overpaymentDeltaPaise       BigInt    @default(0) @map("overpayment_delta_paise")
-  settledOverpaymentPaise     BigInt    @default(0) @map("settled_overpayment_paise")
-  reconciledOverpaymentPaise  BigInt    @default(0) @map("reconciled_overpayment_paise")
-  remainingUnreconciledPaise  BigInt    @default(0) @map("remaining_unreconciled_paise")
-  effectiveNetCollectedPaise  BigInt    @default(0) @map("effective_net_collected_paise")
-  additionalAmountDuePaise    BigInt    @default(0) @map("additional_amount_due_paise")
-  reconciledVia               String?   @map("reconciled_via")
-  reconciliationReference     String?   @map("reconciliation_reference")
-  reconciliationNotes         String?   @map("reconciliation_notes")
-  flaggedAt                   DateTime? @map("flagged_at") @db.Timestamptz(3)
-  flaggedByAdminId            String?   @map("flagged_by_admin_id")
-  flaggedByAdminName          String?   @map("flagged_by_admin_name")
-  reconciledAt                DateTime? @map("reconciled_at") @db.Timestamptz(3)
-  reconciledByAdminId         String?   @map("reconciled_by_admin_id")
-  reconciledByAdminName       String?   @map("reconciled_by_admin_name")
-  history                     Json      @default("[]")
-  updatedAt                   DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
+  purchaseId                 String    @id @map("purchase_id")
+  status                     String    @default("NOT_REQUIRED")
+  originalTotalPaise         BigInt    @map("original_total_paise")
+  revisedAcceptedTotalPaise  BigInt    @map("revised_accepted_total_paise")
+  collectedAmountPaise       BigInt    @map("collected_amount_paise")
+  overpaymentDeltaPaise      BigInt    @default(0) @map("overpayment_delta_paise")
+  settledOverpaymentPaise    BigInt    @default(0) @map("settled_overpayment_paise")
+  reconciledOverpaymentPaise BigInt    @default(0) @map("reconciled_overpayment_paise")
+  remainingUnreconciledPaise BigInt    @default(0) @map("remaining_unreconciled_paise")
+  effectiveNetCollectedPaise BigInt    @default(0) @map("effective_net_collected_paise")
+  additionalAmountDuePaise   BigInt    @default(0) @map("additional_amount_due_paise")
+  reconciledVia              String?   @map("reconciled_via")
+  reconciliationReference    String?   @map("reconciliation_reference")
+  reconciliationNotes        String?   @map("reconciliation_notes")
+  flaggedAt                  DateTime? @map("flagged_at") @db.Timestamptz(3)
+  flaggedByAdminId           String?   @map("flagged_by_admin_id")
+  flaggedByAdminName         String?   @map("flagged_by_admin_name")
+  reconciledAt               DateTime? @map("reconciled_at") @db.Timestamptz(3)
+  reconciledByAdminId        String?   @map("reconciled_by_admin_id")
+  reconciledByAdminName      String?   @map("reconciled_by_admin_name")
+  history                    Json      @default("[]")
+  updatedAt                  DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
 
   @@map("admin_purchase_payment_reconciliation")
 }

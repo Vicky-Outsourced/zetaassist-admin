@@ -158,13 +158,7 @@ export async function POST(req: NextRequest) {
     );
   }
 
-  const qrIdentifier = parsed.data.qrIdentifier ?? null;
-  if (parsed.data.onboarding && !qrIdentifier) {
-    return NextResponse.json(
-      { error: 'A valid Store QR identifier is required to complete onboarding Step 2.' },
-      { status: 400 }
-    );
-  }
+  const qrIdentifier = parsed.data.qrIdentifier;
 
   const normalizedCode = parsed.data.code.toUpperCase();
 
@@ -175,14 +169,12 @@ export async function POST(req: NextRequest) {
         return { conflict: 409 as const, error: `Store code "${normalizedCode}" already exists.` };
       }
 
-      if (qrIdentifier) {
-        const qrConflict = await tx.store.findUnique({ where: { qrIdentifier } });
-        if (qrConflict) {
-          return {
-            conflict: 409 as const,
-            error: `QR identifier "${qrIdentifier}" is already assigned to ${qrConflict.name} (${qrConflict.code}).`,
-          };
-        }
+      const qrConflict = await tx.store.findUnique({ where: { qrIdentifier } });
+      if (qrConflict) {
+        return {
+          conflict: 409 as const,
+          error: `QR identifier "${qrIdentifier}" is already assigned to ${qrConflict.name} (${qrConflict.code}).`,
+        };
       }
 
       const now = new Date();
@@ -192,7 +184,7 @@ export async function POST(req: NextRequest) {
           code: normalizedCode,
           branchArea: parsed.data.branchIdentifier,
           status: 'DRAFT',
-          qrIdentifier: qrIdentifier ?? `draft-${normalizedCode.toLowerCase()}`,
+          qrIdentifier,
         },
       });
 

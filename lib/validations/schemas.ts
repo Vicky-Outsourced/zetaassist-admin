@@ -178,10 +178,7 @@ export const storeSchema = z.object({
   registrationType: optionalTrimmedString(80),
   registrationNumber: optionalTrimmedString(80),
   description: z.string().trim().max(500).default(''),
-  qrIdentifier: z.preprocess(
-    (val) => (typeof val === 'string' && val.trim() === '' ? null : val),
-    storeQrIdentifierSchema.nullable().optional()
-  ),
+  qrIdentifier: storeQrIdentifierSchema,
   status: z.enum(['DRAFT', 'ACTIVE', 'TEMPORARILY_CLOSED', 'INACTIVE']).optional(),
   statusReason: optionalTrimmedString(300),
   isActive: z.boolean().optional(),

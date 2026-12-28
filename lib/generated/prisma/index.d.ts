@@ -239,11 +239,6 @@ export type AdminStockAdjustment = $Result.DefaultSelection<Prisma.$AdminStockAd
  */
 export type AdminNotificationCampaign = $Result.DefaultSelection<Prisma.$AdminNotificationCampaignPayload>
 /**
- * Model AdminMediaBlob
- * 
- */
-export type AdminMediaBlob = $Result.DefaultSelection<Prisma.$AdminMediaBlobPayload>
-/**
  * Model AdminSettings
  * 
  */
@@ -529,15 +524,6 @@ export const StoreSourceChangeType: {
 export type StoreSourceChangeType = (typeof StoreSourceChangeType)[keyof typeof StoreSourceChangeType]
 
 
-export const OfferingAvailabilityStatus: {
-  AVAILABLE: 'AVAILABLE',
-  UNAVAILABLE: 'UNAVAILABLE',
-  TEMPORARILY_DISABLED: 'TEMPORARILY_DISABLED'
-};
-
-export type OfferingAvailabilityStatus = (typeof OfferingAvailabilityStatus)[keyof typeof OfferingAvailabilityStatus]
-
-
 export const FaqCategory: {
   SERVICE_BOOKINGS: 'SERVICE_BOOKINGS',
   PRODUCT_PURCHASES: 'PRODUCT_PURCHASES',
@@ -630,10 +616,6 @@ export const StorePriceApprovalScope: typeof $Enums.StorePriceApprovalScope
 export type StoreSourceChangeType = $Enums.StoreSourceChangeType
 
 export const StoreSourceChangeType: typeof $Enums.StoreSourceChangeType
-
-export type OfferingAvailabilityStatus = $Enums.OfferingAvailabilityStatus
-
-export const OfferingAvailabilityStatus: typeof $Enums.OfferingAvailabilityStatus
 
 export type FaqCategory = $Enums.FaqCategory
 
@@ -1211,16 +1193,6 @@ export class PrismaClient<
   get adminNotificationCampaign(): Prisma.AdminNotificationCampaignDelegate<ExtArgs, ClientOptions>;
 
   /**
-   * `prisma.adminMediaBlob`: Exposes CRUD operations for the **AdminMediaBlob** model.
-    * Example usage:
-    * ```ts
-    * // Fetch zero or more AdminMediaBlobs
-    * const adminMediaBlobs = await prisma.adminMediaBlob.findMany()
-    * ```
-    */
-  get adminMediaBlob(): Prisma.AdminMediaBlobDelegate<ExtArgs, ClientOptions>;
-
-  /**
    * `prisma.adminSettings`: Exposes CRUD operations for the **AdminSettings** model.
     * Example usage:
     * ```ts
@@ -1791,7 +1763,6 @@ export namespace Prisma {
     AdminEntityMeta: 'AdminEntityMeta',
     AdminStockAdjustment: 'AdminStockAdjustment',
     AdminNotificationCampaign: 'AdminNotificationCampaign',
-    AdminMediaBlob: 'AdminMediaBlob',
     AdminSettings: 'AdminSettings',
     AdminProductCatalogExt: 'AdminProductCatalogExt',
     AdminServiceCatalogExt: 'AdminServiceCatalogExt',
@@ -1815,7 +1786,7 @@ export namespace Prisma {
       omit: GlobalOmitOptions
     }
     meta: {
-      modelProps: "fileAsset" | "customer" | "customerSession" | "customerAddress" | "serviceCategory" | "service" | "serviceImage" | "booking" | "bookingCancellationRequest" | "productCategory" | "product" | "productImage" | "recurringOrder" | "recurringOrderCancellationRequest" | "purchase" | "purchaseCancellationRequest" | "offer" | "offerService" | "offerProduct" | "offerServiceCategory" | "offerProductCategory" | "promotionalBanner" | "notification" | "notificationSettings" | "fAQ" | "supportConfiguration" | "customRequest" | "customRequestCancellationRequest" | "referenceSequence" | "store" | "customerStoreMembership" | "storeMembershipRemovalRequest" | "storeMembershipLeaveScheduleChoice" | "recurringOrderStorePricingExclusion" | "storeProductOffering" | "storeServiceOffering" | "storePriceApproval" | "storeSourceChange" | "internalAuditLog" | "adminUser" | "adminSession" | "adminAuditLog" | "adminEntityMeta" | "adminStockAdjustment" | "adminNotificationCampaign" | "adminMediaBlob" | "adminSettings" | "adminProductCatalogExt" | "adminServiceCatalogExt" | "adminOfferingAuditHistory" | "adminStoreTermsVersion" | "adminStoreTermsAcceptance" | "adminPurchaseItemSource" | "adminPurchasePaymentReconciliation"
+      modelProps: "fileAsset" | "customer" | "customerSession" | "customerAddress" | "serviceCategory" | "service" | "serviceImage" | "booking" | "bookingCancellationRequest" | "productCategory" | "product" | "productImage" | "recurringOrder" | "recurringOrderCancellationRequest" | "purchase" | "purchaseCancellationRequest" | "offer" | "offerService" | "offerProduct" | "offerServiceCategory" | "offerProductCategory" | "promotionalBanner" | "notification" | "notificationSettings" | "fAQ" | "supportConfiguration" | "customRequest" | "customRequestCancellationRequest" | "referenceSequence" | "store" | "customerStoreMembership" | "storeMembershipRemovalRequest" | "storeMembershipLeaveScheduleChoice" | "recurringOrderStorePricingExclusion" | "storeProductOffering" | "storeServiceOffering" | "storePriceApproval" | "storeSourceChange" | "internalAuditLog" | "adminUser" | "adminSession" | "adminAuditLog" | "adminEntityMeta" | "adminStockAdjustment" | "adminNotificationCampaign" | "adminSettings" | "adminProductCatalogExt" | "adminServiceCatalogExt" | "adminOfferingAuditHistory" | "adminStoreTermsVersion" | "adminStoreTermsAcceptance" | "adminPurchaseItemSource" | "adminPurchasePaymentReconciliation"
       txIsolationLevel: Prisma.TransactionIsolationLevel
     }
     model: {
@@ -5149,80 +5120,6 @@ export namespace Prisma {
           }
         }
       }
-      AdminMediaBlob: {
-        payload: Prisma.$AdminMediaBlobPayload<ExtArgs>
-        fields: Prisma.AdminMediaBlobFieldRefs
-        operations: {
-          findUnique: {
-            args: Prisma.AdminMediaBlobFindUniqueArgs<ExtArgs>
-            result: $Utils.PayloadToResult<Prisma.$AdminMediaBlobPayload> | null
-          }
-          findUniqueOrThrow: {
-            args: Prisma.AdminMediaBlobFindUniqueOrThrowArgs<ExtArgs>
-            result: $Utils.PayloadToResult<Prisma.$AdminMediaBlobPayload>
-          }
-          findFirst: {
-            args: Prisma.AdminMediaBlobFindFirstArgs<ExtArgs>
-            result: $Utils.PayloadToResult<Prisma.$AdminMediaBlobPayload> | null
-          }
-          findFirstOrThrow: {
-            args: Prisma.AdminMediaBlobFindFirstOrThrowArgs<ExtArgs>
-            result: $Utils.PayloadToResult<Prisma.$AdminMediaBlobPayload>
-          }
-          findMany: {
-            args: Prisma.AdminMediaBlobFindManyArgs<ExtArgs>
-            result: $Utils.PayloadToResult<Prisma.$AdminMediaBlobPayload>[]
-          }
-          create: {
-            args: Prisma.AdminMediaBlobCreateArgs<ExtArgs>
-            result: $Utils.PayloadToResult<Prisma.$AdminMediaBlobPayload>
-          }
-          createMany: {
-            args: Prisma.AdminMediaBlobCreateManyArgs<ExtArgs>
-            result: BatchPayload
-          }
-          createManyAndReturn: {
-            args: Prisma.AdminMediaBlobCreateManyAndReturnArgs<ExtArgs>
-            result: $Utils.PayloadToResult<Prisma.$AdminMediaBlobPayload>[]
-          }
-          delete: {
-            args: Prisma.AdminMediaBlobDeleteArgs<ExtArgs>
-            result: $Utils.PayloadToResult<Prisma.$AdminMediaBlobPayload>
-          }
-          update: {
-            args: Prisma.AdminMediaBlobUpdateArgs<ExtArgs>
-            result: $Utils.PayloadToResult<Prisma.$AdminMediaBlobPayload>
-          }
-          deleteMany: {
-            args: Prisma.AdminMediaBlobDeleteManyArgs<ExtArgs>
-            result: BatchPayload
-          }
-          updateMany: {
-            args: Prisma.AdminMediaBlobUpdateManyArgs<ExtArgs>
-            result: BatchPayload
-          }
-          updateManyAndReturn: {
-            args: Prisma.AdminMediaBlobUpdateManyAndReturnArgs<ExtArgs>
-            result: $Utils.PayloadToResult<Prisma.$AdminMediaBlobPayload>[]
-          }
-          upsert: {
-            args: Prisma.AdminMediaBlobUpsertArgs<ExtArgs>
-            result: $Utils.PayloadToResult<Prisma.$AdminMediaBlobPayload>
-          }
-          aggregate: {
-            args: Prisma.AdminMediaBlobAggregateArgs<ExtArgs>
-            result: $Utils.Optional<AggregateAdminMediaBlob>
-          }
-          groupBy: {
-            args: Prisma.AdminMediaBlobGroupByArgs<ExtArgs>
-            result: $Utils.Optional<AdminMediaBlobGroupByOutputType>[]
-          }
-          count: {
-            args: Prisma.AdminMediaBlobCountArgs<ExtArgs>
-            result: $Utils.Optional<AdminMediaBlobCountAggregateOutputType> | number
-          }
-        }
-      }
       AdminSettings: {
         payload: Prisma.$AdminSettingsPayload<ExtArgs>
         fields: Prisma.AdminSettingsFieldRefs
@@ -5983,7 +5880,6 @@ export namespace Prisma {
     adminEntityMeta?: AdminEntityMetaOmit
     adminStockAdjustment?: AdminStockAdjustmentOmit
     adminNotificationCampaign?: AdminNotificationCampaignOmit
-    adminMediaBlob?: AdminMediaBlobOmit
     adminSettings?: AdminSettingsOmit
     adminProductCatalogExt?: AdminProductCatalogExtOmit
     adminServiceCatalogExt?: AdminServiceCatalogExtOmit
@@ -6846,6 +6742,7 @@ export namespace Prisma {
     proposedStorePriceApprovals: number
     previousStoreSourceChanges: number
     newStoreSourceChanges: number
+    termsAcceptances: number
   }
 
   export type StoreCountOutputTypeSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
@@ -6860,6 +6757,7 @@ export namespace Prisma {
     proposedStorePriceApprovals?: boolean | StoreCountOutputTypeCountProposedStorePriceApprovalsArgs
     previousStoreSourceChanges?: boolean | StoreCountOutputTypeCountPreviousStoreSourceChangesArgs
     newStoreSourceChanges?: boolean | StoreCountOutputTypeCountNewStoreSourceChangesArgs
+    termsAcceptances?: boolean | StoreCountOutputTypeCountTermsAcceptancesArgs
   }
 
   // Custom InputTypes
@@ -6948,6 +6846,13 @@ export namespace Prisma {
    */
   export type StoreCountOutputTypeCountNewStoreSourceChangesArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     where?: StoreSourceChangeWhereInput
+  }
+
+  /**
+   * StoreCountOutputType without action
+   */
+  export type StoreCountOutputTypeCountTermsAcceptancesArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: AdminStoreTermsAcceptanceWhereInput
   }
 
 
@@ -7205,6 +7110,11 @@ export namespace Prisma {
     sizeBytes: number | null
     width: number | null
     height: number | null
+    data: Bytes | null
+    checksumSha256: string | null
+    createdByAdminId: string | null
+    migrationStatus: string | null
+    migrationNote: string | null
     visibility: $Enums.FileVisibility | null
     createdAt: Date | null
     updatedAt: Date | null
@@ -7218,6 +7128,11 @@ export namespace Prisma {
     sizeBytes: number | null
     width: number | null
     height: number | null
+    data: Bytes | null
+    checksumSha256: string | null
+    createdByAdminId: string | null
+    migrationStatus: string | null
+    migrationNote: string | null
     visibility: $Enums.FileVisibility | null
     createdAt: Date | null
     updatedAt: Date | null
@@ -7231,6 +7146,11 @@ export namespace Prisma {
     sizeBytes: number
     width: number
     height: number
+    data: number
+    checksumSha256: number
+    createdByAdminId: number
+    migrationStatus: number
+    migrationNote: number
     visibility: number
     createdAt: number
     updatedAt: number
@@ -7258,6 +7178,11 @@ export namespace Prisma {
     sizeBytes?: true
     width?: true
     height?: true
+    data?: true
+    checksumSha256?: true
+    createdByAdminId?: true
+    migrationStatus?: true
+    migrationNote?: true
     visibility?: true
     createdAt?: true
     updatedAt?: true
@@ -7271,6 +7196,11 @@ export namespace Prisma {
     sizeBytes?: true
     width?: true
     height?: true
+    data?: true
+    checksumSha256?: true
+    createdByAdminId?: true
+    migrationStatus?: true
+    migrationNote?: true
     visibility?: true
     createdAt?: true
     updatedAt?: true
@@ -7284,6 +7214,11 @@ export namespace Prisma {
     sizeBytes?: true
     width?: true
     height?: true
+    data?: true
+    checksumSha256?: true
+    createdByAdminId?: true
+    migrationStatus?: true
+    migrationNote?: true
     visibility?: true
     createdAt?: true
     updatedAt?: true
@@ -7384,6 +7319,11 @@ export namespace Prisma {
     sizeBytes: number
     width: number | null
     height: number | null
+    data: Bytes | null
+    checksumSha256: string | null
+    createdByAdminId: string | null
+    migrationStatus: string | null
+    migrationNote: string | null
     visibility: $Enums.FileVisibility
     createdAt: Date
     updatedAt: Date
@@ -7416,6 +7356,11 @@ export namespace Prisma {
     sizeBytes?: boolean
     width?: boolean
     height?: boolean
+    data?: boolean
+    checksumSha256?: boolean
+    createdByAdminId?: boolean
+    migrationStatus?: boolean
+    migrationNote?: boolean
     visibility?: boolean
     createdAt?: boolean
     updatedAt?: boolean
@@ -7436,6 +7381,11 @@ export namespace Prisma {
     sizeBytes?: boolean
     width?: boolean
     height?: boolean
+    data?: boolean
+    checksumSha256?: boolean
+    createdByAdminId?: boolean
+    migrationStatus?: boolean
+    migrationNote?: boolean
     visibility?: boolean
     createdAt?: boolean
     updatedAt?: boolean
@@ -7449,6 +7399,11 @@ export namespace Prisma {
     sizeBytes?: boolean
     width?: boolean
     height?: boolean
+    data?: boolean
+    checksumSha256?: boolean
+    createdByAdminId?: boolean
+    migrationStatus?: boolean
+    migrationNote?: boolean
     visibility?: boolean
     createdAt?: boolean
     updatedAt?: boolean
@@ -7462,12 +7417,17 @@ export namespace Prisma {
     sizeBytes?: boolean
     width?: boolean
     height?: boolean
+    data?: boolean
+    checksumSha256?: boolean
+    createdByAdminId?: boolean
+    migrationStatus?: boolean
+    migrationNote?: boolean
     visibility?: boolean
     createdAt?: boolean
     updatedAt?: boolean
   }
 
-  export type FileAssetOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "storageKey" | "originalFilename" | "mimeType" | "sizeBytes" | "width" | "height" | "visibility" | "createdAt" | "updatedAt", ExtArgs["result"]["fileAsset"]>
+  export type FileAssetOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "storageKey" | "originalFilename" | "mimeType" | "sizeBytes" | "width" | "height" | "data" | "checksumSha256" | "createdByAdminId" | "migrationStatus" | "migrationNote" | "visibility" | "createdAt" | "updatedAt", ExtArgs["result"]["fileAsset"]>
   export type FileAssetInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     serviceCategories?: boolean | FileAsset$serviceCategoriesArgs<ExtArgs>
     serviceImages?: boolean | FileAsset$serviceImagesArgs<ExtArgs>
@@ -7498,6 +7458,11 @@ export namespace Prisma {
       sizeBytes: number
       width: number | null
       height: number | null
+      data: Prisma.Bytes | null
+      checksumSha256: string | null
+      createdByAdminId: string | null
+      migrationStatus: string | null
+      migrationNote: string | null
       visibility: $Enums.FileVisibility
       createdAt: Date
       updatedAt: Date
@@ -7937,6 +7902,11 @@ export namespace Prisma {
     readonly sizeBytes: FieldRef<"FileAsset", 'Int'>
     readonly width: FieldRef<"FileAsset", 'Int'>
     readonly height: FieldRef<"FileAsset", 'Int'>
+    readonly data: FieldRef<"FileAsset", 'Bytes'>
+    readonly checksumSha256: FieldRef<"FileAsset", 'String'>
+    readonly createdByAdminId: FieldRef<"FileAsset", 'String'>
+    readonly migrationStatus: FieldRef<"FileAsset", 'String'>
+    readonly migrationNote: FieldRef<"FileAsset", 'String'>
     readonly visibility: FieldRef<"FileAsset", 'FileVisibility'>
     readonly createdAt: FieldRef<"FileAsset", 'DateTime'>
     readonly updatedAt: FieldRef<"FileAsset", 'DateTime'>
@@ -42083,6 +42053,7 @@ export namespace Prisma {
     proposedStorePriceApprovals?: boolean | Store$proposedStorePriceApprovalsArgs<ExtArgs>
     previousStoreSourceChanges?: boolean | Store$previousStoreSourceChangesArgs<ExtArgs>
     newStoreSourceChanges?: boolean | Store$newStoreSourceChangesArgs<ExtArgs>
+    termsAcceptances?: boolean | Store$termsAcceptancesArgs<ExtArgs>
     _count?: boolean | StoreCountOutputTypeDefaultArgs<ExtArgs>
   }, ExtArgs["result"]["store"]>
 
@@ -42132,6 +42103,7 @@ export namespace Prisma {
     proposedStorePriceApprovals?: boolean | Store$proposedStorePriceApprovalsArgs<ExtArgs>
     previousStoreSourceChanges?: boolean | Store$previousStoreSourceChangesArgs<ExtArgs>
     newStoreSourceChanges?: boolean | Store$newStoreSourceChangesArgs<ExtArgs>
+    termsAcceptances?: boolean | Store$termsAcceptancesArgs<ExtArgs>
     _count?: boolean | StoreCountOutputTypeDefaultArgs<ExtArgs>
   }
   export type StoreIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {}
@@ -42151,6 +42123,7 @@ export namespace Prisma {
       proposedStorePriceApprovals: Prisma.$StorePriceApprovalPayload<ExtArgs>[]
       previousStoreSourceChanges: Prisma.$StoreSourceChangePayload<ExtArgs>[]
       newStoreSourceChanges: Prisma.$StoreSourceChangePayload<ExtArgs>[]
+      termsAcceptances: Prisma.$AdminStoreTermsAcceptancePayload<ExtArgs>[]
     }
     scalars: $Extensions.GetPayloadResult<{
       id: string
@@ -42566,6 +42539,7 @@ export namespace Prisma {
     proposedStorePriceApprovals<T extends Store$proposedStorePriceApprovalsArgs<ExtArgs> = {}>(args?: Subset<T, Store$proposedStorePriceApprovalsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$StorePriceApprovalPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     previousStoreSourceChanges<T extends Store$previousStoreSourceChangesArgs<ExtArgs> = {}>(args?: Subset<T, Store$previousStoreSourceChangesArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$StoreSourceChangePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     newStoreSourceChanges<T extends Store$newStoreSourceChangesArgs<ExtArgs> = {}>(args?: Subset<T, Store$newStoreSourceChangesArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$StoreSourceChangePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+    termsAcceptances<T extends Store$termsAcceptancesArgs<ExtArgs> = {}>(args?: Subset<T, Store$termsAcceptancesArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$AdminStoreTermsAcceptancePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     /**
      * Attaches callbacks for the resolution and/or rejection of the Promise.
      * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -43257,6 +43231,30 @@ export namespace Prisma {
     take?: number
     skip?: number
     distinct?: StoreSourceChangeScalarFieldEnum | StoreSourceChangeScalarFieldEnum[]
+  }
+
+  /**
+   * Store.termsAcceptances
+   */
+  export type Store$termsAcceptancesArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AdminStoreTermsAcceptance
+     */
+    select?: AdminStoreTermsAcceptanceSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the AdminStoreTermsAcceptance
+     */
+    omit?: AdminStoreTermsAcceptanceOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: AdminStoreTermsAcceptanceInclude<ExtArgs> | null
+    where?: AdminStoreTermsAcceptanceWhereInput
+    orderBy?: AdminStoreTermsAcceptanceOrderByWithRelationInput | AdminStoreTermsAcceptanceOrderByWithRelationInput[]
+    cursor?: AdminStoreTermsAcceptanceWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: AdminStoreTermsAcceptanceScalarFieldEnum | AdminStoreTermsAcceptanceScalarFieldEnum[]
   }
 
   /**
@@ -60473,1019 +60471,6 @@ export namespace Prisma {
 
 
   /**
-   * Model AdminMediaBlob
-   */
-
-  export type AggregateAdminMediaBlob = {
-    _count: AdminMediaBlobCountAggregateOutputType | null
-    _min: AdminMediaBlobMinAggregateOutputType | null
-    _max: AdminMediaBlobMaxAggregateOutputType | null
-  }
-
-  export type AdminMediaBlobMinAggregateOutputType = {
-    fileAssetId: string | null
-    checksum: string | null
-    dataUrl: string | null
-    uploadedById: string | null
-    uploadedByName: string | null
-    createdAt: Date | null
-  }
-
-  export type AdminMediaBlobMaxAggregateOutputType = {
-    fileAssetId: string | null
-    checksum: string | null
-    dataUrl: string | null
-    uploadedById: string | null
-    uploadedByName: string | null
-    createdAt: Date | null
-  }
-
-  export type AdminMediaBlobCountAggregateOutputType = {
-    fileAssetId: number
-    checksum: number
-    dataUrl: number
-    uploadedById: number
-    uploadedByName: number
-    createdAt: number
-    _all: number
-  }
-
-
-  export type AdminMediaBlobMinAggregateInputType = {
-    fileAssetId?: true
-    checksum?: true
-    dataUrl?: true
-    uploadedById?: true
-    uploadedByName?: true
-    createdAt?: true
-  }
-
-  export type AdminMediaBlobMaxAggregateInputType = {
-    fileAssetId?: true
-    checksum?: true
-    dataUrl?: true
-    uploadedById?: true
-    uploadedByName?: true
-    createdAt?: true
-  }
-
-  export type AdminMediaBlobCountAggregateInputType = {
-    fileAssetId?: true
-    checksum?: true
-    dataUrl?: true
-    uploadedById?: true
-    uploadedByName?: true
-    createdAt?: true
-    _all?: true
-  }
-
-  export type AdminMediaBlobAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    /**
-     * Filter which AdminMediaBlob to aggregate.
-     */
-    where?: AdminMediaBlobWhereInput
-    /**
-     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
-     * 
-     * Determine the order of AdminMediaBlobs to fetch.
-     */
-    orderBy?: AdminMediaBlobOrderByWithRelationInput | AdminMediaBlobOrderByWithRelationInput[]
-    /**
-     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
-     * 
-     * Sets the start position
-     */
-    cursor?: AdminMediaBlobWhereUniqueInput
-    /**
-     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
-     * 
-     * Take `±n` AdminMediaBlobs from the position of the cursor.
-     */
-    take?: number
-    /**
-     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
-     * 
-     * Skip the first `n` AdminMediaBlobs.
-     */
-    skip?: number
-    /**
-     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
-     * 
-     * Count returned AdminMediaBlobs
-    **/
-    _count?: true | AdminMediaBlobCountAggregateInputType
-    /**
-     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
-     * 
-     * Select which fields to find the minimum value
-    **/
-    _min?: AdminMediaBlobMinAggregateInputType
-    /**
-     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
-     * 
-     * Select which fields to find the maximum value
-    **/
-    _max?: AdminMediaBlobMaxAggregateInputType
-  }
-
-  export type GetAdminMediaBlobAggregateType<T extends AdminMediaBlobAggregateArgs> = {
-        [P in keyof T & keyof AggregateAdminMediaBlob]: P extends '_count' | 'count'
-      ? T[P] extends true
-        ? number
-        : GetScalarType<T[P], AggregateAdminMediaBlob[P]>
-      : GetScalarType<T[P], AggregateAdminMediaBlob[P]>
-  }
-
-
-
-
-  export type AdminMediaBlobGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    where?: AdminMediaBlobWhereInput
-    orderBy?: AdminMediaBlobOrderByWithAggregationInput | AdminMediaBlobOrderByWithAggregationInput[]
-    by: AdminMediaBlobScalarFieldEnum[] | AdminMediaBlobScalarFieldEnum
-    having?: AdminMediaBlobScalarWhereWithAggregatesInput
-    take?: number
-    skip?: number
-    _count?: AdminMediaBlobCountAggregateInputType | true
-    _min?: AdminMediaBlobMinAggregateInputType
-    _max?: AdminMediaBlobMaxAggregateInputType
-  }
-
-  export type AdminMediaBlobGroupByOutputType = {
-    fileAssetId: string
-    checksum: string
-    dataUrl: string
-    uploadedById: string
-    uploadedByName: string
-    createdAt: Date
-    _count: AdminMediaBlobCountAggregateOutputType | null
-    _min: AdminMediaBlobMinAggregateOutputType | null
-    _max: AdminMediaBlobMaxAggregateOutputType | null
-  }
-
-  type GetAdminMediaBlobGroupByPayload<T extends AdminMediaBlobGroupByArgs> = Prisma.PrismaPromise<
-    Array<
-      PickEnumerable<AdminMediaBlobGroupByOutputType, T['by']> &
-        {
-          [P in ((keyof T) & (keyof AdminMediaBlobGroupByOutputType))]: P extends '_count'
-            ? T[P] extends boolean
-              ? number
-              : GetScalarType<T[P], AdminMediaBlobGroupByOutputType[P]>
-            : GetScalarType<T[P], AdminMediaBlobGroupByOutputType[P]>
-        }
-      >
-    >
-
-
-  export type AdminMediaBlobSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
-    fileAssetId?: boolean
-    checksum?: boolean
-    dataUrl?: boolean
-    uploadedById?: boolean
-    uploadedByName?: boolean
-    createdAt?: boolean
-  }, ExtArgs["result"]["adminMediaBlob"]>
-
-  export type AdminMediaBlobSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
-    fileAssetId?: boolean
-    checksum?: boolean
-    dataUrl?: boolean
-    uploadedById?: boolean
-    uploadedByName?: boolean
-    createdAt?: boolean
-  }, ExtArgs["result"]["adminMediaBlob"]>
-
-  export type AdminMediaBlobSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
-    fileAssetId?: boolean
-    checksum?: boolean
-    dataUrl?: boolean
-    uploadedById?: boolean
-    uploadedByName?: boolean
-    createdAt?: boolean
-  }, ExtArgs["result"]["adminMediaBlob"]>
-
-  export type AdminMediaBlobSelectScalar = {
-    fileAssetId?: boolean
-    checksum?: boolean
-    dataUrl?: boolean
-    uploadedById?: boolean
-    uploadedByName?: boolean
-    createdAt?: boolean
-  }
-
-  export type AdminMediaBlobOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"fileAssetId" | "checksum" | "dataUrl" | "uploadedById" | "uploadedByName" | "createdAt", ExtArgs["result"]["adminMediaBlob"]>
-
-  export type $AdminMediaBlobPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    name: "AdminMediaBlob"
-    objects: {}
-    scalars: $Extensions.GetPayloadResult<{
-      fileAssetId: string
-      checksum: string
-      dataUrl: string
-      uploadedById: string
-      uploadedByName: string
-      createdAt: Date
-    }, ExtArgs["result"]["adminMediaBlob"]>
-    composites: {}
-  }
-
-  type AdminMediaBlobGetPayload<S extends boolean | null | undefined | AdminMediaBlobDefaultArgs> = $Result.GetResult<Prisma.$AdminMediaBlobPayload, S>
-
-  type AdminMediaBlobCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
-    Omit<AdminMediaBlobFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
-      select?: AdminMediaBlobCountAggregateInputType | true
-    }
-
-  export interface AdminMediaBlobDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
-    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['AdminMediaBlob'], meta: { name: 'AdminMediaBlob' } }
-    /**
-     * Find zero or one AdminMediaBlob that matches the filter.
-     * @param {AdminMediaBlobFindUniqueArgs} args - Arguments to find a AdminMediaBlob
-     * @example
-     * // Get one AdminMediaBlob
-     * const adminMediaBlob = await prisma.adminMediaBlob.findUnique({
-     *   where: {
-     *     // ... provide filter here
-     *   }
-     * })
-     */
-    findUnique<T extends AdminMediaBlobFindUniqueArgs>(args: SelectSubset<T, AdminMediaBlobFindUniqueArgs<ExtArgs>>): Prisma__AdminMediaBlobClient<$Result.GetResult<Prisma.$AdminMediaBlobPayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
-
-    /**
-     * Find one AdminMediaBlob that matches the filter or throw an error with `error.code='P2025'`
-     * if no matches were found.
-     * @param {AdminMediaBlobFindUniqueOrThrowArgs} args - Arguments to find a AdminMediaBlob
-     * @example
-     * // Get one AdminMediaBlob
-     * const adminMediaBlob = await prisma.adminMediaBlob.findUniqueOrThrow({
-     *   where: {
-     *     // ... provide filter here
-     *   }
-     * })
-     */
-    findUniqueOrThrow<T extends AdminMediaBlobFindUniqueOrThrowArgs>(args: SelectSubset<T, AdminMediaBlobFindUniqueOrThrowArgs<ExtArgs>>): Prisma__AdminMediaBlobClient<$Result.GetResult<Prisma.$AdminMediaBlobPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
-
-    /**
-     * Find the first AdminMediaBlob that matches the filter.
-     * Note, that providing `undefined` is treated as the value not being there.
-     * Read more here: https://pris.ly/d/null-undefined
-     * @param {AdminMediaBlobFindFirstArgs} args - Arguments to find a AdminMediaBlob
-     * @example
-     * // Get one AdminMediaBlob
-     * const adminMediaBlob = await prisma.adminMediaBlob.findFirst({
-     *   where: {
-     *     // ... provide filter here
-     *   }
-     * })
-     */
-    findFirst<T extends AdminMediaBlobFindFirstArgs>(args?: SelectSubset<T, AdminMediaBlobFindFirstArgs<ExtArgs>>): Prisma__AdminMediaBlobClient<$Result.GetResult<Prisma.$AdminMediaBlobPayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
-
-    /**
-     * Find the first AdminMediaBlob that matches the filter or
-     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
-     * Note, that providing `undefined` is treated as the value not being there.
-     * Read more here: https://pris.ly/d/null-undefined
-     * @param {AdminMediaBlobFindFirstOrThrowArgs} args - Arguments to find a AdminMediaBlob
-     * @example
-     * // Get one AdminMediaBlob
-     * const adminMediaBlob = await prisma.adminMediaBlob.findFirstOrThrow({
-     *   where: {
-     *     // ... provide filter here
-     *   }
-     * })
-     */
-    findFirstOrThrow<T extends AdminMediaBlobFindFirstOrThrowArgs>(args?: SelectSubset<T, AdminMediaBlobFindFirstOrThrowArgs<ExtArgs>>): Prisma__AdminMediaBlobClient<$Result.GetResult<Prisma.$AdminMediaBlobPayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
-
-    /**
-     * Find zero or more AdminMediaBlobs that matches the filter.
-     * Note, that providing `undefined` is treated as the value not being there.
-     * Read more here: https://pris.ly/d/null-undefined
-     * @param {AdminMediaBlobFindManyArgs} args - Arguments to filter and select certain fields only.
-     * @example
-     * // Get all AdminMediaBlobs
-     * const adminMediaBlobs = await prisma.adminMediaBlob.findMany()
-     * 
-     * // Get first 10 AdminMediaBlobs
-     * const adminMediaBlobs = await prisma.adminMediaBlob.findMany({ take: 10 })
-     * 
-     * // Only select the `fileAssetId`
-     * const adminMediaBlobWithFileAssetIdOnly = await prisma.adminMediaBlob.findMany({ select: { fileAssetId: true } })
-     * 
-     */
-    findMany<T extends AdminMediaBlobFindManyArgs>(args?: SelectSubset<T, AdminMediaBlobFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$AdminMediaBlobPayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
-
-    /**
-     * Create a AdminMediaBlob.
-     * @param {AdminMediaBlobCreateArgs} args - Arguments to create a AdminMediaBlob.
-     * @example
-     * // Create one AdminMediaBlob
-     * const AdminMediaBlob = await prisma.adminMediaBlob.create({
-     *   data: {
-     *     // ... data to create a AdminMediaBlob
-     *   }
-     * })
-     * 
-     */
-    create<T extends AdminMediaBlobCreateArgs>(args: SelectSubset<T, AdminMediaBlobCreateArgs<ExtArgs>>): Prisma__AdminMediaBlobClient<$Result.GetResult<Prisma.$AdminMediaBlobPayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
-
-    /**
-     * Create many AdminMediaBlobs.
-     * @param {AdminMediaBlobCreateManyArgs} args - Arguments to create many AdminMediaBlobs.
-     * @example
-     * // Create many AdminMediaBlobs
-     * const adminMediaBlob = await prisma.adminMediaBlob.createMany({
-     *   data: [
-     *     // ... provide data here
-     *   ]
-     * })
-     *     
-     */
-    createMany<T extends AdminMediaBlobCreateManyArgs>(args?: SelectSubset<T, AdminMediaBlobCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
-
-    /**
-     * Create many AdminMediaBlobs and returns the data saved in the database.
-     * @param {AdminMediaBlobCreateManyAndReturnArgs} args - Arguments to create many AdminMediaBlobs.
-     * @example
-     * // Create many AdminMediaBlobs
-     * const adminMediaBlob = await prisma.adminMediaBlob.createManyAndReturn({
-     *   data: [
-     *     // ... provide data here
-     *   ]
-     * })
-     * 
-     * // Create many AdminMediaBlobs and only return the `fileAssetId`
-     * const adminMediaBlobWithFileAssetIdOnly = await prisma.adminMediaBlob.createManyAndReturn({
-     *   select: { fileAssetId: true },
-     *   data: [
-     *     // ... provide data here
-     *   ]
-     * })
-     * Note, that providing `undefined` is treated as the value not being there.
-     * Read more here: https://pris.ly/d/null-undefined
-     * 
-     */
-    createManyAndReturn<T extends AdminMediaBlobCreateManyAndReturnArgs>(args?: SelectSubset<T, AdminMediaBlobCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$AdminMediaBlobPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
-
-    /**
-     * Delete a AdminMediaBlob.
-     * @param {AdminMediaBlobDeleteArgs} args - Arguments to delete one AdminMediaBlob.
-     * @example
-     * // Delete one AdminMediaBlob
-     * const AdminMediaBlob = await prisma.adminMediaBlob.delete({
-     *   where: {
-     *     // ... filter to delete one AdminMediaBlob
-     *   }
-     * })
-     * 
-     */
-    delete<T extends AdminMediaBlobDeleteArgs>(args: SelectSubset<T, AdminMediaBlobDeleteArgs<ExtArgs>>): Prisma__AdminMediaBlobClient<$Result.GetResult<Prisma.$AdminMediaBlobPayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
-
-    /**
-     * Update one AdminMediaBlob.
-     * @param {AdminMediaBlobUpdateArgs} args - Arguments to update one AdminMediaBlob.
-     * @example
-     * // Update one AdminMediaBlob
-     * const adminMediaBlob = await prisma.adminMediaBlob.update({
-     *   where: {
-     *     // ... provide filter here
-     *   },
-     *   data: {
-     *     // ... provide data here
-     *   }
-     * })
-     * 
-     */
-    update<T extends AdminMediaBlobUpdateArgs>(args: SelectSubset<T, AdminMediaBlobUpdateArgs<ExtArgs>>): Prisma__AdminMediaBlobClient<$Result.GetResult<Prisma.$AdminMediaBlobPayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
-
-    /**
-     * Delete zero or more AdminMediaBlobs.
-     * @param {AdminMediaBlobDeleteManyArgs} args - Arguments to filter AdminMediaBlobs to delete.
-     * @example
-     * // Delete a few AdminMediaBlobs
-     * const { count } = await prisma.adminMediaBlob.deleteMany({
-     *   where: {
-     *     // ... provide filter here
-     *   }
-     * })
-     * 
-     */
-    deleteMany<T extends AdminMediaBlobDeleteManyArgs>(args?: SelectSubset<T, AdminMediaBlobDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
-
-    /**
-     * Update zero or more AdminMediaBlobs.
-     * Note, that providing `undefined` is treated as the value not being there.
-     * Read more here: https://pris.ly/d/null-undefined
-     * @param {AdminMediaBlobUpdateManyArgs} args - Arguments to update one or more rows.
-     * @example
-     * // Update many AdminMediaBlobs
-     * const adminMediaBlob = await prisma.adminMediaBlob.updateMany({
-     *   where: {
-     *     // ... provide filter here
-     *   },
-     *   data: {
-     *     // ... provide data here
-     *   }
-     * })
-     * 
-     */
-    updateMany<T extends AdminMediaBlobUpdateManyArgs>(args: SelectSubset<T, AdminMediaBlobUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
-
-    /**
-     * Update zero or more AdminMediaBlobs and returns the data updated in the database.
-     * @param {AdminMediaBlobUpdateManyAndReturnArgs} args - Arguments to update many AdminMediaBlobs.
-     * @example
-     * // Update many AdminMediaBlobs
-     * const adminMediaBlob = await prisma.adminMediaBlob.updateManyAndReturn({
-     *   where: {
-     *     // ... provide filter here
-     *   },
-     *   data: [
-     *     // ... provide data here
-     *   ]
-     * })
-     * 
-     * // Update zero or more AdminMediaBlobs and only return the `fileAssetId`
-     * const adminMediaBlobWithFileAssetIdOnly = await prisma.adminMediaBlob.updateManyAndReturn({
-     *   select: { fileAssetId: true },
-     *   where: {
-     *     // ... provide filter here
-     *   },
-     *   data: [
-     *     // ... provide data here
-     *   ]
-     * })
-     * Note, that providing `undefined` is treated as the value not being there.
-     * Read more here: https://pris.ly/d/null-undefined
-     * 
-     */
-    updateManyAndReturn<T extends AdminMediaBlobUpdateManyAndReturnArgs>(args: SelectSubset<T, AdminMediaBlobUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$AdminMediaBlobPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
-
-    /**
-     * Create or update one AdminMediaBlob.
-     * @param {AdminMediaBlobUpsertArgs} args - Arguments to update or create a AdminMediaBlob.
-     * @example
-     * // Update or create a AdminMediaBlob
-     * const adminMediaBlob = await prisma.adminMediaBlob.upsert({
-     *   create: {
-     *     // ... data to create a AdminMediaBlob
-     *   },
-     *   update: {
-     *     // ... in case it already exists, update
-     *   },
-     *   where: {
-     *     // ... the filter for the AdminMediaBlob we want to update
-     *   }
-     * })
-     */
-    upsert<T extends AdminMediaBlobUpsertArgs>(args: SelectSubset<T, AdminMediaBlobUpsertArgs<ExtArgs>>): Prisma__AdminMediaBlobClient<$Result.GetResult<Prisma.$AdminMediaBlobPayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
-
-
-    /**
-     * Count the number of AdminMediaBlobs.
-     * Note, that providing `undefined` is treated as the value not being there.
-     * Read more here: https://pris.ly/d/null-undefined
-     * @param {AdminMediaBlobCountArgs} args - Arguments to filter AdminMediaBlobs to count.
-     * @example
-     * // Count the number of AdminMediaBlobs
-     * const count = await prisma.adminMediaBlob.count({
-     *   where: {
-     *     // ... the filter for the AdminMediaBlobs we want to count
-     *   }
-     * })
-    **/
-    count<T extends AdminMediaBlobCountArgs>(
-      args?: Subset<T, AdminMediaBlobCountArgs>,
-    ): Prisma.PrismaPromise<
-      T extends $Utils.Record<'select', any>
-        ? T['select'] extends true
-          ? number
-          : GetScalarType<T['select'], AdminMediaBlobCountAggregateOutputType>
-        : number
-    >
-
-    /**
-     * Allows you to perform aggregations operations on a AdminMediaBlob.
-     * Note, that providing `undefined` is treated as the value not being there.
-     * Read more here: https://pris.ly/d/null-undefined
-     * @param {AdminMediaBlobAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
-     * @example
-     * // Ordered by age ascending
-     * // Where email contains prisma.io
-     * // Limited to the 10 users
-     * const aggregations = await prisma.user.aggregate({
-     *   _avg: {
-     *     age: true,
-     *   },
-     *   where: {
-     *     email: {
-     *       contains: "prisma.io",
-     *     },
-     *   },
-     *   orderBy: {
-     *     age: "asc",
-     *   },
-     *   take: 10,
-     * })
-    **/
-    aggregate<T extends AdminMediaBlobAggregateArgs>(args: Subset<T, AdminMediaBlobAggregateArgs>): Prisma.PrismaPromise<GetAdminMediaBlobAggregateType<T>>
-
-    /**
-     * Group by AdminMediaBlob.
-     * Note, that providing `undefined` is treated as the value not being there.
-     * Read more here: https://pris.ly/d/null-undefined
-     * @param {AdminMediaBlobGroupByArgs} args - Group by arguments.
-     * @example
-     * // Group by city, order by createdAt, get count
-     * const result = await prisma.user.groupBy({
-     *   by: ['city', 'createdAt'],
-     *   orderBy: {
-     *     createdAt: true
-     *   },
-     *   _count: {
-     *     _all: true
-     *   },
-     * })
-     * 
-    **/
-    groupBy<
-      T extends AdminMediaBlobGroupByArgs,
-      HasSelectOrTake extends Or<
-        Extends<'skip', Keys<T>>,
-        Extends<'take', Keys<T>>
-      >,
-      OrderByArg extends True extends HasSelectOrTake
-        ? { orderBy: AdminMediaBlobGroupByArgs['orderBy'] }
-        : { orderBy?: AdminMediaBlobGroupByArgs['orderBy'] },
-      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
-      ByFields extends MaybeTupleToUnion<T['by']>,
-      ByValid extends Has<ByFields, OrderFields>,
-      HavingFields extends GetHavingFields<T['having']>,
-      HavingValid extends Has<ByFields, HavingFields>,
-      ByEmpty extends T['by'] extends never[] ? True : False,
-      InputErrors extends ByEmpty extends True
-      ? `Error: "by" must not be empty.`
-      : HavingValid extends False
-      ? {
-          [P in HavingFields]: P extends ByFields
-            ? never
-            : P extends string
-            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
-            : [
-                Error,
-                'Field ',
-                P,
-                ` in "having" needs to be provided in "by"`,
-              ]
-        }[HavingFields]
-      : 'take' extends Keys<T>
-      ? 'orderBy' extends Keys<T>
-        ? ByValid extends True
-          ? {}
-          : {
-              [P in OrderFields]: P extends ByFields
-                ? never
-                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
-            }[OrderFields]
-        : 'Error: If you provide "take", you also need to provide "orderBy"'
-      : 'skip' extends Keys<T>
-      ? 'orderBy' extends Keys<T>
-        ? ByValid extends True
-          ? {}
-          : {
-              [P in OrderFields]: P extends ByFields
-                ? never
-                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
-            }[OrderFields]
-        : 'Error: If you provide "skip", you also need to provide "orderBy"'
-      : ByValid extends True
-      ? {}
-      : {
-          [P in OrderFields]: P extends ByFields
-            ? never
-            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
-        }[OrderFields]
-    >(args: SubsetIntersection<T, AdminMediaBlobGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetAdminMediaBlobGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
-  /**
-   * Fields of the AdminMediaBlob model
-   */
-  readonly fields: AdminMediaBlobFieldRefs;
-  }
-
-  /**
-   * The delegate class that acts as a "Promise-like" for AdminMediaBlob.
-   * Why is this prefixed with `Prisma__`?
-   * Because we want to prevent naming conflicts as mentioned in
-   * https://github.com/prisma/prisma-client-js/issues/707
-   */
-  export interface Prisma__AdminMediaBlobClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
-    readonly [Symbol.toStringTag]: "PrismaPromise"
-    /**
-     * Attaches callbacks for the resolution and/or rejection of the Promise.
-     * @param onfulfilled The callback to execute when the Promise is resolved.
-     * @param onrejected The callback to execute when the Promise is rejected.
-     * @returns A Promise for the completion of which ever callback is executed.
-     */
-    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
-    /**
-     * Attaches a callback for only the rejection of the Promise.
-     * @param onrejected The callback to execute when the Promise is rejected.
-     * @returns A Promise for the completion of the callback.
-     */
-    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
-    /**
-     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
-     * resolved value cannot be modified from the callback.
-     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
-     * @returns A Promise for the completion of the callback.
-     */
-    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
-  }
-
-
-
-
-  /**
-   * Fields of the AdminMediaBlob model
-   */
-  interface AdminMediaBlobFieldRefs {
-    readonly fileAssetId: FieldRef<"AdminMediaBlob", 'String'>
-    readonly checksum: FieldRef<"AdminMediaBlob", 'String'>
-    readonly dataUrl: FieldRef<"AdminMediaBlob", 'String'>
-    readonly uploadedById: FieldRef<"AdminMediaBlob", 'String'>
-    readonly uploadedByName: FieldRef<"AdminMediaBlob", 'String'>
-    readonly createdAt: FieldRef<"AdminMediaBlob", 'DateTime'>
-  }
-    
-
-  // Custom InputTypes
-  /**
-   * AdminMediaBlob findUnique
-   */
-  export type AdminMediaBlobFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    /**
-     * Select specific fields to fetch from the AdminMediaBlob
-     */
-    select?: AdminMediaBlobSelect<ExtArgs> | null
-    /**
-     * Omit specific fields from the AdminMediaBlob
-     */
-    omit?: AdminMediaBlobOmit<ExtArgs> | null
-    /**
-     * Filter, which AdminMediaBlob to fetch.
-     */
-    where: AdminMediaBlobWhereUniqueInput
-  }
-
-  /**
-   * AdminMediaBlob findUniqueOrThrow
-   */
-  export type AdminMediaBlobFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    /**
-     * Select specific fields to fetch from the AdminMediaBlob
-     */
-    select?: AdminMediaBlobSelect<ExtArgs> | null
-    /**
-     * Omit specific fields from the AdminMediaBlob
-     */
-    omit?: AdminMediaBlobOmit<ExtArgs> | null
-    /**
-     * Filter, which AdminMediaBlob to fetch.
-     */
-    where: AdminMediaBlobWhereUniqueInput
-  }
-
-  /**
-   * AdminMediaBlob findFirst
-   */
-  export type AdminMediaBlobFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    /**
-     * Select specific fields to fetch from the AdminMediaBlob
-     */
-    select?: AdminMediaBlobSelect<ExtArgs> | null
-    /**
-     * Omit specific fields from the AdminMediaBlob
-     */
-    omit?: AdminMediaBlobOmit<ExtArgs> | null
-    /**
-     * Filter, which AdminMediaBlob to fetch.
-     */
-    where?: AdminMediaBlobWhereInput
-    /**
-     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
-     * 
-     * Determine the order of AdminMediaBlobs to fetch.
-     */
-    orderBy?: AdminMediaBlobOrderByWithRelationInput | AdminMediaBlobOrderByWithRelationInput[]
-    /**
-     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
-     * 
-     * Sets the position for searching for AdminMediaBlobs.
-     */
-    cursor?: AdminMediaBlobWhereUniqueInput
-    /**
-     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
-     * 
-     * Take `±n` AdminMediaBlobs from the position of the cursor.
-     */
-    take?: number
-    /**
-     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
-     * 
-     * Skip the first `n` AdminMediaBlobs.
-     */
-    skip?: number
-    /**
-     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
-     * 
-     * Filter by unique combinations of AdminMediaBlobs.
-     */
-    distinct?: AdminMediaBlobScalarFieldEnum | AdminMediaBlobScalarFieldEnum[]
-  }
-
-  /**
-   * AdminMediaBlob findFirstOrThrow
-   */
-  export type AdminMediaBlobFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    /**
-     * Select specific fields to fetch from the AdminMediaBlob
-     */
-    select?: AdminMediaBlobSelect<ExtArgs> | null
-    /**
-     * Omit specific fields from the AdminMediaBlob
-     */
-    omit?: AdminMediaBlobOmit<ExtArgs> | null
-    /**
-     * Filter, which AdminMediaBlob to fetch.
-     */
-    where?: AdminMediaBlobWhereInput
-    /**
-     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
-     * 
-     * Determine the order of AdminMediaBlobs to fetch.
-     */
-    orderBy?: AdminMediaBlobOrderByWithRelationInput | AdminMediaBlobOrderByWithRelationInput[]
-    /**
-     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
-     * 
-     * Sets the position for searching for AdminMediaBlobs.
-     */
-    cursor?: AdminMediaBlobWhereUniqueInput
-    /**
-     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
-     * 
-     * Take `±n` AdminMediaBlobs from the position of the cursor.
-     */
-    take?: number
-    /**
-     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
-     * 
-     * Skip the first `n` AdminMediaBlobs.
-     */
-    skip?: number
-    /**
-     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
-     * 
-     * Filter by unique combinations of AdminMediaBlobs.
-     */
-    distinct?: AdminMediaBlobScalarFieldEnum | AdminMediaBlobScalarFieldEnum[]
-  }
-
-  /**
-   * AdminMediaBlob findMany
-   */
-  export type AdminMediaBlobFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    /**
-     * Select specific fields to fetch from the AdminMediaBlob
-     */
-    select?: AdminMediaBlobSelect<ExtArgs> | null
-    /**
-     * Omit specific fields from the AdminMediaBlob
-     */
-    omit?: AdminMediaBlobOmit<ExtArgs> | null
-    /**
-     * Filter, which AdminMediaBlobs to fetch.
-     */
-    where?: AdminMediaBlobWhereInput
-    /**
-     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
-     * 
-     * Determine the order of AdminMediaBlobs to fetch.
-     */
-    orderBy?: AdminMediaBlobOrderByWithRelationInput | AdminMediaBlobOrderByWithRelationInput[]
-    /**
-     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
-     * 
-     * Sets the position for listing AdminMediaBlobs.
-     */
-    cursor?: AdminMediaBlobWhereUniqueInput
-    /**
-     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
-     * 
-     * Take `±n` AdminMediaBlobs from the position of the cursor.
-     */
-    take?: number
-    /**
-     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
-     * 
-     * Skip the first `n` AdminMediaBlobs.
-     */
-    skip?: number
-    /**
-     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
-     * 
-     * Filter by unique combinations of AdminMediaBlobs.
-     */
-    distinct?: AdminMediaBlobScalarFieldEnum | AdminMediaBlobScalarFieldEnum[]
-  }
-
-  /**
-   * AdminMediaBlob create
-   */
-  export type AdminMediaBlobCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    /**
-     * Select specific fields to fetch from the AdminMediaBlob
-     */
-    select?: AdminMediaBlobSelect<ExtArgs> | null
-    /**
-     * Omit specific fields from the AdminMediaBlob
-     */
-    omit?: AdminMediaBlobOmit<ExtArgs> | null
-    /**
-     * The data needed to create a AdminMediaBlob.
-     */
-    data: XOR<AdminMediaBlobCreateInput, AdminMediaBlobUncheckedCreateInput>
-  }
-
-  /**
-   * AdminMediaBlob createMany
-   */
-  export type AdminMediaBlobCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    /**
-     * The data used to create many AdminMediaBlobs.
-     */
-    data: AdminMediaBlobCreateManyInput | AdminMediaBlobCreateManyInput[]
-    skipDuplicates?: boolean
-  }
-
-  /**
-   * AdminMediaBlob createManyAndReturn
-   */
-  export type AdminMediaBlobCreateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    /**
-     * Select specific fields to fetch from the AdminMediaBlob
-     */
-    select?: AdminMediaBlobSelectCreateManyAndReturn<ExtArgs> | null
-    /**
-     * Omit specific fields from the AdminMediaBlob
-     */
-    omit?: AdminMediaBlobOmit<ExtArgs> | null
-    /**
-     * The data used to create many AdminMediaBlobs.
-     */
-    data: AdminMediaBlobCreateManyInput | AdminMediaBlobCreateManyInput[]
-    skipDuplicates?: boolean
-  }
-
-  /**
-   * AdminMediaBlob update
-   */
-  export type AdminMediaBlobUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    /**
-     * Select specific fields to fetch from the AdminMediaBlob
-     */
-    select?: AdminMediaBlobSelect<ExtArgs> | null
-    /**
-     * Omit specific fields from the AdminMediaBlob
-     */
-    omit?: AdminMediaBlobOmit<ExtArgs> | null
-    /**
-     * The data needed to update a AdminMediaBlob.
-     */
-    data: XOR<AdminMediaBlobUpdateInput, AdminMediaBlobUncheckedUpdateInput>
-    /**
-     * Choose, which AdminMediaBlob to update.
-     */
-    where: AdminMediaBlobWhereUniqueInput
-  }
-
-  /**
-   * AdminMediaBlob updateMany
-   */
-  export type AdminMediaBlobUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    /**
-     * The data used to update AdminMediaBlobs.
-     */
-    data: XOR<AdminMediaBlobUpdateManyMutationInput, AdminMediaBlobUncheckedUpdateManyInput>
-    /**
-     * Filter which AdminMediaBlobs to update
-     */
-    where?: AdminMediaBlobWhereInput
-    /**
-     * Limit how many AdminMediaBlobs to update.
-     */
-    limit?: number
-  }
-
-  /**
-   * AdminMediaBlob updateManyAndReturn
-   */
-  export type AdminMediaBlobUpdateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    /**
-     * Select specific fields to fetch from the AdminMediaBlob
-     */
-    select?: AdminMediaBlobSelectUpdateManyAndReturn<ExtArgs> | null
-    /**
-     * Omit specific fields from the AdminMediaBlob
-     */
-    omit?: AdminMediaBlobOmit<ExtArgs> | null
-    /**
-     * The data used to update AdminMediaBlobs.
-     */
-    data: XOR<AdminMediaBlobUpdateManyMutationInput, AdminMediaBlobUncheckedUpdateManyInput>
-    /**
-     * Filter which AdminMediaBlobs to update
-     */
-    where?: AdminMediaBlobWhereInput
-    /**
-     * Limit how many AdminMediaBlobs to update.
-     */
-    limit?: number
-  }
-
-  /**
-   * AdminMediaBlob upsert
-   */
-  export type AdminMediaBlobUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    /**
-     * Select specific fields to fetch from the AdminMediaBlob
-     */
-    select?: AdminMediaBlobSelect<ExtArgs> | null
-    /**
-     * Omit specific fields from the AdminMediaBlob
-     */
-    omit?: AdminMediaBlobOmit<ExtArgs> | null
-    /**
-     * The filter to search for the AdminMediaBlob to update in case it exists.
-     */
-    where: AdminMediaBlobWhereUniqueInput
-    /**
-     * In case the AdminMediaBlob found by the `where` argument doesn't exist, create a new AdminMediaBlob with this data.
-     */
-    create: XOR<AdminMediaBlobCreateInput, AdminMediaBlobUncheckedCreateInput>
-    /**
-     * In case the AdminMediaBlob was found with the provided `where` argument, update it with this data.
-     */
-    update: XOR<AdminMediaBlobUpdateInput, AdminMediaBlobUncheckedUpdateInput>
-  }
-
-  /**
-   * AdminMediaBlob delete
-   */
-  export type AdminMediaBlobDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    /**
-     * Select specific fields to fetch from the AdminMediaBlob
-     */
-    select?: AdminMediaBlobSelect<ExtArgs> | null
-    /**
-     * Omit specific fields from the AdminMediaBlob
-     */
-    omit?: AdminMediaBlobOmit<ExtArgs> | null
-    /**
-     * Filter which AdminMediaBlob to delete.
-     */
-    where: AdminMediaBlobWhereUniqueInput
-  }
-
-  /**
-   * AdminMediaBlob deleteMany
-   */
-  export type AdminMediaBlobDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    /**
-     * Filter which AdminMediaBlobs to delete
-     */
-    where?: AdminMediaBlobWhereInput
-    /**
-     * Limit how many AdminMediaBlobs to delete.
-     */
-    limit?: number
-  }
-
-  /**
-   * AdminMediaBlob without action
-   */
-  export type AdminMediaBlobDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
-    /**
-     * Select specific fields to fetch from the AdminMediaBlob
-     */
-    select?: AdminMediaBlobSelect<ExtArgs> | null
-    /**
-     * Omit specific fields from the AdminMediaBlob
-     */
-    omit?: AdminMediaBlobOmit<ExtArgs> | null
-  }
-
-
-  /**
    * Model AdminSettings
    */
 
@@ -62461,18 +61446,8 @@ export namespace Prisma {
 
   export type AggregateAdminProductCatalogExt = {
     _count: AdminProductCatalogExtCountAggregateOutputType | null
-    _avg: AdminProductCatalogExtAvgAggregateOutputType | null
-    _sum: AdminProductCatalogExtSumAggregateOutputType | null
     _min: AdminProductCatalogExtMinAggregateOutputType | null
     _max: AdminProductCatalogExtMaxAggregateOutputType | null
-  }
-
-  export type AdminProductCatalogExtAvgAggregateOutputType = {
-    mrpPaise: number | null
-  }
-
-  export type AdminProductCatalogExtSumAggregateOutputType = {
-    mrpPaise: bigint | null
   }
 
   export type AdminProductCatalogExtMinAggregateOutputType = {
@@ -62481,7 +61456,6 @@ export namespace Prisma {
     variant: string | null
     packSize: string | null
     mrpApplicable: boolean | null
-    mrpPaise: bigint | null
     updatedAt: Date | null
   }
 
@@ -62491,7 +61465,6 @@ export namespace Prisma {
     variant: string | null
     packSize: string | null
     mrpApplicable: boolean | null
-    mrpPaise: bigint | null
     updatedAt: Date | null
   }
 
@@ -62501,20 +61474,11 @@ export namespace Prisma {
     variant: number
     packSize: number
     mrpApplicable: number
-    mrpPaise: number
     attributes: number
     updatedAt: number
     _all: number
   }
 
-
-  export type AdminProductCatalogExtAvgAggregateInputType = {
-    mrpPaise?: true
-  }
-
-  export type AdminProductCatalogExtSumAggregateInputType = {
-    mrpPaise?: true
-  }
 
   export type AdminProductCatalogExtMinAggregateInputType = {
     productId?: true
@@ -62522,7 +61486,6 @@ export namespace Prisma {
     variant?: true
     packSize?: true
     mrpApplicable?: true
-    mrpPaise?: true
     updatedAt?: true
   }
 
@@ -62532,7 +61495,6 @@ export namespace Prisma {
     variant?: true
     packSize?: true
     mrpApplicable?: true
-    mrpPaise?: true
     updatedAt?: true
   }
 
@@ -62542,7 +61504,6 @@ export namespace Prisma {
     variant?: true
     packSize?: true
     mrpApplicable?: true
-    mrpPaise?: true
     attributes?: true
     updatedAt?: true
     _all?: true
@@ -62586,18 +61547,6 @@ export namespace Prisma {
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
      * 
-     * Select which fields to average
-    **/
-    _avg?: AdminProductCatalogExtAvgAggregateInputType
-    /**
-     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
-     * 
-     * Select which fields to sum
-    **/
-    _sum?: AdminProductCatalogExtSumAggregateInputType
-    /**
-     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
-     * 
      * Select which fields to find the minimum value
     **/
     _min?: AdminProductCatalogExtMinAggregateInputType
@@ -62628,8 +61577,6 @@ export namespace Prisma {
     take?: number
     skip?: number
     _count?: AdminProductCatalogExtCountAggregateInputType | true
-    _avg?: AdminProductCatalogExtAvgAggregateInputType
-    _sum?: AdminProductCatalogExtSumAggregateInputType
     _min?: AdminProductCatalogExtMinAggregateInputType
     _max?: AdminProductCatalogExtMaxAggregateInputType
   }
@@ -62640,12 +61587,9 @@ export namespace Prisma {
     variant: string
     packSize: string
     mrpApplicable: boolean
-    mrpPaise: bigint | null
     attributes: JsonValue
     updatedAt: Date
     _count: AdminProductCatalogExtCountAggregateOutputType | null
-    _avg: AdminProductCatalogExtAvgAggregateOutputType | null
-    _sum: AdminProductCatalogExtSumAggregateOutputType | null
     _min: AdminProductCatalogExtMinAggregateOutputType | null
     _max: AdminProductCatalogExtMaxAggregateOutputType | null
   }
@@ -62670,7 +61614,6 @@ export namespace Prisma {
     variant?: boolean
     packSize?: boolean
     mrpApplicable?: boolean
-    mrpPaise?: boolean
     attributes?: boolean
     updatedAt?: boolean
   }, ExtArgs["result"]["adminProductCatalogExt"]>
@@ -62681,7 +61624,6 @@ export namespace Prisma {
     variant?: boolean
     packSize?: boolean
     mrpApplicable?: boolean
-    mrpPaise?: boolean
     attributes?: boolean
     updatedAt?: boolean
   }, ExtArgs["result"]["adminProductCatalogExt"]>
@@ -62692,7 +61634,6 @@ export namespace Prisma {
     variant?: boolean
     packSize?: boolean
     mrpApplicable?: boolean
-    mrpPaise?: boolean
     attributes?: boolean
     updatedAt?: boolean
   }, ExtArgs["result"]["adminProductCatalogExt"]>
@@ -62703,12 +61644,11 @@ export namespace Prisma {
     variant?: boolean
     packSize?: boolean
     mrpApplicable?: boolean
-    mrpPaise?: boolean
     attributes?: boolean
     updatedAt?: boolean
   }
 
-  export type AdminProductCatalogExtOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"productId" | "brand" | "variant" | "packSize" | "mrpApplicable" | "mrpPaise" | "attributes" | "updatedAt", ExtArgs["result"]["adminProductCatalogExt"]>
+  export type AdminProductCatalogExtOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"productId" | "brand" | "variant" | "packSize" | "mrpApplicable" | "attributes" | "updatedAt", ExtArgs["result"]["adminProductCatalogExt"]>
 
   export type $AdminProductCatalogExtPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     name: "AdminProductCatalogExt"
@@ -62719,7 +61659,6 @@ export namespace Prisma {
       variant: string
       packSize: string
       mrpApplicable: boolean
-      mrpPaise: bigint | null
       attributes: Prisma.JsonValue
       updatedAt: Date
     }, ExtArgs["result"]["adminProductCatalogExt"]>
@@ -63150,7 +62089,6 @@ export namespace Prisma {
     readonly variant: FieldRef<"AdminProductCatalogExt", 'String'>
     readonly packSize: FieldRef<"AdminProductCatalogExt", 'String'>
     readonly mrpApplicable: FieldRef<"AdminProductCatalogExt", 'Boolean'>
-    readonly mrpPaise: FieldRef<"AdminProductCatalogExt", 'BigInt'>
     readonly attributes: FieldRef<"AdminProductCatalogExt", 'Json'>
     readonly updatedAt: FieldRef<"AdminProductCatalogExt", 'DateTime'>
   }
@@ -67100,6 +66038,7 @@ export namespace Prisma {
     recordedByAdminId?: boolean
     recordedByAdminName?: boolean
     remarks?: boolean
+    store?: boolean | StoreDefaultArgs<ExtArgs>
     termsVersion?: boolean | AdminStoreTermsVersionDefaultArgs<ExtArgs>
   }, ExtArgs["result"]["adminStoreTermsAcceptance"]>
 
@@ -67117,6 +66056,7 @@ export namespace Prisma {
     recordedByAdminId?: boolean
     recordedByAdminName?: boolean
     remarks?: boolean
+    store?: boolean | StoreDefaultArgs<ExtArgs>
     termsVersion?: boolean | AdminStoreTermsVersionDefaultArgs<ExtArgs>
   }, ExtArgs["result"]["adminStoreTermsAcceptance"]>
 
@@ -67134,6 +66074,7 @@ export namespace Prisma {
     recordedByAdminId?: boolean
     recordedByAdminName?: boolean
     remarks?: boolean
+    store?: boolean | StoreDefaultArgs<ExtArgs>
     termsVersion?: boolean | AdminStoreTermsVersionDefaultArgs<ExtArgs>
   }, ExtArgs["result"]["adminStoreTermsAcceptance"]>
 
@@ -67155,18 +66096,22 @@ export namespace Prisma {
 
   export type AdminStoreTermsAcceptanceOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "storeId" | "termsVersionId" | "termsVersionCodeSnapshot" | "termsChecksumSnapshot" | "authorizedPersonName" | "authorizedPersonRole" | "acceptedManually" | "acceptanceMethod" | "acceptedAt" | "recordedByAdminId" | "recordedByAdminName" | "remarks", ExtArgs["result"]["adminStoreTermsAcceptance"]>
   export type AdminStoreTermsAcceptanceInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    store?: boolean | StoreDefaultArgs<ExtArgs>
     termsVersion?: boolean | AdminStoreTermsVersionDefaultArgs<ExtArgs>
   }
   export type AdminStoreTermsAcceptanceIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    store?: boolean | StoreDefaultArgs<ExtArgs>
     termsVersion?: boolean | AdminStoreTermsVersionDefaultArgs<ExtArgs>
   }
   export type AdminStoreTermsAcceptanceIncludeUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    store?: boolean | StoreDefaultArgs<ExtArgs>
     termsVersion?: boolean | AdminStoreTermsVersionDefaultArgs<ExtArgs>
   }
 
   export type $AdminStoreTermsAcceptancePayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     name: "AdminStoreTermsAcceptance"
     objects: {
+      store: Prisma.$StorePayload<ExtArgs>
       termsVersion: Prisma.$AdminStoreTermsVersionPayload<ExtArgs>
     }
     scalars: $Extensions.GetPayloadResult<{
@@ -67577,6 +66522,7 @@ export namespace Prisma {
    */
   export interface Prisma__AdminStoreTermsAcceptanceClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
     readonly [Symbol.toStringTag]: "PrismaPromise"
+    store<T extends StoreDefaultArgs<ExtArgs> = {}>(args?: Subset<T, StoreDefaultArgs<ExtArgs>>): Prisma__StoreClient<$Result.GetResult<Prisma.$StorePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
     termsVersion<T extends AdminStoreTermsVersionDefaultArgs<ExtArgs> = {}>(args?: Subset<T, AdminStoreTermsVersionDefaultArgs<ExtArgs>>): Prisma__AdminStoreTermsVersionClient<$Result.GetResult<Prisma.$AdminStoreTermsVersionPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
     /**
      * Attaches callbacks for the resolution and/or rejection of the Promise.
@@ -70719,6 +69665,11 @@ export namespace Prisma {
     sizeBytes: 'sizeBytes',
     width: 'width',
     height: 'height',
+    data: 'data',
+    checksumSha256: 'checksumSha256',
+    createdByAdminId: 'createdByAdminId',
+    migrationStatus: 'migrationStatus',
+    migrationNote: 'migrationNote',
     visibility: 'visibility',
     createdAt: 'createdAt',
     updatedAt: 'updatedAt'
@@ -71381,18 +70332,6 @@ export namespace Prisma {
   export type AdminNotificationCampaignScalarFieldEnum = (typeof AdminNotificationCampaignScalarFieldEnum)[keyof typeof AdminNotificationCampaignScalarFieldEnum]
 
 
-  export const AdminMediaBlobScalarFieldEnum: {
-    fileAssetId: 'fileAssetId',
-    checksum: 'checksum',
-    dataUrl: 'dataUrl',
-    uploadedById: 'uploadedById',
-    uploadedByName: 'uploadedByName',
-    createdAt: 'createdAt'
-  };
-
-  export type AdminMediaBlobScalarFieldEnum = (typeof AdminMediaBlobScalarFieldEnum)[keyof typeof AdminMediaBlobScalarFieldEnum]
-
-
   export const AdminSettingsScalarFieldEnum: {
     singletonKey: 'singletonKey',
     payload: 'payload',
@@ -71408,7 +70347,6 @@ export namespace Prisma {
     variant: 'variant',
     packSize: 'packSize',
     mrpApplicable: 'mrpApplicable',
-    mrpPaise: 'mrpPaise',
     attributes: 'attributes',
     updatedAt: 'updatedAt'
   };
@@ -71629,6 +70567,20 @@ export namespace Prisma {
    * Reference to a field of type 'Int[]'
    */
   export type ListIntFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Int[]'>
+    
+
+
+  /**
+   * Reference to a field of type 'Bytes'
+   */
+  export type BytesFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Bytes'>
+    
+
+
+  /**
+   * Reference to a field of type 'Bytes[]'
+   */
+  export type ListBytesFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Bytes[]'>
     
 
 
@@ -72017,6 +70969,11 @@ export namespace Prisma {
     sizeBytes?: IntFilter<"FileAsset"> | number
     width?: IntNullableFilter<"FileAsset"> | number | null
     height?: IntNullableFilter<"FileAsset"> | number | null
+    data?: BytesNullableFilter<"FileAsset"> | Bytes | null
+    checksumSha256?: StringNullableFilter<"FileAsset"> | string | null
+    createdByAdminId?: StringNullableFilter<"FileAsset"> | string | null
+    migrationStatus?: StringNullableFilter<"FileAsset"> | string | null
+    migrationNote?: StringNullableFilter<"FileAsset"> | string | null
     visibility?: EnumFileVisibilityFilter<"FileAsset"> | $Enums.FileVisibility
     createdAt?: DateTimeFilter<"FileAsset"> | Date | string
     updatedAt?: DateTimeFilter<"FileAsset"> | Date | string
@@ -72036,6 +70993,11 @@ export namespace Prisma {
     sizeBytes?: SortOrder
     width?: SortOrderInput | SortOrder
     height?: SortOrderInput | SortOrder
+    data?: SortOrderInput | SortOrder
+    checksumSha256?: SortOrderInput | SortOrder
+    createdByAdminId?: SortOrderInput | SortOrder
+    migrationStatus?: SortOrderInput | SortOrder
+    migrationNote?: SortOrderInput | SortOrder
     visibility?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
@@ -72058,6 +71020,11 @@ export namespace Prisma {
     sizeBytes?: IntFilter<"FileAsset"> | number
     width?: IntNullableFilter<"FileAsset"> | number | null
     height?: IntNullableFilter<"FileAsset"> | number | null
+    data?: BytesNullableFilter<"FileAsset"> | Bytes | null
+    checksumSha256?: StringNullableFilter<"FileAsset"> | string | null
+    createdByAdminId?: StringNullableFilter<"FileAsset"> | string | null
+    migrationStatus?: StringNullableFilter<"FileAsset"> | string | null
+    migrationNote?: StringNullableFilter<"FileAsset"> | string | null
     visibility?: EnumFileVisibilityFilter<"FileAsset"> | $Enums.FileVisibility
     createdAt?: DateTimeFilter<"FileAsset"> | Date | string
     updatedAt?: DateTimeFilter<"FileAsset"> | Date | string
@@ -72077,6 +71044,11 @@ export namespace Prisma {
     sizeBytes?: SortOrder
     width?: SortOrderInput | SortOrder
     height?: SortOrderInput | SortOrder
+    data?: SortOrderInput | SortOrder
+    checksumSha256?: SortOrderInput | SortOrder
+    createdByAdminId?: SortOrderInput | SortOrder
+    migrationStatus?: SortOrderInput | SortOrder
+    migrationNote?: SortOrderInput | SortOrder
     visibility?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
@@ -72098,6 +71070,11 @@ export namespace Prisma {
     sizeBytes?: IntWithAggregatesFilter<"FileAsset"> | number
     width?: IntNullableWithAggregatesFilter<"FileAsset"> | number | null
     height?: IntNullableWithAggregatesFilter<"FileAsset"> | number | null
+    data?: BytesNullableWithAggregatesFilter<"FileAsset"> | Bytes | null
+    checksumSha256?: StringNullableWithAggregatesFilter<"FileAsset"> | string | null
+    createdByAdminId?: StringNullableWithAggregatesFilter<"FileAsset"> | string | null
+    migrationStatus?: StringNullableWithAggregatesFilter<"FileAsset"> | string | null
+    migrationNote?: StringNullableWithAggregatesFilter<"FileAsset"> | string | null
     visibility?: EnumFileVisibilityWithAggregatesFilter<"FileAsset"> | $Enums.FileVisibility
     createdAt?: DateTimeWithAggregatesFilter<"FileAsset"> | Date | string
     updatedAt?: DateTimeWithAggregatesFilter<"FileAsset"> | Date | string
@@ -74447,6 +73424,7 @@ export namespace Prisma {
     proposedStorePriceApprovals?: StorePriceApprovalListRelationFilter
     previousStoreSourceChanges?: StoreSourceChangeListRelationFilter
     newStoreSourceChanges?: StoreSourceChangeListRelationFilter
+    termsAcceptances?: AdminStoreTermsAcceptanceListRelationFilter
   }
 
   export type StoreOrderByWithRelationInput = {
@@ -74469,6 +73447,7 @@ export namespace Prisma {
     proposedStorePriceApprovals?: StorePriceApprovalOrderByRelationAggregateInput
     previousStoreSourceChanges?: StoreSourceChangeOrderByRelationAggregateInput
     newStoreSourceChanges?: StoreSourceChangeOrderByRelationAggregateInput
+    termsAcceptances?: AdminStoreTermsAcceptanceOrderByRelationAggregateInput
   }
 
   export type StoreWhereUniqueInput = Prisma.AtLeast<{
@@ -74494,6 +73473,7 @@ export namespace Prisma {
     proposedStorePriceApprovals?: StorePriceApprovalListRelationFilter
     previousStoreSourceChanges?: StoreSourceChangeListRelationFilter
     newStoreSourceChanges?: StoreSourceChangeListRelationFilter
+    termsAcceptances?: AdminStoreTermsAcceptanceListRelationFilter
   }, "id" | "code" | "qrIdentifier">
 
   export type StoreOrderByWithAggregationInput = {
@@ -75731,63 +74711,6 @@ export namespace Prisma {
     createdAt?: DateTimeWithAggregatesFilter<"AdminNotificationCampaign"> | Date | string
   }
 
-  export type AdminMediaBlobWhereInput = {
-    AND?: AdminMediaBlobWhereInput | AdminMediaBlobWhereInput[]
-    OR?: AdminMediaBlobWhereInput[]
-    NOT?: AdminMediaBlobWhereInput | AdminMediaBlobWhereInput[]
-    fileAssetId?: StringFilter<"AdminMediaBlob"> | string
-    checksum?: StringFilter<"AdminMediaBlob"> | string
-    dataUrl?: StringFilter<"AdminMediaBlob"> | string
-    uploadedById?: StringFilter<"AdminMediaBlob"> | string
-    uploadedByName?: StringFilter<"AdminMediaBlob"> | string
-    createdAt?: DateTimeFilter<"AdminMediaBlob"> | Date | string
-  }
-
-  export type AdminMediaBlobOrderByWithRelationInput = {
-    fileAssetId?: SortOrder
-    checksum?: SortOrder
-    dataUrl?: SortOrder
-    uploadedById?: SortOrder
-    uploadedByName?: SortOrder
-    createdAt?: SortOrder
-  }
-
-  export type AdminMediaBlobWhereUniqueInput = Prisma.AtLeast<{
-    fileAssetId?: string
-    checksum?: string
-    AND?: AdminMediaBlobWhereInput | AdminMediaBlobWhereInput[]
-    OR?: AdminMediaBlobWhereInput[]
-    NOT?: AdminMediaBlobWhereInput | AdminMediaBlobWhereInput[]
-    dataUrl?: StringFilter<"AdminMediaBlob"> | string
-    uploadedById?: StringFilter<"AdminMediaBlob"> | string
-    uploadedByName?: StringFilter<"AdminMediaBlob"> | string
-    createdAt?: DateTimeFilter<"AdminMediaBlob"> | Date | string
-  }, "fileAssetId" | "checksum">
-
-  export type AdminMediaBlobOrderByWithAggregationInput = {
-    fileAssetId?: SortOrder
-    checksum?: SortOrder
-    dataUrl?: SortOrder
-    uploadedById?: SortOrder
-    uploadedByName?: SortOrder
-    createdAt?: SortOrder
-    _count?: AdminMediaBlobCountOrderByAggregateInput
-    _max?: AdminMediaBlobMaxOrderByAggregateInput
-    _min?: AdminMediaBlobMinOrderByAggregateInput
-  }
-
-  export type AdminMediaBlobScalarWhereWithAggregatesInput = {
-    AND?: AdminMediaBlobScalarWhereWithAggregatesInput | AdminMediaBlobScalarWhereWithAggregatesInput[]
-    OR?: AdminMediaBlobScalarWhereWithAggregatesInput[]
-    NOT?: AdminMediaBlobScalarWhereWithAggregatesInput | AdminMediaBlobScalarWhereWithAggregatesInput[]
-    fileAssetId?: StringWithAggregatesFilter<"AdminMediaBlob"> | string
-    checksum?: StringWithAggregatesFilter<"AdminMediaBlob"> | string
-    dataUrl?: StringWithAggregatesFilter<"AdminMediaBlob"> | string
-    uploadedById?: StringWithAggregatesFilter<"AdminMediaBlob"> | string
-    uploadedByName?: StringWithAggregatesFilter<"AdminMediaBlob"> | string
-    createdAt?: DateTimeWithAggregatesFilter<"AdminMediaBlob"> | Date | string
-  }
-
   export type AdminSettingsWhereInput = {
     AND?: AdminSettingsWhereInput | AdminSettingsWhereInput[]
     OR?: AdminSettingsWhereInput[]
@@ -75839,7 +74762,6 @@ export namespace Prisma {
     variant?: StringFilter<"AdminProductCatalogExt"> | string
     packSize?: StringFilter<"AdminProductCatalogExt"> | string
     mrpApplicable?: BoolFilter<"AdminProductCatalogExt"> | boolean
-    mrpPaise?: BigIntNullableFilter<"AdminProductCatalogExt"> | bigint | number | null
     attributes?: JsonFilter<"AdminProductCatalogExt">
     updatedAt?: DateTimeFilter<"AdminProductCatalogExt"> | Date | string
   }
@@ -75850,7 +74772,6 @@ export namespace Prisma {
     variant?: SortOrder
     packSize?: SortOrder
     mrpApplicable?: SortOrder
-    mrpPaise?: SortOrderInput | SortOrder
     attributes?: SortOrder
     updatedAt?: SortOrder
   }
@@ -75864,7 +74785,6 @@ export namespace Prisma {
     variant?: StringFilter<"AdminProductCatalogExt"> | string
     packSize?: StringFilter<"AdminProductCatalogExt"> | string
     mrpApplicable?: BoolFilter<"AdminProductCatalogExt"> | boolean
-    mrpPaise?: BigIntNullableFilter<"AdminProductCatalogExt"> | bigint | number | null
     attributes?: JsonFilter<"AdminProductCatalogExt">
     updatedAt?: DateTimeFilter<"AdminProductCatalogExt"> | Date | string
   }, "productId">
@@ -75875,14 +74795,11 @@ export namespace Prisma {
     variant?: SortOrder
     packSize?: SortOrder
     mrpApplicable?: SortOrder
-    mrpPaise?: SortOrderInput | SortOrder
     attributes?: SortOrder
     updatedAt?: SortOrder
     _count?: AdminProductCatalogExtCountOrderByAggregateInput
-    _avg?: AdminProductCatalogExtAvgOrderByAggregateInput
     _max?: AdminProductCatalogExtMaxOrderByAggregateInput
     _min?: AdminProductCatalogExtMinOrderByAggregateInput
-    _sum?: AdminProductCatalogExtSumOrderByAggregateInput
   }
 
   export type AdminProductCatalogExtScalarWhereWithAggregatesInput = {
@@ -75894,7 +74811,6 @@ export namespace Prisma {
     variant?: StringWithAggregatesFilter<"AdminProductCatalogExt"> | string
     packSize?: StringWithAggregatesFilter<"AdminProductCatalogExt"> | string
     mrpApplicable?: BoolWithAggregatesFilter<"AdminProductCatalogExt"> | boolean
-    mrpPaise?: BigIntNullableWithAggregatesFilter<"AdminProductCatalogExt"> | bigint | number | null
     attributes?: JsonWithAggregatesFilter<"AdminProductCatalogExt">
     updatedAt?: DateTimeWithAggregatesFilter<"AdminProductCatalogExt"> | Date | string
   }
@@ -76160,7 +75076,7 @@ export namespace Prisma {
     OR?: AdminStoreTermsAcceptanceWhereInput[]
     NOT?: AdminStoreTermsAcceptanceWhereInput | AdminStoreTermsAcceptanceWhereInput[]
     id?: StringFilter<"AdminStoreTermsAcceptance"> | string
-    storeId?: StringFilter<"AdminStoreTermsAcceptance"> | string
+    storeId?: UuidFilter<"AdminStoreTermsAcceptance"> | string
     termsVersionId?: StringFilter<"AdminStoreTermsAcceptance"> | string
     termsVersionCodeSnapshot?: StringFilter<"AdminStoreTermsAcceptance"> | string
     termsChecksumSnapshot?: StringFilter<"AdminStoreTermsAcceptance"> | string
@@ -76172,6 +75088,7 @@ export namespace Prisma {
     recordedByAdminId?: StringFilter<"AdminStoreTermsAcceptance"> | string
     recordedByAdminName?: StringFilter<"AdminStoreTermsAcceptance"> | string
     remarks?: StringNullableFilter<"AdminStoreTermsAcceptance"> | string | null
+    store?: XOR<StoreScalarRelationFilter, StoreWhereInput>
     termsVersion?: XOR<AdminStoreTermsVersionScalarRelationFilter, AdminStoreTermsVersionWhereInput>
   }
 
@@ -76189,6 +75106,7 @@ export namespace Prisma {
     recordedByAdminId?: SortOrder
     recordedByAdminName?: SortOrder
     remarks?: SortOrderInput | SortOrder
+    store?: StoreOrderByWithRelationInput
     termsVersion?: AdminStoreTermsVersionOrderByWithRelationInput
   }
 
@@ -76197,7 +75115,7 @@ export namespace Prisma {
     AND?: AdminStoreTermsAcceptanceWhereInput | AdminStoreTermsAcceptanceWhereInput[]
     OR?: AdminStoreTermsAcceptanceWhereInput[]
     NOT?: AdminStoreTermsAcceptanceWhereInput | AdminStoreTermsAcceptanceWhereInput[]
-    storeId?: StringFilter<"AdminStoreTermsAcceptance"> | string
+    storeId?: UuidFilter<"AdminStoreTermsAcceptance"> | string
     termsVersionId?: StringFilter<"AdminStoreTermsAcceptance"> | string
     termsVersionCodeSnapshot?: StringFilter<"AdminStoreTermsAcceptance"> | string
     termsChecksumSnapshot?: StringFilter<"AdminStoreTermsAcceptance"> | string
@@ -76209,6 +75127,7 @@ export namespace Prisma {
     recordedByAdminId?: StringFilter<"AdminStoreTermsAcceptance"> | string
     recordedByAdminName?: StringFilter<"AdminStoreTermsAcceptance"> | string
     remarks?: StringNullableFilter<"AdminStoreTermsAcceptance"> | string | null
+    store?: XOR<StoreScalarRelationFilter, StoreWhereInput>
     termsVersion?: XOR<AdminStoreTermsVersionScalarRelationFilter, AdminStoreTermsVersionWhereInput>
   }, "id">
 
@@ -76236,7 +75155,7 @@ export namespace Prisma {
     OR?: AdminStoreTermsAcceptanceScalarWhereWithAggregatesInput[]
     NOT?: AdminStoreTermsAcceptanceScalarWhereWithAggregatesInput | AdminStoreTermsAcceptanceScalarWhereWithAggregatesInput[]
     id?: StringWithAggregatesFilter<"AdminStoreTermsAcceptance"> | string
-    storeId?: StringWithAggregatesFilter<"AdminStoreTermsAcceptance"> | string
+    storeId?: UuidWithAggregatesFilter<"AdminStoreTermsAcceptance"> | string
     termsVersionId?: StringWithAggregatesFilter<"AdminStoreTermsAcceptance"> | string
     termsVersionCodeSnapshot?: StringWithAggregatesFilter<"AdminStoreTermsAcceptance"> | string
     termsChecksumSnapshot?: StringWithAggregatesFilter<"AdminStoreTermsAcceptance"> | string
@@ -76577,6 +75496,11 @@ export namespace Prisma {
     sizeBytes: number
     width?: number | null
     height?: number | null
+    data?: Bytes | null
+    checksumSha256?: string | null
+    createdByAdminId?: string | null
+    migrationStatus?: string | null
+    migrationNote?: string | null
     visibility?: $Enums.FileVisibility
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -76596,6 +75520,11 @@ export namespace Prisma {
     sizeBytes: number
     width?: number | null
     height?: number | null
+    data?: Bytes | null
+    checksumSha256?: string | null
+    createdByAdminId?: string | null
+    migrationStatus?: string | null
+    migrationNote?: string | null
     visibility?: $Enums.FileVisibility
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -76615,6 +75544,11 @@ export namespace Prisma {
     sizeBytes?: IntFieldUpdateOperationsInput | number
     width?: NullableIntFieldUpdateOperationsInput | number | null
     height?: NullableIntFieldUpdateOperationsInput | number | null
+    data?: NullableBytesFieldUpdateOperationsInput | Bytes | null
+    checksumSha256?: NullableStringFieldUpdateOperationsInput | string | null
+    createdByAdminId?: NullableStringFieldUpdateOperationsInput | string | null
+    migrationStatus?: NullableStringFieldUpdateOperationsInput | string | null
+    migrationNote?: NullableStringFieldUpdateOperationsInput | string | null
     visibility?: EnumFileVisibilityFieldUpdateOperationsInput | $Enums.FileVisibility
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -76634,6 +75568,11 @@ export namespace Prisma {
     sizeBytes?: IntFieldUpdateOperationsInput | number
     width?: NullableIntFieldUpdateOperationsInput | number | null
     height?: NullableIntFieldUpdateOperationsInput | number | null
+    data?: NullableBytesFieldUpdateOperationsInput | Bytes | null
+    checksumSha256?: NullableStringFieldUpdateOperationsInput | string | null
+    createdByAdminId?: NullableStringFieldUpdateOperationsInput | string | null
+    migrationStatus?: NullableStringFieldUpdateOperationsInput | string | null
+    migrationNote?: NullableStringFieldUpdateOperationsInput | string | null
     visibility?: EnumFileVisibilityFieldUpdateOperationsInput | $Enums.FileVisibility
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -76653,6 +75592,11 @@ export namespace Prisma {
     sizeBytes: number
     width?: number | null
     height?: number | null
+    data?: Bytes | null
+    checksumSha256?: string | null
+    createdByAdminId?: string | null
+    migrationStatus?: string | null
+    migrationNote?: string | null
     visibility?: $Enums.FileVisibility
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -76666,6 +75610,11 @@ export namespace Prisma {
     sizeBytes?: IntFieldUpdateOperationsInput | number
     width?: NullableIntFieldUpdateOperationsInput | number | null
     height?: NullableIntFieldUpdateOperationsInput | number | null
+    data?: NullableBytesFieldUpdateOperationsInput | Bytes | null
+    checksumSha256?: NullableStringFieldUpdateOperationsInput | string | null
+    createdByAdminId?: NullableStringFieldUpdateOperationsInput | string | null
+    migrationStatus?: NullableStringFieldUpdateOperationsInput | string | null
+    migrationNote?: NullableStringFieldUpdateOperationsInput | string | null
     visibility?: EnumFileVisibilityFieldUpdateOperationsInput | $Enums.FileVisibility
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -76679,6 +75628,11 @@ export namespace Prisma {
     sizeBytes?: IntFieldUpdateOperationsInput | number
     width?: NullableIntFieldUpdateOperationsInput | number | null
     height?: NullableIntFieldUpdateOperationsInput | number | null
+    data?: NullableBytesFieldUpdateOperationsInput | Bytes | null
+    checksumSha256?: NullableStringFieldUpdateOperationsInput | string | null
+    createdByAdminId?: NullableStringFieldUpdateOperationsInput | string | null
+    migrationStatus?: NullableStringFieldUpdateOperationsInput | string | null
+    migrationNote?: NullableStringFieldUpdateOperationsInput | string | null
     visibility?: EnumFileVisibilityFieldUpdateOperationsInput | $Enums.FileVisibility
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -79175,6 +78129,7 @@ export namespace Prisma {
     proposedStorePriceApprovals?: StorePriceApprovalCreateNestedManyWithoutProposedStoreInput
     previousStoreSourceChanges?: StoreSourceChangeCreateNestedManyWithoutPreviousStoreInput
     newStoreSourceChanges?: StoreSourceChangeCreateNestedManyWithoutNewStoreInput
+    termsAcceptances?: AdminStoreTermsAcceptanceCreateNestedManyWithoutStoreInput
   }
 
   export type StoreUncheckedCreateInput = {
@@ -79197,6 +78152,7 @@ export namespace Prisma {
     proposedStorePriceApprovals?: StorePriceApprovalUncheckedCreateNestedManyWithoutProposedStoreInput
     previousStoreSourceChanges?: StoreSourceChangeUncheckedCreateNestedManyWithoutPreviousStoreInput
     newStoreSourceChanges?: StoreSourceChangeUncheckedCreateNestedManyWithoutNewStoreInput
+    termsAcceptances?: AdminStoreTermsAcceptanceUncheckedCreateNestedManyWithoutStoreInput
   }
 
   export type StoreUpdateInput = {
@@ -79219,6 +78175,7 @@ export namespace Prisma {
     proposedStorePriceApprovals?: StorePriceApprovalUpdateManyWithoutProposedStoreNestedInput
     previousStoreSourceChanges?: StoreSourceChangeUpdateManyWithoutPreviousStoreNestedInput
     newStoreSourceChanges?: StoreSourceChangeUpdateManyWithoutNewStoreNestedInput
+    termsAcceptances?: AdminStoreTermsAcceptanceUpdateManyWithoutStoreNestedInput
   }
 
   export type StoreUncheckedUpdateInput = {
@@ -79241,6 +78198,7 @@ export namespace Prisma {
     proposedStorePriceApprovals?: StorePriceApprovalUncheckedUpdateManyWithoutProposedStoreNestedInput
     previousStoreSourceChanges?: StoreSourceChangeUncheckedUpdateManyWithoutPreviousStoreNestedInput
     newStoreSourceChanges?: StoreSourceChangeUncheckedUpdateManyWithoutNewStoreNestedInput
+    termsAcceptances?: AdminStoreTermsAcceptanceUncheckedUpdateManyWithoutStoreNestedInput
   }
 
   export type StoreCreateManyInput = {
@@ -80546,69 +79504,6 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
-  export type AdminMediaBlobCreateInput = {
-    fileAssetId: string
-    checksum: string
-    dataUrl: string
-    uploadedById: string
-    uploadedByName: string
-    createdAt?: Date | string
-  }
-
-  export type AdminMediaBlobUncheckedCreateInput = {
-    fileAssetId: string
-    checksum: string
-    dataUrl: string
-    uploadedById: string
-    uploadedByName: string
-    createdAt?: Date | string
-  }
-
-  export type AdminMediaBlobUpdateInput = {
-    fileAssetId?: StringFieldUpdateOperationsInput | string
-    checksum?: StringFieldUpdateOperationsInput | string
-    dataUrl?: StringFieldUpdateOperationsInput | string
-    uploadedById?: StringFieldUpdateOperationsInput | string
-    uploadedByName?: StringFieldUpdateOperationsInput | string
-    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
-  }
-
-  export type AdminMediaBlobUncheckedUpdateInput = {
-    fileAssetId?: StringFieldUpdateOperationsInput | string
-    checksum?: StringFieldUpdateOperationsInput | string
-    dataUrl?: StringFieldUpdateOperationsInput | string
-    uploadedById?: StringFieldUpdateOperationsInput | string
-    uploadedByName?: StringFieldUpdateOperationsInput | string
-    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
-  }
-
-  export type AdminMediaBlobCreateManyInput = {
-    fileAssetId: string
-    checksum: string
-    dataUrl: string
-    uploadedById: string
-    uploadedByName: string
-    createdAt?: Date | string
-  }
-
-  export type AdminMediaBlobUpdateManyMutationInput = {
-    fileAssetId?: StringFieldUpdateOperationsInput | string
-    checksum?: StringFieldUpdateOperationsInput | string
-    dataUrl?: StringFieldUpdateOperationsInput | string
-    uploadedById?: StringFieldUpdateOperationsInput | string
-    uploadedByName?: StringFieldUpdateOperationsInput | string
-    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
-  }
-
-  export type AdminMediaBlobUncheckedUpdateManyInput = {
-    fileAssetId?: StringFieldUpdateOperationsInput | string
-    checksum?: StringFieldUpdateOperationsInput | string
-    dataUrl?: StringFieldUpdateOperationsInput | string
-    uploadedById?: StringFieldUpdateOperationsInput | string
-    uploadedByName?: StringFieldUpdateOperationsInput | string
-    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
-  }
-
   export type AdminSettingsCreateInput = {
     singletonKey: string
     payload: JsonNullValueInput | InputJsonValue
@@ -80657,7 +79552,6 @@ export namespace Prisma {
     variant?: string
     packSize?: string
     mrpApplicable?: boolean
-    mrpPaise?: bigint | number | null
     attributes?: JsonNullValueInput | InputJsonValue
     updatedAt?: Date | string
   }
@@ -80668,7 +79562,6 @@ export namespace Prisma {
     variant?: string
     packSize?: string
     mrpApplicable?: boolean
-    mrpPaise?: bigint | number | null
     attributes?: JsonNullValueInput | InputJsonValue
     updatedAt?: Date | string
   }
@@ -80679,7 +79572,6 @@ export namespace Prisma {
     variant?: StringFieldUpdateOperationsInput | string
     packSize?: StringFieldUpdateOperationsInput | string
     mrpApplicable?: BoolFieldUpdateOperationsInput | boolean
-    mrpPaise?: NullableBigIntFieldUpdateOperationsInput | bigint | number | null
     attributes?: JsonNullValueInput | InputJsonValue
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -80690,7 +79582,6 @@ export namespace Prisma {
     variant?: StringFieldUpdateOperationsInput | string
     packSize?: StringFieldUpdateOperationsInput | string
     mrpApplicable?: BoolFieldUpdateOperationsInput | boolean
-    mrpPaise?: NullableBigIntFieldUpdateOperationsInput | bigint | number | null
     attributes?: JsonNullValueInput | InputJsonValue
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -80701,7 +79592,6 @@ export namespace Prisma {
     variant?: string
     packSize?: string
     mrpApplicable?: boolean
-    mrpPaise?: bigint | number | null
     attributes?: JsonNullValueInput | InputJsonValue
     updatedAt?: Date | string
   }
@@ -80712,7 +79602,6 @@ export namespace Prisma {
     variant?: StringFieldUpdateOperationsInput | string
     packSize?: StringFieldUpdateOperationsInput | string
     mrpApplicable?: BoolFieldUpdateOperationsInput | boolean
-    mrpPaise?: NullableBigIntFieldUpdateOperationsInput | bigint | number | null
     attributes?: JsonNullValueInput | InputJsonValue
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -80723,7 +79612,6 @@ export namespace Prisma {
     variant?: StringFieldUpdateOperationsInput | string
     packSize?: StringFieldUpdateOperationsInput | string
     mrpApplicable?: BoolFieldUpdateOperationsInput | boolean
-    mrpPaise?: NullableBigIntFieldUpdateOperationsInput | bigint | number | null
     attributes?: JsonNullValueInput | InputJsonValue
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -81035,7 +79923,6 @@ export namespace Prisma {
 
   export type AdminStoreTermsAcceptanceCreateInput = {
     id?: string
-    storeId: string
     termsVersionCodeSnapshot: string
     termsChecksumSnapshot: string
     authorizedPersonName: string
@@ -81046,6 +79933,7 @@ export namespace Prisma {
     recordedByAdminId: string
     recordedByAdminName: string
     remarks?: string | null
+    store: StoreCreateNestedOneWithoutTermsAcceptancesInput
     termsVersion: AdminStoreTermsVersionCreateNestedOneWithoutAcceptancesInput
   }
 
@@ -81067,7 +79955,6 @@ export namespace Prisma {
 
   export type AdminStoreTermsAcceptanceUpdateInput = {
     id?: StringFieldUpdateOperationsInput | string
-    storeId?: StringFieldUpdateOperationsInput | string
     termsVersionCodeSnapshot?: StringFieldUpdateOperationsInput | string
     termsChecksumSnapshot?: StringFieldUpdateOperationsInput | string
     authorizedPersonName?: StringFieldUpdateOperationsInput | string
@@ -81078,6 +79965,7 @@ export namespace Prisma {
     recordedByAdminId?: StringFieldUpdateOperationsInput | string
     recordedByAdminName?: StringFieldUpdateOperationsInput | string
     remarks?: NullableStringFieldUpdateOperationsInput | string | null
+    store?: StoreUpdateOneRequiredWithoutTermsAcceptancesNestedInput
     termsVersion?: AdminStoreTermsVersionUpdateOneRequiredWithoutAcceptancesNestedInput
   }
 
@@ -81115,7 +80003,6 @@ export namespace Prisma {
 
   export type AdminStoreTermsAcceptanceUpdateManyMutationInput = {
     id?: StringFieldUpdateOperationsInput | string
-    storeId?: StringFieldUpdateOperationsInput | string
     termsVersionCodeSnapshot?: StringFieldUpdateOperationsInput | string
     termsChecksumSnapshot?: StringFieldUpdateOperationsInput | string
     authorizedPersonName?: StringFieldUpdateOperationsInput | string
@@ -81599,6 +80486,28 @@ export namespace Prisma {
     not?: NestedIntNullableFilter<$PrismaModel> | number | null
   }
 
+  export type BytesNullableFilter<$PrismaModel = never> = {
+    equals?: Bytes | BytesFieldRefInput<$PrismaModel> | null
+    in?: Bytes[] | ListBytesFieldRefInput<$PrismaModel> | null
+    notIn?: Bytes[] | ListBytesFieldRefInput<$PrismaModel> | null
+    not?: NestedBytesNullableFilter<$PrismaModel> | Bytes | null
+  }
+
+  export type StringNullableFilter<$PrismaModel = never> = {
+    equals?: string | StringFieldRefInput<$PrismaModel> | null
+    in?: string[] | ListStringFieldRefInput<$PrismaModel> | null
+    notIn?: string[] | ListStringFieldRefInput<$PrismaModel> | null
+    lt?: string | StringFieldRefInput<$PrismaModel>
+    lte?: string | StringFieldRefInput<$PrismaModel>
+    gt?: string | StringFieldRefInput<$PrismaModel>
+    gte?: string | StringFieldRefInput<$PrismaModel>
+    contains?: string | StringFieldRefInput<$PrismaModel>
+    startsWith?: string | StringFieldRefInput<$PrismaModel>
+    endsWith?: string | StringFieldRefInput<$PrismaModel>
+    mode?: QueryMode
+    not?: NestedStringNullableFilter<$PrismaModel> | string | null
+  }
+
   export type EnumFileVisibilityFilter<$PrismaModel = never> = {
     equals?: $Enums.FileVisibility | EnumFileVisibilityFieldRefInput<$PrismaModel>
     in?: $Enums.FileVisibility[] | ListEnumFileVisibilityFieldRefInput<$PrismaModel>
@@ -81690,6 +80599,11 @@ export namespace Prisma {
     sizeBytes?: SortOrder
     width?: SortOrder
     height?: SortOrder
+    data?: SortOrder
+    checksumSha256?: SortOrder
+    createdByAdminId?: SortOrder
+    migrationStatus?: SortOrder
+    migrationNote?: SortOrder
     visibility?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
@@ -81709,6 +80623,11 @@ export namespace Prisma {
     sizeBytes?: SortOrder
     width?: SortOrder
     height?: SortOrder
+    data?: SortOrder
+    checksumSha256?: SortOrder
+    createdByAdminId?: SortOrder
+    migrationStatus?: SortOrder
+    migrationNote?: SortOrder
     visibility?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
@@ -81722,6 +80641,11 @@ export namespace Prisma {
     sizeBytes?: SortOrder
     width?: SortOrder
     height?: SortOrder
+    data?: SortOrder
+    checksumSha256?: SortOrder
+    createdByAdminId?: SortOrder
+    migrationStatus?: SortOrder
+    migrationNote?: SortOrder
     visibility?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
@@ -81798,6 +80722,34 @@ export namespace Prisma {
     _max?: NestedIntNullableFilter<$PrismaModel>
   }
 
+  export type BytesNullableWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: Bytes | BytesFieldRefInput<$PrismaModel> | null
+    in?: Bytes[] | ListBytesFieldRefInput<$PrismaModel> | null
+    notIn?: Bytes[] | ListBytesFieldRefInput<$PrismaModel> | null
+    not?: NestedBytesNullableWithAggregatesFilter<$PrismaModel> | Bytes | null
+    _count?: NestedIntNullableFilter<$PrismaModel>
+    _min?: NestedBytesNullableFilter<$PrismaModel>
+    _max?: NestedBytesNullableFilter<$PrismaModel>
+  }
+
+  export type StringNullableWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: string | StringFieldRefInput<$PrismaModel> | null
+    in?: string[] | ListStringFieldRefInput<$PrismaModel> | null
+    notIn?: string[] | ListStringFieldRefInput<$PrismaModel> | null
+    lt?: string | StringFieldRefInput<$PrismaModel>
+    lte?: string | StringFieldRefInput<$PrismaModel>
+    gt?: string | StringFieldRefInput<$PrismaModel>
+    gte?: string | StringFieldRefInput<$PrismaModel>
+    contains?: string | StringFieldRefInput<$PrismaModel>
+    startsWith?: string | StringFieldRefInput<$PrismaModel>
+    endsWith?: string | StringFieldRefInput<$PrismaModel>
+    mode?: QueryMode
+    not?: NestedStringNullableWithAggregatesFilter<$PrismaModel> | string | null
+    _count?: NestedIntNullableFilter<$PrismaModel>
+    _min?: NestedStringNullableFilter<$PrismaModel>
+    _max?: NestedStringNullableFilter<$PrismaModel>
+  }
+
   export type EnumFileVisibilityWithAggregatesFilter<$PrismaModel = never> = {
     equals?: $Enums.FileVisibility | EnumFileVisibilityFieldRefInput<$PrismaModel>
     in?: $Enums.FileVisibility[] | ListEnumFileVisibilityFieldRefInput<$PrismaModel>
@@ -81820,21 +80772,6 @@ export namespace Prisma {
     _count?: NestedIntFilter<$PrismaModel>
     _min?: NestedDateTimeFilter<$PrismaModel>
     _max?: NestedDateTimeFilter<$PrismaModel>
-  }
-
-  export type StringNullableFilter<$PrismaModel = never> = {
-    equals?: string | StringFieldRefInput<$PrismaModel> | null
-    in?: string[] | ListStringFieldRefInput<$PrismaModel> | null
-    notIn?: string[] | ListStringFieldRefInput<$PrismaModel> | null
-    lt?: string | StringFieldRefInput<$PrismaModel>
-    lte?: string | StringFieldRefInput<$PrismaModel>
-    gt?: string | StringFieldRefInput<$PrismaModel>
-    gte?: string | StringFieldRefInput<$PrismaModel>
-    contains?: string | StringFieldRefInput<$PrismaModel>
-    startsWith?: string | StringFieldRefInput<$PrismaModel>
-    endsWith?: string | StringFieldRefInput<$PrismaModel>
-    mode?: QueryMode
-    not?: NestedStringNullableFilter<$PrismaModel> | string | null
   }
 
   export type DateTimeNullableFilter<$PrismaModel = never> = {
@@ -81974,24 +80911,6 @@ export namespace Prisma {
     createdAt?: SortOrder
     updatedAt?: SortOrder
     deletedAt?: SortOrder
-  }
-
-  export type StringNullableWithAggregatesFilter<$PrismaModel = never> = {
-    equals?: string | StringFieldRefInput<$PrismaModel> | null
-    in?: string[] | ListStringFieldRefInput<$PrismaModel> | null
-    notIn?: string[] | ListStringFieldRefInput<$PrismaModel> | null
-    lt?: string | StringFieldRefInput<$PrismaModel>
-    lte?: string | StringFieldRefInput<$PrismaModel>
-    gt?: string | StringFieldRefInput<$PrismaModel>
-    gte?: string | StringFieldRefInput<$PrismaModel>
-    contains?: string | StringFieldRefInput<$PrismaModel>
-    startsWith?: string | StringFieldRefInput<$PrismaModel>
-    endsWith?: string | StringFieldRefInput<$PrismaModel>
-    mode?: QueryMode
-    not?: NestedStringNullableWithAggregatesFilter<$PrismaModel> | string | null
-    _count?: NestedIntNullableFilter<$PrismaModel>
-    _min?: NestedStringNullableFilter<$PrismaModel>
-    _max?: NestedStringNullableFilter<$PrismaModel>
   }
 
   export type DateTimeNullableWithAggregatesFilter<$PrismaModel = never> = {
@@ -83773,6 +82692,16 @@ export namespace Prisma {
     not?: NestedEnumStoreStatusFilter<$PrismaModel> | $Enums.StoreStatus
   }
 
+  export type AdminStoreTermsAcceptanceListRelationFilter = {
+    every?: AdminStoreTermsAcceptanceWhereInput
+    some?: AdminStoreTermsAcceptanceWhereInput
+    none?: AdminStoreTermsAcceptanceWhereInput
+  }
+
+  export type AdminStoreTermsAcceptanceOrderByRelationAggregateInput = {
+    _count?: SortOrder
+  }
+
   export type StoreCountOrderByAggregateInput = {
     id?: SortOrder
     code?: SortOrder
@@ -84624,33 +83553,6 @@ export namespace Prisma {
     recipientCount?: SortOrder
   }
 
-  export type AdminMediaBlobCountOrderByAggregateInput = {
-    fileAssetId?: SortOrder
-    checksum?: SortOrder
-    dataUrl?: SortOrder
-    uploadedById?: SortOrder
-    uploadedByName?: SortOrder
-    createdAt?: SortOrder
-  }
-
-  export type AdminMediaBlobMaxOrderByAggregateInput = {
-    fileAssetId?: SortOrder
-    checksum?: SortOrder
-    dataUrl?: SortOrder
-    uploadedById?: SortOrder
-    uploadedByName?: SortOrder
-    createdAt?: SortOrder
-  }
-
-  export type AdminMediaBlobMinOrderByAggregateInput = {
-    fileAssetId?: SortOrder
-    checksum?: SortOrder
-    dataUrl?: SortOrder
-    uploadedById?: SortOrder
-    uploadedByName?: SortOrder
-    createdAt?: SortOrder
-  }
-
   export type AdminSettingsCountOrderByAggregateInput = {
     singletonKey?: SortOrder
     payload?: SortOrder
@@ -84667,30 +83569,14 @@ export namespace Prisma {
     updatedAt?: SortOrder
   }
 
-  export type BigIntNullableFilter<$PrismaModel = never> = {
-    equals?: bigint | number | BigIntFieldRefInput<$PrismaModel> | null
-    in?: bigint[] | number[] | ListBigIntFieldRefInput<$PrismaModel> | null
-    notIn?: bigint[] | number[] | ListBigIntFieldRefInput<$PrismaModel> | null
-    lt?: bigint | number | BigIntFieldRefInput<$PrismaModel>
-    lte?: bigint | number | BigIntFieldRefInput<$PrismaModel>
-    gt?: bigint | number | BigIntFieldRefInput<$PrismaModel>
-    gte?: bigint | number | BigIntFieldRefInput<$PrismaModel>
-    not?: NestedBigIntNullableFilter<$PrismaModel> | bigint | number | null
-  }
-
   export type AdminProductCatalogExtCountOrderByAggregateInput = {
     productId?: SortOrder
     brand?: SortOrder
     variant?: SortOrder
     packSize?: SortOrder
     mrpApplicable?: SortOrder
-    mrpPaise?: SortOrder
     attributes?: SortOrder
     updatedAt?: SortOrder
-  }
-
-  export type AdminProductCatalogExtAvgOrderByAggregateInput = {
-    mrpPaise?: SortOrder
   }
 
   export type AdminProductCatalogExtMaxOrderByAggregateInput = {
@@ -84699,7 +83585,6 @@ export namespace Prisma {
     variant?: SortOrder
     packSize?: SortOrder
     mrpApplicable?: SortOrder
-    mrpPaise?: SortOrder
     updatedAt?: SortOrder
   }
 
@@ -84709,28 +83594,7 @@ export namespace Prisma {
     variant?: SortOrder
     packSize?: SortOrder
     mrpApplicable?: SortOrder
-    mrpPaise?: SortOrder
     updatedAt?: SortOrder
-  }
-
-  export type AdminProductCatalogExtSumOrderByAggregateInput = {
-    mrpPaise?: SortOrder
-  }
-
-  export type BigIntNullableWithAggregatesFilter<$PrismaModel = never> = {
-    equals?: bigint | number | BigIntFieldRefInput<$PrismaModel> | null
-    in?: bigint[] | number[] | ListBigIntFieldRefInput<$PrismaModel> | null
-    notIn?: bigint[] | number[] | ListBigIntFieldRefInput<$PrismaModel> | null
-    lt?: bigint | number | BigIntFieldRefInput<$PrismaModel>
-    lte?: bigint | number | BigIntFieldRefInput<$PrismaModel>
-    gt?: bigint | number | BigIntFieldRefInput<$PrismaModel>
-    gte?: bigint | number | BigIntFieldRefInput<$PrismaModel>
-    not?: NestedBigIntNullableWithAggregatesFilter<$PrismaModel> | bigint | number | null
-    _count?: NestedIntNullableFilter<$PrismaModel>
-    _avg?: NestedFloatNullableFilter<$PrismaModel>
-    _sum?: NestedBigIntNullableFilter<$PrismaModel>
-    _min?: NestedBigIntNullableFilter<$PrismaModel>
-    _max?: NestedBigIntNullableFilter<$PrismaModel>
   }
 
   export type AdminServiceCatalogExtCountOrderByAggregateInput = {
@@ -84755,6 +83619,17 @@ export namespace Prisma {
     scope?: SortOrder
     conditions?: SortOrder
     updatedAt?: SortOrder
+  }
+
+  export type BigIntNullableFilter<$PrismaModel = never> = {
+    equals?: bigint | number | BigIntFieldRefInput<$PrismaModel> | null
+    in?: bigint[] | number[] | ListBigIntFieldRefInput<$PrismaModel> | null
+    notIn?: bigint[] | number[] | ListBigIntFieldRefInput<$PrismaModel> | null
+    lt?: bigint | number | BigIntFieldRefInput<$PrismaModel>
+    lte?: bigint | number | BigIntFieldRefInput<$PrismaModel>
+    gt?: bigint | number | BigIntFieldRefInput<$PrismaModel>
+    gte?: bigint | number | BigIntFieldRefInput<$PrismaModel>
+    not?: NestedBigIntNullableFilter<$PrismaModel> | bigint | number | null
   }
 
   export type AdminOfferingAuditHistoryCountOrderByAggregateInput = {
@@ -84824,14 +83699,20 @@ export namespace Prisma {
     newPricePaise?: SortOrder
   }
 
-  export type AdminStoreTermsAcceptanceListRelationFilter = {
-    every?: AdminStoreTermsAcceptanceWhereInput
-    some?: AdminStoreTermsAcceptanceWhereInput
-    none?: AdminStoreTermsAcceptanceWhereInput
-  }
-
-  export type AdminStoreTermsAcceptanceOrderByRelationAggregateInput = {
-    _count?: SortOrder
+  export type BigIntNullableWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: bigint | number | BigIntFieldRefInput<$PrismaModel> | null
+    in?: bigint[] | number[] | ListBigIntFieldRefInput<$PrismaModel> | null
+    notIn?: bigint[] | number[] | ListBigIntFieldRefInput<$PrismaModel> | null
+    lt?: bigint | number | BigIntFieldRefInput<$PrismaModel>
+    lte?: bigint | number | BigIntFieldRefInput<$PrismaModel>
+    gt?: bigint | number | BigIntFieldRefInput<$PrismaModel>
+    gte?: bigint | number | BigIntFieldRefInput<$PrismaModel>
+    not?: NestedBigIntNullableWithAggregatesFilter<$PrismaModel> | bigint | number | null
+    _count?: NestedIntNullableFilter<$PrismaModel>
+    _avg?: NestedFloatNullableFilter<$PrismaModel>
+    _sum?: NestedBigIntNullableFilter<$PrismaModel>
+    _min?: NestedBigIntNullableFilter<$PrismaModel>
+    _max?: NestedBigIntNullableFilter<$PrismaModel>
   }
 
   export type AdminStoreTermsVersionCountOrderByAggregateInput = {
@@ -85277,6 +84158,14 @@ export namespace Prisma {
     divide?: number
   }
 
+  export type NullableBytesFieldUpdateOperationsInput = {
+    set?: Bytes | null
+  }
+
+  export type NullableStringFieldUpdateOperationsInput = {
+    set?: string | null
+  }
+
   export type EnumFileVisibilityFieldUpdateOperationsInput = {
     set?: $Enums.FileVisibility
   }
@@ -85589,10 +84478,6 @@ export namespace Prisma {
     connectOrCreate?: StorePriceApprovalCreateOrConnectWithoutCustomerInput | StorePriceApprovalCreateOrConnectWithoutCustomerInput[]
     createMany?: StorePriceApprovalCreateManyCustomerInputEnvelope
     connect?: StorePriceApprovalWhereUniqueInput | StorePriceApprovalWhereUniqueInput[]
-  }
-
-  export type NullableStringFieldUpdateOperationsInput = {
-    set?: string | null
   }
 
   export type NullableDateTimeFieldUpdateOperationsInput = {
@@ -88372,6 +87257,13 @@ export namespace Prisma {
     connect?: StoreSourceChangeWhereUniqueInput | StoreSourceChangeWhereUniqueInput[]
   }
 
+  export type AdminStoreTermsAcceptanceCreateNestedManyWithoutStoreInput = {
+    create?: XOR<AdminStoreTermsAcceptanceCreateWithoutStoreInput, AdminStoreTermsAcceptanceUncheckedCreateWithoutStoreInput> | AdminStoreTermsAcceptanceCreateWithoutStoreInput[] | AdminStoreTermsAcceptanceUncheckedCreateWithoutStoreInput[]
+    connectOrCreate?: AdminStoreTermsAcceptanceCreateOrConnectWithoutStoreInput | AdminStoreTermsAcceptanceCreateOrConnectWithoutStoreInput[]
+    createMany?: AdminStoreTermsAcceptanceCreateManyStoreInputEnvelope
+    connect?: AdminStoreTermsAcceptanceWhereUniqueInput | AdminStoreTermsAcceptanceWhereUniqueInput[]
+  }
+
   export type CustomerStoreMembershipUncheckedCreateNestedManyWithoutStoreInput = {
     create?: XOR<CustomerStoreMembershipCreateWithoutStoreInput, CustomerStoreMembershipUncheckedCreateWithoutStoreInput> | CustomerStoreMembershipCreateWithoutStoreInput[] | CustomerStoreMembershipUncheckedCreateWithoutStoreInput[]
     connectOrCreate?: CustomerStoreMembershipCreateOrConnectWithoutStoreInput | CustomerStoreMembershipCreateOrConnectWithoutStoreInput[]
@@ -88447,6 +87339,13 @@ export namespace Prisma {
     connectOrCreate?: StoreSourceChangeCreateOrConnectWithoutNewStoreInput | StoreSourceChangeCreateOrConnectWithoutNewStoreInput[]
     createMany?: StoreSourceChangeCreateManyNewStoreInputEnvelope
     connect?: StoreSourceChangeWhereUniqueInput | StoreSourceChangeWhereUniqueInput[]
+  }
+
+  export type AdminStoreTermsAcceptanceUncheckedCreateNestedManyWithoutStoreInput = {
+    create?: XOR<AdminStoreTermsAcceptanceCreateWithoutStoreInput, AdminStoreTermsAcceptanceUncheckedCreateWithoutStoreInput> | AdminStoreTermsAcceptanceCreateWithoutStoreInput[] | AdminStoreTermsAcceptanceUncheckedCreateWithoutStoreInput[]
+    connectOrCreate?: AdminStoreTermsAcceptanceCreateOrConnectWithoutStoreInput | AdminStoreTermsAcceptanceCreateOrConnectWithoutStoreInput[]
+    createMany?: AdminStoreTermsAcceptanceCreateManyStoreInputEnvelope
+    connect?: AdminStoreTermsAcceptanceWhereUniqueInput | AdminStoreTermsAcceptanceWhereUniqueInput[]
   }
 
   export type EnumStoreStatusFieldUpdateOperationsInput = {
@@ -88607,6 +87506,20 @@ export namespace Prisma {
     deleteMany?: StoreSourceChangeScalarWhereInput | StoreSourceChangeScalarWhereInput[]
   }
 
+  export type AdminStoreTermsAcceptanceUpdateManyWithoutStoreNestedInput = {
+    create?: XOR<AdminStoreTermsAcceptanceCreateWithoutStoreInput, AdminStoreTermsAcceptanceUncheckedCreateWithoutStoreInput> | AdminStoreTermsAcceptanceCreateWithoutStoreInput[] | AdminStoreTermsAcceptanceUncheckedCreateWithoutStoreInput[]
+    connectOrCreate?: AdminStoreTermsAcceptanceCreateOrConnectWithoutStoreInput | AdminStoreTermsAcceptanceCreateOrConnectWithoutStoreInput[]
+    upsert?: AdminStoreTermsAcceptanceUpsertWithWhereUniqueWithoutStoreInput | AdminStoreTermsAcceptanceUpsertWithWhereUniqueWithoutStoreInput[]
+    createMany?: AdminStoreTermsAcceptanceCreateManyStoreInputEnvelope
+    set?: AdminStoreTermsAcceptanceWhereUniqueInput | AdminStoreTermsAcceptanceWhereUniqueInput[]
+    disconnect?: AdminStoreTermsAcceptanceWhereUniqueInput | AdminStoreTermsAcceptanceWhereUniqueInput[]
+    delete?: AdminStoreTermsAcceptanceWhereUniqueInput | AdminStoreTermsAcceptanceWhereUniqueInput[]
+    connect?: AdminStoreTermsAcceptanceWhereUniqueInput | AdminStoreTermsAcceptanceWhereUniqueInput[]
+    update?: AdminStoreTermsAcceptanceUpdateWithWhereUniqueWithoutStoreInput | AdminStoreTermsAcceptanceUpdateWithWhereUniqueWithoutStoreInput[]
+    updateMany?: AdminStoreTermsAcceptanceUpdateManyWithWhereWithoutStoreInput | AdminStoreTermsAcceptanceUpdateManyWithWhereWithoutStoreInput[]
+    deleteMany?: AdminStoreTermsAcceptanceScalarWhereInput | AdminStoreTermsAcceptanceScalarWhereInput[]
+  }
+
   export type CustomerStoreMembershipUncheckedUpdateManyWithoutStoreNestedInput = {
     create?: XOR<CustomerStoreMembershipCreateWithoutStoreInput, CustomerStoreMembershipUncheckedCreateWithoutStoreInput> | CustomerStoreMembershipCreateWithoutStoreInput[] | CustomerStoreMembershipUncheckedCreateWithoutStoreInput[]
     connectOrCreate?: CustomerStoreMembershipCreateOrConnectWithoutStoreInput | CustomerStoreMembershipCreateOrConnectWithoutStoreInput[]
@@ -88759,6 +87672,20 @@ export namespace Prisma {
     update?: StoreSourceChangeUpdateWithWhereUniqueWithoutNewStoreInput | StoreSourceChangeUpdateWithWhereUniqueWithoutNewStoreInput[]
     updateMany?: StoreSourceChangeUpdateManyWithWhereWithoutNewStoreInput | StoreSourceChangeUpdateManyWithWhereWithoutNewStoreInput[]
     deleteMany?: StoreSourceChangeScalarWhereInput | StoreSourceChangeScalarWhereInput[]
+  }
+
+  export type AdminStoreTermsAcceptanceUncheckedUpdateManyWithoutStoreNestedInput = {
+    create?: XOR<AdminStoreTermsAcceptanceCreateWithoutStoreInput, AdminStoreTermsAcceptanceUncheckedCreateWithoutStoreInput> | AdminStoreTermsAcceptanceCreateWithoutStoreInput[] | AdminStoreTermsAcceptanceUncheckedCreateWithoutStoreInput[]
+    connectOrCreate?: AdminStoreTermsAcceptanceCreateOrConnectWithoutStoreInput | AdminStoreTermsAcceptanceCreateOrConnectWithoutStoreInput[]
+    upsert?: AdminStoreTermsAcceptanceUpsertWithWhereUniqueWithoutStoreInput | AdminStoreTermsAcceptanceUpsertWithWhereUniqueWithoutStoreInput[]
+    createMany?: AdminStoreTermsAcceptanceCreateManyStoreInputEnvelope
+    set?: AdminStoreTermsAcceptanceWhereUniqueInput | AdminStoreTermsAcceptanceWhereUniqueInput[]
+    disconnect?: AdminStoreTermsAcceptanceWhereUniqueInput | AdminStoreTermsAcceptanceWhereUniqueInput[]
+    delete?: AdminStoreTermsAcceptanceWhereUniqueInput | AdminStoreTermsAcceptanceWhereUniqueInput[]
+    connect?: AdminStoreTermsAcceptanceWhereUniqueInput | AdminStoreTermsAcceptanceWhereUniqueInput[]
+    update?: AdminStoreTermsAcceptanceUpdateWithWhereUniqueWithoutStoreInput | AdminStoreTermsAcceptanceUpdateWithWhereUniqueWithoutStoreInput[]
+    updateMany?: AdminStoreTermsAcceptanceUpdateManyWithWhereWithoutStoreInput | AdminStoreTermsAcceptanceUpdateManyWithWhereWithoutStoreInput[]
+    deleteMany?: AdminStoreTermsAcceptanceScalarWhereInput | AdminStoreTermsAcceptanceScalarWhereInput[]
   }
 
   export type CustomerCreateNestedOneWithoutStoreMembershipsInput = {
@@ -89701,10 +88628,24 @@ export namespace Prisma {
     deleteMany?: AdminStoreTermsAcceptanceScalarWhereInput | AdminStoreTermsAcceptanceScalarWhereInput[]
   }
 
+  export type StoreCreateNestedOneWithoutTermsAcceptancesInput = {
+    create?: XOR<StoreCreateWithoutTermsAcceptancesInput, StoreUncheckedCreateWithoutTermsAcceptancesInput>
+    connectOrCreate?: StoreCreateOrConnectWithoutTermsAcceptancesInput
+    connect?: StoreWhereUniqueInput
+  }
+
   export type AdminStoreTermsVersionCreateNestedOneWithoutAcceptancesInput = {
     create?: XOR<AdminStoreTermsVersionCreateWithoutAcceptancesInput, AdminStoreTermsVersionUncheckedCreateWithoutAcceptancesInput>
     connectOrCreate?: AdminStoreTermsVersionCreateOrConnectWithoutAcceptancesInput
     connect?: AdminStoreTermsVersionWhereUniqueInput
+  }
+
+  export type StoreUpdateOneRequiredWithoutTermsAcceptancesNestedInput = {
+    create?: XOR<StoreCreateWithoutTermsAcceptancesInput, StoreUncheckedCreateWithoutTermsAcceptancesInput>
+    connectOrCreate?: StoreCreateOrConnectWithoutTermsAcceptancesInput
+    upsert?: StoreUpsertWithoutTermsAcceptancesInput
+    connect?: StoreWhereUniqueInput
+    update?: XOR<XOR<StoreUpdateToOneWithWhereWithoutTermsAcceptancesInput, StoreUpdateWithoutTermsAcceptancesInput>, StoreUncheckedUpdateWithoutTermsAcceptancesInput>
   }
 
   export type AdminStoreTermsVersionUpdateOneRequiredWithoutAcceptancesNestedInput = {
@@ -89768,6 +88709,27 @@ export namespace Prisma {
     gt?: number | IntFieldRefInput<$PrismaModel>
     gte?: number | IntFieldRefInput<$PrismaModel>
     not?: NestedIntNullableFilter<$PrismaModel> | number | null
+  }
+
+  export type NestedBytesNullableFilter<$PrismaModel = never> = {
+    equals?: Bytes | BytesFieldRefInput<$PrismaModel> | null
+    in?: Bytes[] | ListBytesFieldRefInput<$PrismaModel> | null
+    notIn?: Bytes[] | ListBytesFieldRefInput<$PrismaModel> | null
+    not?: NestedBytesNullableFilter<$PrismaModel> | Bytes | null
+  }
+
+  export type NestedStringNullableFilter<$PrismaModel = never> = {
+    equals?: string | StringFieldRefInput<$PrismaModel> | null
+    in?: string[] | ListStringFieldRefInput<$PrismaModel> | null
+    notIn?: string[] | ListStringFieldRefInput<$PrismaModel> | null
+    lt?: string | StringFieldRefInput<$PrismaModel>
+    lte?: string | StringFieldRefInput<$PrismaModel>
+    gt?: string | StringFieldRefInput<$PrismaModel>
+    gte?: string | StringFieldRefInput<$PrismaModel>
+    contains?: string | StringFieldRefInput<$PrismaModel>
+    startsWith?: string | StringFieldRefInput<$PrismaModel>
+    endsWith?: string | StringFieldRefInput<$PrismaModel>
+    not?: NestedStringNullableFilter<$PrismaModel> | string | null
   }
 
   export type NestedEnumFileVisibilityFilter<$PrismaModel = never> = {
@@ -89873,6 +88835,33 @@ export namespace Prisma {
     not?: NestedFloatNullableFilter<$PrismaModel> | number | null
   }
 
+  export type NestedBytesNullableWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: Bytes | BytesFieldRefInput<$PrismaModel> | null
+    in?: Bytes[] | ListBytesFieldRefInput<$PrismaModel> | null
+    notIn?: Bytes[] | ListBytesFieldRefInput<$PrismaModel> | null
+    not?: NestedBytesNullableWithAggregatesFilter<$PrismaModel> | Bytes | null
+    _count?: NestedIntNullableFilter<$PrismaModel>
+    _min?: NestedBytesNullableFilter<$PrismaModel>
+    _max?: NestedBytesNullableFilter<$PrismaModel>
+  }
+
+  export type NestedStringNullableWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: string | StringFieldRefInput<$PrismaModel> | null
+    in?: string[] | ListStringFieldRefInput<$PrismaModel> | null
+    notIn?: string[] | ListStringFieldRefInput<$PrismaModel> | null
+    lt?: string | StringFieldRefInput<$PrismaModel>
+    lte?: string | StringFieldRefInput<$PrismaModel>
+    gt?: string | StringFieldRefInput<$PrismaModel>
+    gte?: string | StringFieldRefInput<$PrismaModel>
+    contains?: string | StringFieldRefInput<$PrismaModel>
+    startsWith?: string | StringFieldRefInput<$PrismaModel>
+    endsWith?: string | StringFieldRefInput<$PrismaModel>
+    not?: NestedStringNullableWithAggregatesFilter<$PrismaModel> | string | null
+    _count?: NestedIntNullableFilter<$PrismaModel>
+    _min?: NestedStringNullableFilter<$PrismaModel>
+    _max?: NestedStringNullableFilter<$PrismaModel>
+  }
+
   export type NestedEnumFileVisibilityWithAggregatesFilter<$PrismaModel = never> = {
     equals?: $Enums.FileVisibility | EnumFileVisibilityFieldRefInput<$PrismaModel>
     in?: $Enums.FileVisibility[] | ListEnumFileVisibilityFieldRefInput<$PrismaModel>
@@ -89897,20 +88886,6 @@ export namespace Prisma {
     _max?: NestedDateTimeFilter<$PrismaModel>
   }
 
-  export type NestedStringNullableFilter<$PrismaModel = never> = {
-    equals?: string | StringFieldRefInput<$PrismaModel> | null
-    in?: string[] | ListStringFieldRefInput<$PrismaModel> | null
-    notIn?: string[] | ListStringFieldRefInput<$PrismaModel> | null
-    lt?: string | StringFieldRefInput<$PrismaModel>
-    lte?: string | StringFieldRefInput<$PrismaModel>
-    gt?: string | StringFieldRefInput<$PrismaModel>
-    gte?: string | StringFieldRefInput<$PrismaModel>
-    contains?: string | StringFieldRefInput<$PrismaModel>
-    startsWith?: string | StringFieldRefInput<$PrismaModel>
-    endsWith?: string | StringFieldRefInput<$PrismaModel>
-    not?: NestedStringNullableFilter<$PrismaModel> | string | null
-  }
-
   export type NestedDateTimeNullableFilter<$PrismaModel = never> = {
     equals?: Date | string | DateTimeFieldRefInput<$PrismaModel> | null
     in?: Date[] | string[] | ListDateTimeFieldRefInput<$PrismaModel> | null
@@ -89920,23 +88895,6 @@ export namespace Prisma {
     gt?: Date | string | DateTimeFieldRefInput<$PrismaModel>
     gte?: Date | string | DateTimeFieldRefInput<$PrismaModel>
     not?: NestedDateTimeNullableFilter<$PrismaModel> | Date | string | null
-  }
-
-  export type NestedStringNullableWithAggregatesFilter<$PrismaModel = never> = {
-    equals?: string | StringFieldRefInput<$PrismaModel> | null
-    in?: string[] | ListStringFieldRefInput<$PrismaModel> | null
-    notIn?: string[] | ListStringFieldRefInput<$PrismaModel> | null
-    lt?: string | StringFieldRefInput<$PrismaModel>
-    lte?: string | StringFieldRefInput<$PrismaModel>
-    gt?: string | StringFieldRefInput<$PrismaModel>
-    gte?: string | StringFieldRefInput<$PrismaModel>
-    contains?: string | StringFieldRefInput<$PrismaModel>
-    startsWith?: string | StringFieldRefInput<$PrismaModel>
-    endsWith?: string | StringFieldRefInput<$PrismaModel>
-    not?: NestedStringNullableWithAggregatesFilter<$PrismaModel> | string | null
-    _count?: NestedIntNullableFilter<$PrismaModel>
-    _min?: NestedStringNullableFilter<$PrismaModel>
-    _max?: NestedStringNullableFilter<$PrismaModel>
   }
 
   export type NestedDateTimeNullableWithAggregatesFilter<$PrismaModel = never> = {
@@ -92161,6 +91119,11 @@ export namespace Prisma {
     sizeBytes: number
     width?: number | null
     height?: number | null
+    data?: Bytes | null
+    checksumSha256?: string | null
+    createdByAdminId?: string | null
+    migrationStatus?: string | null
+    migrationNote?: string | null
     visibility?: $Enums.FileVisibility
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -92179,6 +91142,11 @@ export namespace Prisma {
     sizeBytes: number
     width?: number | null
     height?: number | null
+    data?: Bytes | null
+    checksumSha256?: string | null
+    createdByAdminId?: string | null
+    migrationStatus?: string | null
+    migrationNote?: string | null
     visibility?: $Enums.FileVisibility
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -92321,6 +91289,11 @@ export namespace Prisma {
     sizeBytes?: IntFieldUpdateOperationsInput | number
     width?: NullableIntFieldUpdateOperationsInput | number | null
     height?: NullableIntFieldUpdateOperationsInput | number | null
+    data?: NullableBytesFieldUpdateOperationsInput | Bytes | null
+    checksumSha256?: NullableStringFieldUpdateOperationsInput | string | null
+    createdByAdminId?: NullableStringFieldUpdateOperationsInput | string | null
+    migrationStatus?: NullableStringFieldUpdateOperationsInput | string | null
+    migrationNote?: NullableStringFieldUpdateOperationsInput | string | null
     visibility?: EnumFileVisibilityFieldUpdateOperationsInput | $Enums.FileVisibility
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -92339,6 +91312,11 @@ export namespace Prisma {
     sizeBytes?: IntFieldUpdateOperationsInput | number
     width?: NullableIntFieldUpdateOperationsInput | number | null
     height?: NullableIntFieldUpdateOperationsInput | number | null
+    data?: NullableBytesFieldUpdateOperationsInput | Bytes | null
+    checksumSha256?: NullableStringFieldUpdateOperationsInput | string | null
+    createdByAdminId?: NullableStringFieldUpdateOperationsInput | string | null
+    migrationStatus?: NullableStringFieldUpdateOperationsInput | string | null
+    migrationNote?: NullableStringFieldUpdateOperationsInput | string | null
     visibility?: EnumFileVisibilityFieldUpdateOperationsInput | $Enums.FileVisibility
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -92824,6 +91802,11 @@ export namespace Prisma {
     sizeBytes: number
     width?: number | null
     height?: number | null
+    data?: Bytes | null
+    checksumSha256?: string | null
+    createdByAdminId?: string | null
+    migrationStatus?: string | null
+    migrationNote?: string | null
     visibility?: $Enums.FileVisibility
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -92842,6 +91825,11 @@ export namespace Prisma {
     sizeBytes: number
     width?: number | null
     height?: number | null
+    data?: Bytes | null
+    checksumSha256?: string | null
+    createdByAdminId?: string | null
+    migrationStatus?: string | null
+    migrationNote?: string | null
     visibility?: $Enums.FileVisibility
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -92925,6 +91913,11 @@ export namespace Prisma {
     sizeBytes?: IntFieldUpdateOperationsInput | number
     width?: NullableIntFieldUpdateOperationsInput | number | null
     height?: NullableIntFieldUpdateOperationsInput | number | null
+    data?: NullableBytesFieldUpdateOperationsInput | Bytes | null
+    checksumSha256?: NullableStringFieldUpdateOperationsInput | string | null
+    createdByAdminId?: NullableStringFieldUpdateOperationsInput | string | null
+    migrationStatus?: NullableStringFieldUpdateOperationsInput | string | null
+    migrationNote?: NullableStringFieldUpdateOperationsInput | string | null
     visibility?: EnumFileVisibilityFieldUpdateOperationsInput | $Enums.FileVisibility
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -92943,6 +91936,11 @@ export namespace Prisma {
     sizeBytes?: IntFieldUpdateOperationsInput | number
     width?: NullableIntFieldUpdateOperationsInput | number | null
     height?: NullableIntFieldUpdateOperationsInput | number | null
+    data?: NullableBytesFieldUpdateOperationsInput | Bytes | null
+    checksumSha256?: NullableStringFieldUpdateOperationsInput | string | null
+    createdByAdminId?: NullableStringFieldUpdateOperationsInput | string | null
+    migrationStatus?: NullableStringFieldUpdateOperationsInput | string | null
+    migrationNote?: NullableStringFieldUpdateOperationsInput | string | null
     visibility?: EnumFileVisibilityFieldUpdateOperationsInput | $Enums.FileVisibility
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -93099,6 +92097,7 @@ export namespace Prisma {
     proposedStorePriceApprovals?: StorePriceApprovalCreateNestedManyWithoutProposedStoreInput
     previousStoreSourceChanges?: StoreSourceChangeCreateNestedManyWithoutPreviousStoreInput
     newStoreSourceChanges?: StoreSourceChangeCreateNestedManyWithoutNewStoreInput
+    termsAcceptances?: AdminStoreTermsAcceptanceCreateNestedManyWithoutStoreInput
   }
 
   export type StoreUncheckedCreateWithoutBookingsInput = {
@@ -93120,6 +92119,7 @@ export namespace Prisma {
     proposedStorePriceApprovals?: StorePriceApprovalUncheckedCreateNestedManyWithoutProposedStoreInput
     previousStoreSourceChanges?: StoreSourceChangeUncheckedCreateNestedManyWithoutPreviousStoreInput
     newStoreSourceChanges?: StoreSourceChangeUncheckedCreateNestedManyWithoutNewStoreInput
+    termsAcceptances?: AdminStoreTermsAcceptanceUncheckedCreateNestedManyWithoutStoreInput
   }
 
   export type StoreCreateOrConnectWithoutBookingsInput = {
@@ -93463,6 +92463,7 @@ export namespace Prisma {
     proposedStorePriceApprovals?: StorePriceApprovalUpdateManyWithoutProposedStoreNestedInput
     previousStoreSourceChanges?: StoreSourceChangeUpdateManyWithoutPreviousStoreNestedInput
     newStoreSourceChanges?: StoreSourceChangeUpdateManyWithoutNewStoreNestedInput
+    termsAcceptances?: AdminStoreTermsAcceptanceUpdateManyWithoutStoreNestedInput
   }
 
   export type StoreUncheckedUpdateWithoutBookingsInput = {
@@ -93484,6 +92485,7 @@ export namespace Prisma {
     proposedStorePriceApprovals?: StorePriceApprovalUncheckedUpdateManyWithoutProposedStoreNestedInput
     previousStoreSourceChanges?: StoreSourceChangeUncheckedUpdateManyWithoutPreviousStoreNestedInput
     newStoreSourceChanges?: StoreSourceChangeUncheckedUpdateManyWithoutNewStoreNestedInput
+    termsAcceptances?: AdminStoreTermsAcceptanceUncheckedUpdateManyWithoutStoreNestedInput
   }
 
   export type StoreServiceOfferingUpsertWithoutBookingsInput = {
@@ -93727,6 +92729,11 @@ export namespace Prisma {
     sizeBytes: number
     width?: number | null
     height?: number | null
+    data?: Bytes | null
+    checksumSha256?: string | null
+    createdByAdminId?: string | null
+    migrationStatus?: string | null
+    migrationNote?: string | null
     visibility?: $Enums.FileVisibility
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -93745,6 +92752,11 @@ export namespace Prisma {
     sizeBytes: number
     width?: number | null
     height?: number | null
+    data?: Bytes | null
+    checksumSha256?: string | null
+    createdByAdminId?: string | null
+    migrationStatus?: string | null
+    migrationNote?: string | null
     visibility?: $Enums.FileVisibility
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -93901,6 +92913,11 @@ export namespace Prisma {
     sizeBytes?: IntFieldUpdateOperationsInput | number
     width?: NullableIntFieldUpdateOperationsInput | number | null
     height?: NullableIntFieldUpdateOperationsInput | number | null
+    data?: NullableBytesFieldUpdateOperationsInput | Bytes | null
+    checksumSha256?: NullableStringFieldUpdateOperationsInput | string | null
+    createdByAdminId?: NullableStringFieldUpdateOperationsInput | string | null
+    migrationStatus?: NullableStringFieldUpdateOperationsInput | string | null
+    migrationNote?: NullableStringFieldUpdateOperationsInput | string | null
     visibility?: EnumFileVisibilityFieldUpdateOperationsInput | $Enums.FileVisibility
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -93919,6 +92936,11 @@ export namespace Prisma {
     sizeBytes?: IntFieldUpdateOperationsInput | number
     width?: NullableIntFieldUpdateOperationsInput | number | null
     height?: NullableIntFieldUpdateOperationsInput | number | null
+    data?: NullableBytesFieldUpdateOperationsInput | Bytes | null
+    checksumSha256?: NullableStringFieldUpdateOperationsInput | string | null
+    createdByAdminId?: NullableStringFieldUpdateOperationsInput | string | null
+    migrationStatus?: NullableStringFieldUpdateOperationsInput | string | null
+    migrationNote?: NullableStringFieldUpdateOperationsInput | string | null
     visibility?: EnumFileVisibilityFieldUpdateOperationsInput | $Enums.FileVisibility
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -94512,6 +93534,11 @@ export namespace Prisma {
     sizeBytes: number
     width?: number | null
     height?: number | null
+    data?: Bytes | null
+    checksumSha256?: string | null
+    createdByAdminId?: string | null
+    migrationStatus?: string | null
+    migrationNote?: string | null
     visibility?: $Enums.FileVisibility
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -94530,6 +93557,11 @@ export namespace Prisma {
     sizeBytes: number
     width?: number | null
     height?: number | null
+    data?: Bytes | null
+    checksumSha256?: string | null
+    createdByAdminId?: string | null
+    migrationStatus?: string | null
+    migrationNote?: string | null
     visibility?: $Enums.FileVisibility
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -94627,6 +93659,11 @@ export namespace Prisma {
     sizeBytes?: IntFieldUpdateOperationsInput | number
     width?: NullableIntFieldUpdateOperationsInput | number | null
     height?: NullableIntFieldUpdateOperationsInput | number | null
+    data?: NullableBytesFieldUpdateOperationsInput | Bytes | null
+    checksumSha256?: NullableStringFieldUpdateOperationsInput | string | null
+    createdByAdminId?: NullableStringFieldUpdateOperationsInput | string | null
+    migrationStatus?: NullableStringFieldUpdateOperationsInput | string | null
+    migrationNote?: NullableStringFieldUpdateOperationsInput | string | null
     visibility?: EnumFileVisibilityFieldUpdateOperationsInput | $Enums.FileVisibility
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -94645,6 +93682,11 @@ export namespace Prisma {
     sizeBytes?: IntFieldUpdateOperationsInput | number
     width?: NullableIntFieldUpdateOperationsInput | number | null
     height?: NullableIntFieldUpdateOperationsInput | number | null
+    data?: NullableBytesFieldUpdateOperationsInput | Bytes | null
+    checksumSha256?: NullableStringFieldUpdateOperationsInput | string | null
+    createdByAdminId?: NullableStringFieldUpdateOperationsInput | string | null
+    migrationStatus?: NullableStringFieldUpdateOperationsInput | string | null
+    migrationNote?: NullableStringFieldUpdateOperationsInput | string | null
     visibility?: EnumFileVisibilityFieldUpdateOperationsInput | $Enums.FileVisibility
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -94815,6 +93857,7 @@ export namespace Prisma {
     proposedStorePriceApprovals?: StorePriceApprovalCreateNestedManyWithoutProposedStoreInput
     previousStoreSourceChanges?: StoreSourceChangeCreateNestedManyWithoutPreviousStoreInput
     newStoreSourceChanges?: StoreSourceChangeCreateNestedManyWithoutNewStoreInput
+    termsAcceptances?: AdminStoreTermsAcceptanceCreateNestedManyWithoutStoreInput
   }
 
   export type StoreUncheckedCreateWithoutPreferredRecurringOrdersInput = {
@@ -94836,6 +93879,7 @@ export namespace Prisma {
     proposedStorePriceApprovals?: StorePriceApprovalUncheckedCreateNestedManyWithoutProposedStoreInput
     previousStoreSourceChanges?: StoreSourceChangeUncheckedCreateNestedManyWithoutPreviousStoreInput
     newStoreSourceChanges?: StoreSourceChangeUncheckedCreateNestedManyWithoutNewStoreInput
+    termsAcceptances?: AdminStoreTermsAcceptanceUncheckedCreateNestedManyWithoutStoreInput
   }
 
   export type StoreCreateOrConnectWithoutPreferredRecurringOrdersInput = {
@@ -95209,6 +94253,7 @@ export namespace Prisma {
     proposedStorePriceApprovals?: StorePriceApprovalUpdateManyWithoutProposedStoreNestedInput
     previousStoreSourceChanges?: StoreSourceChangeUpdateManyWithoutPreviousStoreNestedInput
     newStoreSourceChanges?: StoreSourceChangeUpdateManyWithoutNewStoreNestedInput
+    termsAcceptances?: AdminStoreTermsAcceptanceUpdateManyWithoutStoreNestedInput
   }
 
   export type StoreUncheckedUpdateWithoutPreferredRecurringOrdersInput = {
@@ -95230,6 +94275,7 @@ export namespace Prisma {
     proposedStorePriceApprovals?: StorePriceApprovalUncheckedUpdateManyWithoutProposedStoreNestedInput
     previousStoreSourceChanges?: StoreSourceChangeUncheckedUpdateManyWithoutPreviousStoreNestedInput
     newStoreSourceChanges?: StoreSourceChangeUncheckedUpdateManyWithoutNewStoreNestedInput
+    termsAcceptances?: AdminStoreTermsAcceptanceUncheckedUpdateManyWithoutStoreNestedInput
   }
 
   export type StoreProductOfferingUpsertWithoutPreferredRecurringOrdersInput = {
@@ -95762,6 +94808,7 @@ export namespace Prisma {
     proposedStorePriceApprovals?: StorePriceApprovalCreateNestedManyWithoutProposedStoreInput
     previousStoreSourceChanges?: StoreSourceChangeCreateNestedManyWithoutPreviousStoreInput
     newStoreSourceChanges?: StoreSourceChangeCreateNestedManyWithoutNewStoreInput
+    termsAcceptances?: AdminStoreTermsAcceptanceCreateNestedManyWithoutStoreInput
   }
 
   export type StoreUncheckedCreateWithoutPurchasesInput = {
@@ -95783,6 +94830,7 @@ export namespace Prisma {
     proposedStorePriceApprovals?: StorePriceApprovalUncheckedCreateNestedManyWithoutProposedStoreInput
     previousStoreSourceChanges?: StoreSourceChangeUncheckedCreateNestedManyWithoutPreviousStoreInput
     newStoreSourceChanges?: StoreSourceChangeUncheckedCreateNestedManyWithoutNewStoreInput
+    termsAcceptances?: AdminStoreTermsAcceptanceUncheckedCreateNestedManyWithoutStoreInput
   }
 
   export type StoreCreateOrConnectWithoutPurchasesInput = {
@@ -96209,6 +95257,7 @@ export namespace Prisma {
     proposedStorePriceApprovals?: StorePriceApprovalUpdateManyWithoutProposedStoreNestedInput
     previousStoreSourceChanges?: StoreSourceChangeUpdateManyWithoutPreviousStoreNestedInput
     newStoreSourceChanges?: StoreSourceChangeUpdateManyWithoutNewStoreNestedInput
+    termsAcceptances?: AdminStoreTermsAcceptanceUpdateManyWithoutStoreNestedInput
   }
 
   export type StoreUncheckedUpdateWithoutPurchasesInput = {
@@ -96230,6 +95279,7 @@ export namespace Prisma {
     proposedStorePriceApprovals?: StorePriceApprovalUncheckedUpdateManyWithoutProposedStoreNestedInput
     previousStoreSourceChanges?: StoreSourceChangeUncheckedUpdateManyWithoutPreviousStoreNestedInput
     newStoreSourceChanges?: StoreSourceChangeUncheckedUpdateManyWithoutNewStoreNestedInput
+    termsAcceptances?: AdminStoreTermsAcceptanceUncheckedUpdateManyWithoutStoreNestedInput
   }
 
   export type StoreProductOfferingUpsertWithoutPurchasesInput = {
@@ -96469,6 +95519,11 @@ export namespace Prisma {
     sizeBytes: number
     width?: number | null
     height?: number | null
+    data?: Bytes | null
+    checksumSha256?: string | null
+    createdByAdminId?: string | null
+    migrationStatus?: string | null
+    migrationNote?: string | null
     visibility?: $Enums.FileVisibility
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -96487,6 +95542,11 @@ export namespace Prisma {
     sizeBytes: number
     width?: number | null
     height?: number | null
+    data?: Bytes | null
+    checksumSha256?: string | null
+    createdByAdminId?: string | null
+    migrationStatus?: string | null
+    migrationNote?: string | null
     visibility?: $Enums.FileVisibility
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -96635,6 +95695,11 @@ export namespace Prisma {
     sizeBytes?: IntFieldUpdateOperationsInput | number
     width?: NullableIntFieldUpdateOperationsInput | number | null
     height?: NullableIntFieldUpdateOperationsInput | number | null
+    data?: NullableBytesFieldUpdateOperationsInput | Bytes | null
+    checksumSha256?: NullableStringFieldUpdateOperationsInput | string | null
+    createdByAdminId?: NullableStringFieldUpdateOperationsInput | string | null
+    migrationStatus?: NullableStringFieldUpdateOperationsInput | string | null
+    migrationNote?: NullableStringFieldUpdateOperationsInput | string | null
     visibility?: EnumFileVisibilityFieldUpdateOperationsInput | $Enums.FileVisibility
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -96653,6 +95718,11 @@ export namespace Prisma {
     sizeBytes?: IntFieldUpdateOperationsInput | number
     width?: NullableIntFieldUpdateOperationsInput | number | null
     height?: NullableIntFieldUpdateOperationsInput | number | null
+    data?: NullableBytesFieldUpdateOperationsInput | Bytes | null
+    checksumSha256?: NullableStringFieldUpdateOperationsInput | string | null
+    createdByAdminId?: NullableStringFieldUpdateOperationsInput | string | null
+    migrationStatus?: NullableStringFieldUpdateOperationsInput | string | null
+    migrationNote?: NullableStringFieldUpdateOperationsInput | string | null
     visibility?: EnumFileVisibilityFieldUpdateOperationsInput | $Enums.FileVisibility
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -97471,6 +96541,11 @@ export namespace Prisma {
     sizeBytes: number
     width?: number | null
     height?: number | null
+    data?: Bytes | null
+    checksumSha256?: string | null
+    createdByAdminId?: string | null
+    migrationStatus?: string | null
+    migrationNote?: string | null
     visibility?: $Enums.FileVisibility
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -97489,6 +96564,11 @@ export namespace Prisma {
     sizeBytes: number
     width?: number | null
     height?: number | null
+    data?: Bytes | null
+    checksumSha256?: string | null
+    createdByAdminId?: string | null
+    migrationStatus?: string | null
+    migrationNote?: string | null
     visibility?: $Enums.FileVisibility
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -97730,6 +96810,11 @@ export namespace Prisma {
     sizeBytes?: IntFieldUpdateOperationsInput | number
     width?: NullableIntFieldUpdateOperationsInput | number | null
     height?: NullableIntFieldUpdateOperationsInput | number | null
+    data?: NullableBytesFieldUpdateOperationsInput | Bytes | null
+    checksumSha256?: NullableStringFieldUpdateOperationsInput | string | null
+    createdByAdminId?: NullableStringFieldUpdateOperationsInput | string | null
+    migrationStatus?: NullableStringFieldUpdateOperationsInput | string | null
+    migrationNote?: NullableStringFieldUpdateOperationsInput | string | null
     visibility?: EnumFileVisibilityFieldUpdateOperationsInput | $Enums.FileVisibility
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -97748,6 +96833,11 @@ export namespace Prisma {
     sizeBytes?: IntFieldUpdateOperationsInput | number
     width?: NullableIntFieldUpdateOperationsInput | number | null
     height?: NullableIntFieldUpdateOperationsInput | number | null
+    data?: NullableBytesFieldUpdateOperationsInput | Bytes | null
+    checksumSha256?: NullableStringFieldUpdateOperationsInput | string | null
+    createdByAdminId?: NullableStringFieldUpdateOperationsInput | string | null
+    migrationStatus?: NullableStringFieldUpdateOperationsInput | string | null
+    migrationNote?: NullableStringFieldUpdateOperationsInput | string | null
     visibility?: EnumFileVisibilityFieldUpdateOperationsInput | $Enums.FileVisibility
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -99027,6 +98117,46 @@ export namespace Prisma {
     skipDuplicates?: boolean
   }
 
+  export type AdminStoreTermsAcceptanceCreateWithoutStoreInput = {
+    id?: string
+    termsVersionCodeSnapshot: string
+    termsChecksumSnapshot: string
+    authorizedPersonName: string
+    authorizedPersonRole?: string | null
+    acceptedManually?: boolean
+    acceptanceMethod?: string
+    acceptedAt?: Date | string
+    recordedByAdminId: string
+    recordedByAdminName: string
+    remarks?: string | null
+    termsVersion: AdminStoreTermsVersionCreateNestedOneWithoutAcceptancesInput
+  }
+
+  export type AdminStoreTermsAcceptanceUncheckedCreateWithoutStoreInput = {
+    id?: string
+    termsVersionId: string
+    termsVersionCodeSnapshot: string
+    termsChecksumSnapshot: string
+    authorizedPersonName: string
+    authorizedPersonRole?: string | null
+    acceptedManually?: boolean
+    acceptanceMethod?: string
+    acceptedAt?: Date | string
+    recordedByAdminId: string
+    recordedByAdminName: string
+    remarks?: string | null
+  }
+
+  export type AdminStoreTermsAcceptanceCreateOrConnectWithoutStoreInput = {
+    where: AdminStoreTermsAcceptanceWhereUniqueInput
+    create: XOR<AdminStoreTermsAcceptanceCreateWithoutStoreInput, AdminStoreTermsAcceptanceUncheckedCreateWithoutStoreInput>
+  }
+
+  export type AdminStoreTermsAcceptanceCreateManyStoreInputEnvelope = {
+    data: AdminStoreTermsAcceptanceCreateManyStoreInput | AdminStoreTermsAcceptanceCreateManyStoreInput[]
+    skipDuplicates?: boolean
+  }
+
   export type CustomerStoreMembershipUpsertWithWhereUniqueWithoutStoreInput = {
     where: CustomerStoreMembershipWhereUniqueInput
     update: XOR<CustomerStoreMembershipUpdateWithoutStoreInput, CustomerStoreMembershipUncheckedUpdateWithoutStoreInput>
@@ -99203,6 +98333,41 @@ export namespace Prisma {
     data: XOR<StoreSourceChangeUpdateManyMutationInput, StoreSourceChangeUncheckedUpdateManyWithoutNewStoreInput>
   }
 
+  export type AdminStoreTermsAcceptanceUpsertWithWhereUniqueWithoutStoreInput = {
+    where: AdminStoreTermsAcceptanceWhereUniqueInput
+    update: XOR<AdminStoreTermsAcceptanceUpdateWithoutStoreInput, AdminStoreTermsAcceptanceUncheckedUpdateWithoutStoreInput>
+    create: XOR<AdminStoreTermsAcceptanceCreateWithoutStoreInput, AdminStoreTermsAcceptanceUncheckedCreateWithoutStoreInput>
+  }
+
+  export type AdminStoreTermsAcceptanceUpdateWithWhereUniqueWithoutStoreInput = {
+    where: AdminStoreTermsAcceptanceWhereUniqueInput
+    data: XOR<AdminStoreTermsAcceptanceUpdateWithoutStoreInput, AdminStoreTermsAcceptanceUncheckedUpdateWithoutStoreInput>
+  }
+
+  export type AdminStoreTermsAcceptanceUpdateManyWithWhereWithoutStoreInput = {
+    where: AdminStoreTermsAcceptanceScalarWhereInput
+    data: XOR<AdminStoreTermsAcceptanceUpdateManyMutationInput, AdminStoreTermsAcceptanceUncheckedUpdateManyWithoutStoreInput>
+  }
+
+  export type AdminStoreTermsAcceptanceScalarWhereInput = {
+    AND?: AdminStoreTermsAcceptanceScalarWhereInput | AdminStoreTermsAcceptanceScalarWhereInput[]
+    OR?: AdminStoreTermsAcceptanceScalarWhereInput[]
+    NOT?: AdminStoreTermsAcceptanceScalarWhereInput | AdminStoreTermsAcceptanceScalarWhereInput[]
+    id?: StringFilter<"AdminStoreTermsAcceptance"> | string
+    storeId?: UuidFilter<"AdminStoreTermsAcceptance"> | string
+    termsVersionId?: StringFilter<"AdminStoreTermsAcceptance"> | string
+    termsVersionCodeSnapshot?: StringFilter<"AdminStoreTermsAcceptance"> | string
+    termsChecksumSnapshot?: StringFilter<"AdminStoreTermsAcceptance"> | string
+    authorizedPersonName?: StringFilter<"AdminStoreTermsAcceptance"> | string
+    authorizedPersonRole?: StringNullableFilter<"AdminStoreTermsAcceptance"> | string | null
+    acceptedManually?: BoolFilter<"AdminStoreTermsAcceptance"> | boolean
+    acceptanceMethod?: StringFilter<"AdminStoreTermsAcceptance"> | string
+    acceptedAt?: DateTimeFilter<"AdminStoreTermsAcceptance"> | Date | string
+    recordedByAdminId?: StringFilter<"AdminStoreTermsAcceptance"> | string
+    recordedByAdminName?: StringFilter<"AdminStoreTermsAcceptance"> | string
+    remarks?: StringNullableFilter<"AdminStoreTermsAcceptance"> | string | null
+  }
+
   export type CustomerCreateWithoutStoreMembershipsInput = {
     id?: string
     name: string
@@ -99267,6 +98432,7 @@ export namespace Prisma {
     proposedStorePriceApprovals?: StorePriceApprovalCreateNestedManyWithoutProposedStoreInput
     previousStoreSourceChanges?: StoreSourceChangeCreateNestedManyWithoutPreviousStoreInput
     newStoreSourceChanges?: StoreSourceChangeCreateNestedManyWithoutNewStoreInput
+    termsAcceptances?: AdminStoreTermsAcceptanceCreateNestedManyWithoutStoreInput
   }
 
   export type StoreUncheckedCreateWithoutMembershipsInput = {
@@ -99288,6 +98454,7 @@ export namespace Prisma {
     proposedStorePriceApprovals?: StorePriceApprovalUncheckedCreateNestedManyWithoutProposedStoreInput
     previousStoreSourceChanges?: StoreSourceChangeUncheckedCreateNestedManyWithoutPreviousStoreInput
     newStoreSourceChanges?: StoreSourceChangeUncheckedCreateNestedManyWithoutNewStoreInput
+    termsAcceptances?: AdminStoreTermsAcceptanceUncheckedCreateNestedManyWithoutStoreInput
   }
 
   export type StoreCreateOrConnectWithoutMembershipsInput = {
@@ -99402,6 +98569,7 @@ export namespace Prisma {
     proposedStorePriceApprovals?: StorePriceApprovalUpdateManyWithoutProposedStoreNestedInput
     previousStoreSourceChanges?: StoreSourceChangeUpdateManyWithoutPreviousStoreNestedInput
     newStoreSourceChanges?: StoreSourceChangeUpdateManyWithoutNewStoreNestedInput
+    termsAcceptances?: AdminStoreTermsAcceptanceUpdateManyWithoutStoreNestedInput
   }
 
   export type StoreUncheckedUpdateWithoutMembershipsInput = {
@@ -99423,6 +98591,7 @@ export namespace Prisma {
     proposedStorePriceApprovals?: StorePriceApprovalUncheckedUpdateManyWithoutProposedStoreNestedInput
     previousStoreSourceChanges?: StoreSourceChangeUncheckedUpdateManyWithoutPreviousStoreNestedInput
     newStoreSourceChanges?: StoreSourceChangeUncheckedUpdateManyWithoutNewStoreNestedInput
+    termsAcceptances?: AdminStoreTermsAcceptanceUncheckedUpdateManyWithoutStoreNestedInput
   }
 
   export type StoreMembershipRemovalRequestUpsertWithWhereUniqueWithoutMembershipInput = {
@@ -99862,6 +99031,7 @@ export namespace Prisma {
     proposedStorePriceApprovals?: StorePriceApprovalCreateNestedManyWithoutProposedStoreInput
     previousStoreSourceChanges?: StoreSourceChangeCreateNestedManyWithoutPreviousStoreInput
     newStoreSourceChanges?: StoreSourceChangeCreateNestedManyWithoutNewStoreInput
+    termsAcceptances?: AdminStoreTermsAcceptanceCreateNestedManyWithoutStoreInput
   }
 
   export type StoreUncheckedCreateWithoutRecurringPricingExclusionsInput = {
@@ -99883,6 +99053,7 @@ export namespace Prisma {
     proposedStorePriceApprovals?: StorePriceApprovalUncheckedCreateNestedManyWithoutProposedStoreInput
     previousStoreSourceChanges?: StoreSourceChangeUncheckedCreateNestedManyWithoutPreviousStoreInput
     newStoreSourceChanges?: StoreSourceChangeUncheckedCreateNestedManyWithoutNewStoreInput
+    termsAcceptances?: AdminStoreTermsAcceptanceUncheckedCreateNestedManyWithoutStoreInput
   }
 
   export type StoreCreateOrConnectWithoutRecurringPricingExclusionsInput = {
@@ -99987,6 +99158,7 @@ export namespace Prisma {
     proposedStorePriceApprovals?: StorePriceApprovalUpdateManyWithoutProposedStoreNestedInput
     previousStoreSourceChanges?: StoreSourceChangeUpdateManyWithoutPreviousStoreNestedInput
     newStoreSourceChanges?: StoreSourceChangeUpdateManyWithoutNewStoreNestedInput
+    termsAcceptances?: AdminStoreTermsAcceptanceUpdateManyWithoutStoreNestedInput
   }
 
   export type StoreUncheckedUpdateWithoutRecurringPricingExclusionsInput = {
@@ -100008,6 +99180,7 @@ export namespace Prisma {
     proposedStorePriceApprovals?: StorePriceApprovalUncheckedUpdateManyWithoutProposedStoreNestedInput
     previousStoreSourceChanges?: StoreSourceChangeUncheckedUpdateManyWithoutPreviousStoreNestedInput
     newStoreSourceChanges?: StoreSourceChangeUncheckedUpdateManyWithoutNewStoreNestedInput
+    termsAcceptances?: AdminStoreTermsAcceptanceUncheckedUpdateManyWithoutStoreNestedInput
   }
 
   export type StoreCreateWithoutProductOfferingsInput = {
@@ -100029,6 +99202,7 @@ export namespace Prisma {
     proposedStorePriceApprovals?: StorePriceApprovalCreateNestedManyWithoutProposedStoreInput
     previousStoreSourceChanges?: StoreSourceChangeCreateNestedManyWithoutPreviousStoreInput
     newStoreSourceChanges?: StoreSourceChangeCreateNestedManyWithoutNewStoreInput
+    termsAcceptances?: AdminStoreTermsAcceptanceCreateNestedManyWithoutStoreInput
   }
 
   export type StoreUncheckedCreateWithoutProductOfferingsInput = {
@@ -100050,6 +99224,7 @@ export namespace Prisma {
     proposedStorePriceApprovals?: StorePriceApprovalUncheckedCreateNestedManyWithoutProposedStoreInput
     previousStoreSourceChanges?: StoreSourceChangeUncheckedCreateNestedManyWithoutPreviousStoreInput
     newStoreSourceChanges?: StoreSourceChangeUncheckedCreateNestedManyWithoutNewStoreInput
+    termsAcceptances?: AdminStoreTermsAcceptanceUncheckedCreateNestedManyWithoutStoreInput
   }
 
   export type StoreCreateOrConnectWithoutProductOfferingsInput = {
@@ -100424,6 +99599,7 @@ export namespace Prisma {
     proposedStorePriceApprovals?: StorePriceApprovalUpdateManyWithoutProposedStoreNestedInput
     previousStoreSourceChanges?: StoreSourceChangeUpdateManyWithoutPreviousStoreNestedInput
     newStoreSourceChanges?: StoreSourceChangeUpdateManyWithoutNewStoreNestedInput
+    termsAcceptances?: AdminStoreTermsAcceptanceUpdateManyWithoutStoreNestedInput
   }
 
   export type StoreUncheckedUpdateWithoutProductOfferingsInput = {
@@ -100445,6 +99621,7 @@ export namespace Prisma {
     proposedStorePriceApprovals?: StorePriceApprovalUncheckedUpdateManyWithoutProposedStoreNestedInput
     previousStoreSourceChanges?: StoreSourceChangeUncheckedUpdateManyWithoutPreviousStoreNestedInput
     newStoreSourceChanges?: StoreSourceChangeUncheckedUpdateManyWithoutNewStoreNestedInput
+    termsAcceptances?: AdminStoreTermsAcceptanceUncheckedUpdateManyWithoutStoreNestedInput
   }
 
   export type ProductUpsertWithoutStoreOfferingsInput = {
@@ -100609,6 +99786,7 @@ export namespace Prisma {
     proposedStorePriceApprovals?: StorePriceApprovalCreateNestedManyWithoutProposedStoreInput
     previousStoreSourceChanges?: StoreSourceChangeCreateNestedManyWithoutPreviousStoreInput
     newStoreSourceChanges?: StoreSourceChangeCreateNestedManyWithoutNewStoreInput
+    termsAcceptances?: AdminStoreTermsAcceptanceCreateNestedManyWithoutStoreInput
   }
 
   export type StoreUncheckedCreateWithoutServiceOfferingsInput = {
@@ -100630,6 +99808,7 @@ export namespace Prisma {
     proposedStorePriceApprovals?: StorePriceApprovalUncheckedCreateNestedManyWithoutProposedStoreInput
     previousStoreSourceChanges?: StoreSourceChangeUncheckedCreateNestedManyWithoutPreviousStoreInput
     newStoreSourceChanges?: StoreSourceChangeUncheckedCreateNestedManyWithoutNewStoreInput
+    termsAcceptances?: AdminStoreTermsAcceptanceUncheckedCreateNestedManyWithoutStoreInput
   }
 
   export type StoreCreateOrConnectWithoutServiceOfferingsInput = {
@@ -100916,6 +100095,7 @@ export namespace Prisma {
     proposedStorePriceApprovals?: StorePriceApprovalUpdateManyWithoutProposedStoreNestedInput
     previousStoreSourceChanges?: StoreSourceChangeUpdateManyWithoutPreviousStoreNestedInput
     newStoreSourceChanges?: StoreSourceChangeUpdateManyWithoutNewStoreNestedInput
+    termsAcceptances?: AdminStoreTermsAcceptanceUpdateManyWithoutStoreNestedInput
   }
 
   export type StoreUncheckedUpdateWithoutServiceOfferingsInput = {
@@ -100937,6 +100117,7 @@ export namespace Prisma {
     proposedStorePriceApprovals?: StorePriceApprovalUncheckedUpdateManyWithoutProposedStoreNestedInput
     previousStoreSourceChanges?: StoreSourceChangeUncheckedUpdateManyWithoutPreviousStoreNestedInput
     newStoreSourceChanges?: StoreSourceChangeUncheckedUpdateManyWithoutNewStoreNestedInput
+    termsAcceptances?: AdminStoreTermsAcceptanceUncheckedUpdateManyWithoutStoreNestedInput
   }
 
   export type ServiceUpsertWithoutStoreOfferingsInput = {
@@ -101230,6 +100411,7 @@ export namespace Prisma {
     proposedStorePriceApprovals?: StorePriceApprovalCreateNestedManyWithoutProposedStoreInput
     previousStoreSourceChanges?: StoreSourceChangeCreateNestedManyWithoutPreviousStoreInput
     newStoreSourceChanges?: StoreSourceChangeCreateNestedManyWithoutNewStoreInput
+    termsAcceptances?: AdminStoreTermsAcceptanceCreateNestedManyWithoutStoreInput
   }
 
   export type StoreUncheckedCreateWithoutOriginalStorePriceApprovalsInput = {
@@ -101251,6 +100433,7 @@ export namespace Prisma {
     proposedStorePriceApprovals?: StorePriceApprovalUncheckedCreateNestedManyWithoutProposedStoreInput
     previousStoreSourceChanges?: StoreSourceChangeUncheckedCreateNestedManyWithoutPreviousStoreInput
     newStoreSourceChanges?: StoreSourceChangeUncheckedCreateNestedManyWithoutNewStoreInput
+    termsAcceptances?: AdminStoreTermsAcceptanceUncheckedCreateNestedManyWithoutStoreInput
   }
 
   export type StoreCreateOrConnectWithoutOriginalStorePriceApprovalsInput = {
@@ -101277,6 +100460,7 @@ export namespace Prisma {
     originalStorePriceApprovals?: StorePriceApprovalCreateNestedManyWithoutOriginalStoreInput
     previousStoreSourceChanges?: StoreSourceChangeCreateNestedManyWithoutPreviousStoreInput
     newStoreSourceChanges?: StoreSourceChangeCreateNestedManyWithoutNewStoreInput
+    termsAcceptances?: AdminStoreTermsAcceptanceCreateNestedManyWithoutStoreInput
   }
 
   export type StoreUncheckedCreateWithoutProposedStorePriceApprovalsInput = {
@@ -101298,6 +100482,7 @@ export namespace Prisma {
     originalStorePriceApprovals?: StorePriceApprovalUncheckedCreateNestedManyWithoutOriginalStoreInput
     previousStoreSourceChanges?: StoreSourceChangeUncheckedCreateNestedManyWithoutPreviousStoreInput
     newStoreSourceChanges?: StoreSourceChangeUncheckedCreateNestedManyWithoutNewStoreInput
+    termsAcceptances?: AdminStoreTermsAcceptanceUncheckedCreateNestedManyWithoutStoreInput
   }
 
   export type StoreCreateOrConnectWithoutProposedStorePriceApprovalsInput = {
@@ -101580,6 +100765,7 @@ export namespace Prisma {
     proposedStorePriceApprovals?: StorePriceApprovalUpdateManyWithoutProposedStoreNestedInput
     previousStoreSourceChanges?: StoreSourceChangeUpdateManyWithoutPreviousStoreNestedInput
     newStoreSourceChanges?: StoreSourceChangeUpdateManyWithoutNewStoreNestedInput
+    termsAcceptances?: AdminStoreTermsAcceptanceUpdateManyWithoutStoreNestedInput
   }
 
   export type StoreUncheckedUpdateWithoutOriginalStorePriceApprovalsInput = {
@@ -101601,6 +100787,7 @@ export namespace Prisma {
     proposedStorePriceApprovals?: StorePriceApprovalUncheckedUpdateManyWithoutProposedStoreNestedInput
     previousStoreSourceChanges?: StoreSourceChangeUncheckedUpdateManyWithoutPreviousStoreNestedInput
     newStoreSourceChanges?: StoreSourceChangeUncheckedUpdateManyWithoutNewStoreNestedInput
+    termsAcceptances?: AdminStoreTermsAcceptanceUncheckedUpdateManyWithoutStoreNestedInput
   }
 
   export type StoreUpsertWithoutProposedStorePriceApprovalsInput = {
@@ -101633,6 +100820,7 @@ export namespace Prisma {
     originalStorePriceApprovals?: StorePriceApprovalUpdateManyWithoutOriginalStoreNestedInput
     previousStoreSourceChanges?: StoreSourceChangeUpdateManyWithoutPreviousStoreNestedInput
     newStoreSourceChanges?: StoreSourceChangeUpdateManyWithoutNewStoreNestedInput
+    termsAcceptances?: AdminStoreTermsAcceptanceUpdateManyWithoutStoreNestedInput
   }
 
   export type StoreUncheckedUpdateWithoutProposedStorePriceApprovalsInput = {
@@ -101654,6 +100842,7 @@ export namespace Prisma {
     originalStorePriceApprovals?: StorePriceApprovalUncheckedUpdateManyWithoutOriginalStoreNestedInput
     previousStoreSourceChanges?: StoreSourceChangeUncheckedUpdateManyWithoutPreviousStoreNestedInput
     newStoreSourceChanges?: StoreSourceChangeUncheckedUpdateManyWithoutNewStoreNestedInput
+    termsAcceptances?: AdminStoreTermsAcceptanceUncheckedUpdateManyWithoutStoreNestedInput
   }
 
   export type StoreProductOfferingUpsertWithoutProposedPriceApprovalsInput = {
@@ -101869,6 +101058,7 @@ export namespace Prisma {
     originalStorePriceApprovals?: StorePriceApprovalCreateNestedManyWithoutOriginalStoreInput
     proposedStorePriceApprovals?: StorePriceApprovalCreateNestedManyWithoutProposedStoreInput
     newStoreSourceChanges?: StoreSourceChangeCreateNestedManyWithoutNewStoreInput
+    termsAcceptances?: AdminStoreTermsAcceptanceCreateNestedManyWithoutStoreInput
   }
 
   export type StoreUncheckedCreateWithoutPreviousStoreSourceChangesInput = {
@@ -101890,6 +101080,7 @@ export namespace Prisma {
     originalStorePriceApprovals?: StorePriceApprovalUncheckedCreateNestedManyWithoutOriginalStoreInput
     proposedStorePriceApprovals?: StorePriceApprovalUncheckedCreateNestedManyWithoutProposedStoreInput
     newStoreSourceChanges?: StoreSourceChangeUncheckedCreateNestedManyWithoutNewStoreInput
+    termsAcceptances?: AdminStoreTermsAcceptanceUncheckedCreateNestedManyWithoutStoreInput
   }
 
   export type StoreCreateOrConnectWithoutPreviousStoreSourceChangesInput = {
@@ -101916,6 +101107,7 @@ export namespace Prisma {
     originalStorePriceApprovals?: StorePriceApprovalCreateNestedManyWithoutOriginalStoreInput
     proposedStorePriceApprovals?: StorePriceApprovalCreateNestedManyWithoutProposedStoreInput
     previousStoreSourceChanges?: StoreSourceChangeCreateNestedManyWithoutPreviousStoreInput
+    termsAcceptances?: AdminStoreTermsAcceptanceCreateNestedManyWithoutStoreInput
   }
 
   export type StoreUncheckedCreateWithoutNewStoreSourceChangesInput = {
@@ -101937,6 +101129,7 @@ export namespace Prisma {
     originalStorePriceApprovals?: StorePriceApprovalUncheckedCreateNestedManyWithoutOriginalStoreInput
     proposedStorePriceApprovals?: StorePriceApprovalUncheckedCreateNestedManyWithoutProposedStoreInput
     previousStoreSourceChanges?: StoreSourceChangeUncheckedCreateNestedManyWithoutPreviousStoreInput
+    termsAcceptances?: AdminStoreTermsAcceptanceUncheckedCreateNestedManyWithoutStoreInput
   }
 
   export type StoreCreateOrConnectWithoutNewStoreSourceChangesInput = {
@@ -102236,6 +101429,7 @@ export namespace Prisma {
     originalStorePriceApprovals?: StorePriceApprovalUpdateManyWithoutOriginalStoreNestedInput
     proposedStorePriceApprovals?: StorePriceApprovalUpdateManyWithoutProposedStoreNestedInput
     newStoreSourceChanges?: StoreSourceChangeUpdateManyWithoutNewStoreNestedInput
+    termsAcceptances?: AdminStoreTermsAcceptanceUpdateManyWithoutStoreNestedInput
   }
 
   export type StoreUncheckedUpdateWithoutPreviousStoreSourceChangesInput = {
@@ -102257,6 +101451,7 @@ export namespace Prisma {
     originalStorePriceApprovals?: StorePriceApprovalUncheckedUpdateManyWithoutOriginalStoreNestedInput
     proposedStorePriceApprovals?: StorePriceApprovalUncheckedUpdateManyWithoutProposedStoreNestedInput
     newStoreSourceChanges?: StoreSourceChangeUncheckedUpdateManyWithoutNewStoreNestedInput
+    termsAcceptances?: AdminStoreTermsAcceptanceUncheckedUpdateManyWithoutStoreNestedInput
   }
 
   export type StoreUpsertWithoutNewStoreSourceChangesInput = {
@@ -102289,6 +101484,7 @@ export namespace Prisma {
     originalStorePriceApprovals?: StorePriceApprovalUpdateManyWithoutOriginalStoreNestedInput
     proposedStorePriceApprovals?: StorePriceApprovalUpdateManyWithoutProposedStoreNestedInput
     previousStoreSourceChanges?: StoreSourceChangeUpdateManyWithoutPreviousStoreNestedInput
+    termsAcceptances?: AdminStoreTermsAcceptanceUpdateManyWithoutStoreNestedInput
   }
 
   export type StoreUncheckedUpdateWithoutNewStoreSourceChangesInput = {
@@ -102310,6 +101506,7 @@ export namespace Prisma {
     originalStorePriceApprovals?: StorePriceApprovalUncheckedUpdateManyWithoutOriginalStoreNestedInput
     proposedStorePriceApprovals?: StorePriceApprovalUncheckedUpdateManyWithoutProposedStoreNestedInput
     previousStoreSourceChanges?: StoreSourceChangeUncheckedUpdateManyWithoutPreviousStoreNestedInput
+    termsAcceptances?: AdminStoreTermsAcceptanceUncheckedUpdateManyWithoutStoreNestedInput
   }
 
   export type StoreProductOfferingUpsertWithoutPreviousSourceChangesInput = {
@@ -102474,7 +101671,6 @@ export namespace Prisma {
 
   export type AdminStoreTermsAcceptanceCreateWithoutTermsVersionInput = {
     id?: string
-    storeId: string
     termsVersionCodeSnapshot: string
     termsChecksumSnapshot: string
     authorizedPersonName: string
@@ -102485,6 +101681,7 @@ export namespace Prisma {
     recordedByAdminId: string
     recordedByAdminName: string
     remarks?: string | null
+    store: StoreCreateNestedOneWithoutTermsAcceptancesInput
   }
 
   export type AdminStoreTermsAcceptanceUncheckedCreateWithoutTermsVersionInput = {
@@ -102528,23 +101725,53 @@ export namespace Prisma {
     data: XOR<AdminStoreTermsAcceptanceUpdateManyMutationInput, AdminStoreTermsAcceptanceUncheckedUpdateManyWithoutTermsVersionInput>
   }
 
-  export type AdminStoreTermsAcceptanceScalarWhereInput = {
-    AND?: AdminStoreTermsAcceptanceScalarWhereInput | AdminStoreTermsAcceptanceScalarWhereInput[]
-    OR?: AdminStoreTermsAcceptanceScalarWhereInput[]
-    NOT?: AdminStoreTermsAcceptanceScalarWhereInput | AdminStoreTermsAcceptanceScalarWhereInput[]
-    id?: StringFilter<"AdminStoreTermsAcceptance"> | string
-    storeId?: StringFilter<"AdminStoreTermsAcceptance"> | string
-    termsVersionId?: StringFilter<"AdminStoreTermsAcceptance"> | string
-    termsVersionCodeSnapshot?: StringFilter<"AdminStoreTermsAcceptance"> | string
-    termsChecksumSnapshot?: StringFilter<"AdminStoreTermsAcceptance"> | string
-    authorizedPersonName?: StringFilter<"AdminStoreTermsAcceptance"> | string
-    authorizedPersonRole?: StringNullableFilter<"AdminStoreTermsAcceptance"> | string | null
-    acceptedManually?: BoolFilter<"AdminStoreTermsAcceptance"> | boolean
-    acceptanceMethod?: StringFilter<"AdminStoreTermsAcceptance"> | string
-    acceptedAt?: DateTimeFilter<"AdminStoreTermsAcceptance"> | Date | string
-    recordedByAdminId?: StringFilter<"AdminStoreTermsAcceptance"> | string
-    recordedByAdminName?: StringFilter<"AdminStoreTermsAcceptance"> | string
-    remarks?: StringNullableFilter<"AdminStoreTermsAcceptance"> | string | null
+  export type StoreCreateWithoutTermsAcceptancesInput = {
+    id?: string
+    code: string
+    name: string
+    branchArea: string
+    qrIdentifier: string
+    status?: $Enums.StoreStatus
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    memberships?: CustomerStoreMembershipCreateNestedManyWithoutStoreInput
+    productOfferings?: StoreProductOfferingCreateNestedManyWithoutStoreInput
+    serviceOfferings?: StoreServiceOfferingCreateNestedManyWithoutStoreInput
+    purchases?: PurchaseCreateNestedManyWithoutStoreInput
+    bookings?: BookingCreateNestedManyWithoutStoreInput
+    preferredRecurringOrders?: RecurringOrderCreateNestedManyWithoutPreferredStoreInput
+    recurringPricingExclusions?: RecurringOrderStorePricingExclusionCreateNestedManyWithoutStoreInput
+    originalStorePriceApprovals?: StorePriceApprovalCreateNestedManyWithoutOriginalStoreInput
+    proposedStorePriceApprovals?: StorePriceApprovalCreateNestedManyWithoutProposedStoreInput
+    previousStoreSourceChanges?: StoreSourceChangeCreateNestedManyWithoutPreviousStoreInput
+    newStoreSourceChanges?: StoreSourceChangeCreateNestedManyWithoutNewStoreInput
+  }
+
+  export type StoreUncheckedCreateWithoutTermsAcceptancesInput = {
+    id?: string
+    code: string
+    name: string
+    branchArea: string
+    qrIdentifier: string
+    status?: $Enums.StoreStatus
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    memberships?: CustomerStoreMembershipUncheckedCreateNestedManyWithoutStoreInput
+    productOfferings?: StoreProductOfferingUncheckedCreateNestedManyWithoutStoreInput
+    serviceOfferings?: StoreServiceOfferingUncheckedCreateNestedManyWithoutStoreInput
+    purchases?: PurchaseUncheckedCreateNestedManyWithoutStoreInput
+    bookings?: BookingUncheckedCreateNestedManyWithoutStoreInput
+    preferredRecurringOrders?: RecurringOrderUncheckedCreateNestedManyWithoutPreferredStoreInput
+    recurringPricingExclusions?: RecurringOrderStorePricingExclusionUncheckedCreateNestedManyWithoutStoreInput
+    originalStorePriceApprovals?: StorePriceApprovalUncheckedCreateNestedManyWithoutOriginalStoreInput
+    proposedStorePriceApprovals?: StorePriceApprovalUncheckedCreateNestedManyWithoutProposedStoreInput
+    previousStoreSourceChanges?: StoreSourceChangeUncheckedCreateNestedManyWithoutPreviousStoreInput
+    newStoreSourceChanges?: StoreSourceChangeUncheckedCreateNestedManyWithoutNewStoreInput
+  }
+
+  export type StoreCreateOrConnectWithoutTermsAcceptancesInput = {
+    where: StoreWhereUniqueInput
+    create: XOR<StoreCreateWithoutTermsAcceptancesInput, StoreUncheckedCreateWithoutTermsAcceptancesInput>
   }
 
   export type AdminStoreTermsVersionCreateWithoutAcceptancesInput = {
@@ -102578,6 +101805,61 @@ export namespace Prisma {
   export type AdminStoreTermsVersionCreateOrConnectWithoutAcceptancesInput = {
     where: AdminStoreTermsVersionWhereUniqueInput
     create: XOR<AdminStoreTermsVersionCreateWithoutAcceptancesInput, AdminStoreTermsVersionUncheckedCreateWithoutAcceptancesInput>
+  }
+
+  export type StoreUpsertWithoutTermsAcceptancesInput = {
+    update: XOR<StoreUpdateWithoutTermsAcceptancesInput, StoreUncheckedUpdateWithoutTermsAcceptancesInput>
+    create: XOR<StoreCreateWithoutTermsAcceptancesInput, StoreUncheckedCreateWithoutTermsAcceptancesInput>
+    where?: StoreWhereInput
+  }
+
+  export type StoreUpdateToOneWithWhereWithoutTermsAcceptancesInput = {
+    where?: StoreWhereInput
+    data: XOR<StoreUpdateWithoutTermsAcceptancesInput, StoreUncheckedUpdateWithoutTermsAcceptancesInput>
+  }
+
+  export type StoreUpdateWithoutTermsAcceptancesInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    code?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    branchArea?: StringFieldUpdateOperationsInput | string
+    qrIdentifier?: StringFieldUpdateOperationsInput | string
+    status?: EnumStoreStatusFieldUpdateOperationsInput | $Enums.StoreStatus
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    memberships?: CustomerStoreMembershipUpdateManyWithoutStoreNestedInput
+    productOfferings?: StoreProductOfferingUpdateManyWithoutStoreNestedInput
+    serviceOfferings?: StoreServiceOfferingUpdateManyWithoutStoreNestedInput
+    purchases?: PurchaseUpdateManyWithoutStoreNestedInput
+    bookings?: BookingUpdateManyWithoutStoreNestedInput
+    preferredRecurringOrders?: RecurringOrderUpdateManyWithoutPreferredStoreNestedInput
+    recurringPricingExclusions?: RecurringOrderStorePricingExclusionUpdateManyWithoutStoreNestedInput
+    originalStorePriceApprovals?: StorePriceApprovalUpdateManyWithoutOriginalStoreNestedInput
+    proposedStorePriceApprovals?: StorePriceApprovalUpdateManyWithoutProposedStoreNestedInput
+    previousStoreSourceChanges?: StoreSourceChangeUpdateManyWithoutPreviousStoreNestedInput
+    newStoreSourceChanges?: StoreSourceChangeUpdateManyWithoutNewStoreNestedInput
+  }
+
+  export type StoreUncheckedUpdateWithoutTermsAcceptancesInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    code?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    branchArea?: StringFieldUpdateOperationsInput | string
+    qrIdentifier?: StringFieldUpdateOperationsInput | string
+    status?: EnumStoreStatusFieldUpdateOperationsInput | $Enums.StoreStatus
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    memberships?: CustomerStoreMembershipUncheckedUpdateManyWithoutStoreNestedInput
+    productOfferings?: StoreProductOfferingUncheckedUpdateManyWithoutStoreNestedInput
+    serviceOfferings?: StoreServiceOfferingUncheckedUpdateManyWithoutStoreNestedInput
+    purchases?: PurchaseUncheckedUpdateManyWithoutStoreNestedInput
+    bookings?: BookingUncheckedUpdateManyWithoutStoreNestedInput
+    preferredRecurringOrders?: RecurringOrderUncheckedUpdateManyWithoutPreferredStoreNestedInput
+    recurringPricingExclusions?: RecurringOrderStorePricingExclusionUncheckedUpdateManyWithoutStoreNestedInput
+    originalStorePriceApprovals?: StorePriceApprovalUncheckedUpdateManyWithoutOriginalStoreNestedInput
+    proposedStorePriceApprovals?: StorePriceApprovalUncheckedUpdateManyWithoutProposedStoreNestedInput
+    previousStoreSourceChanges?: StoreSourceChangeUncheckedUpdateManyWithoutPreviousStoreNestedInput
+    newStoreSourceChanges?: StoreSourceChangeUncheckedUpdateManyWithoutNewStoreNestedInput
   }
 
   export type AdminStoreTermsVersionUpsertWithoutAcceptancesInput = {
@@ -105763,6 +105045,21 @@ export namespace Prisma {
     createdAt?: Date | string
   }
 
+  export type AdminStoreTermsAcceptanceCreateManyStoreInput = {
+    id?: string
+    termsVersionId: string
+    termsVersionCodeSnapshot: string
+    termsChecksumSnapshot: string
+    authorizedPersonName: string
+    authorizedPersonRole?: string | null
+    acceptedManually?: boolean
+    acceptanceMethod?: string
+    acceptedAt?: Date | string
+    recordedByAdminId: string
+    recordedByAdminName: string
+    remarks?: string | null
+  }
+
   export type CustomerStoreMembershipUpdateWithoutStoreInput = {
     id?: StringFieldUpdateOperationsInput | string
     status?: EnumStoreMembershipStatusFieldUpdateOperationsInput | $Enums.StoreMembershipStatus
@@ -106365,6 +105662,51 @@ export namespace Prisma {
     newPrice?: DecimalFieldUpdateOperationsInput | Decimal | DecimalJsLike | number | string
     reason?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type AdminStoreTermsAcceptanceUpdateWithoutStoreInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    termsVersionCodeSnapshot?: StringFieldUpdateOperationsInput | string
+    termsChecksumSnapshot?: StringFieldUpdateOperationsInput | string
+    authorizedPersonName?: StringFieldUpdateOperationsInput | string
+    authorizedPersonRole?: NullableStringFieldUpdateOperationsInput | string | null
+    acceptedManually?: BoolFieldUpdateOperationsInput | boolean
+    acceptanceMethod?: StringFieldUpdateOperationsInput | string
+    acceptedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    recordedByAdminId?: StringFieldUpdateOperationsInput | string
+    recordedByAdminName?: StringFieldUpdateOperationsInput | string
+    remarks?: NullableStringFieldUpdateOperationsInput | string | null
+    termsVersion?: AdminStoreTermsVersionUpdateOneRequiredWithoutAcceptancesNestedInput
+  }
+
+  export type AdminStoreTermsAcceptanceUncheckedUpdateWithoutStoreInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    termsVersionId?: StringFieldUpdateOperationsInput | string
+    termsVersionCodeSnapshot?: StringFieldUpdateOperationsInput | string
+    termsChecksumSnapshot?: StringFieldUpdateOperationsInput | string
+    authorizedPersonName?: StringFieldUpdateOperationsInput | string
+    authorizedPersonRole?: NullableStringFieldUpdateOperationsInput | string | null
+    acceptedManually?: BoolFieldUpdateOperationsInput | boolean
+    acceptanceMethod?: StringFieldUpdateOperationsInput | string
+    acceptedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    recordedByAdminId?: StringFieldUpdateOperationsInput | string
+    recordedByAdminName?: StringFieldUpdateOperationsInput | string
+    remarks?: NullableStringFieldUpdateOperationsInput | string | null
+  }
+
+  export type AdminStoreTermsAcceptanceUncheckedUpdateManyWithoutStoreInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    termsVersionId?: StringFieldUpdateOperationsInput | string
+    termsVersionCodeSnapshot?: StringFieldUpdateOperationsInput | string
+    termsChecksumSnapshot?: StringFieldUpdateOperationsInput | string
+    authorizedPersonName?: StringFieldUpdateOperationsInput | string
+    authorizedPersonRole?: NullableStringFieldUpdateOperationsInput | string | null
+    acceptedManually?: BoolFieldUpdateOperationsInput | boolean
+    acceptanceMethod?: StringFieldUpdateOperationsInput | string
+    acceptedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    recordedByAdminId?: StringFieldUpdateOperationsInput | string
+    recordedByAdminName?: StringFieldUpdateOperationsInput | string
+    remarks?: NullableStringFieldUpdateOperationsInput | string | null
   }
 
   export type StoreMembershipRemovalRequestCreateManyMembershipInput = {
@@ -107218,7 +106560,6 @@ export namespace Prisma {
 
   export type AdminStoreTermsAcceptanceUpdateWithoutTermsVersionInput = {
     id?: StringFieldUpdateOperationsInput | string
-    storeId?: StringFieldUpdateOperationsInput | string
     termsVersionCodeSnapshot?: StringFieldUpdateOperationsInput | string
     termsChecksumSnapshot?: StringFieldUpdateOperationsInput | string
     authorizedPersonName?: StringFieldUpdateOperationsInput | string
@@ -107229,6 +106570,7 @@ export namespace Prisma {
     recordedByAdminId?: StringFieldUpdateOperationsInput | string
     recordedByAdminName?: StringFieldUpdateOperationsInput | string
     remarks?: NullableStringFieldUpdateOperationsInput | string | null
+    store?: StoreUpdateOneRequiredWithoutTermsAcceptancesNestedInput
   }
 
   export type AdminStoreTermsAcceptanceUncheckedUpdateWithoutTermsVersionInput = {

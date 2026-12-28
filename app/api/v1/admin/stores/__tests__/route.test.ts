@@ -334,4 +334,25 @@ describe('Admin Stores Stage B CRUD, QR uniqueness, and public storefront filter
     const pubJson = await pubRes.json();
     expect(pubJson.stores).toHaveLength(0);
   });
+
+  it('rejects missing or empty QR identifier without creating synthetic draft-* QR identifiers', async () => {
+    const missingPayload = makeStorePayload({ code: 'BLR-NOQR-1' });
+    delete (missingPayload as Record<string, unknown>).qrIdentifier;
+    const missingRes = await createStore(
+      new NextRequest('http://localhost:3000/api/v1/admin/stores', {
+        method: 'POST',
+        body: JSON.stringify(missingPayload),
+      })
+    );
+    expect(missingRes.status).toBe(400);
+
+    const emptyRes = await createStore(
+      new NextRequest('http://localhost:3000/api/v1/admin/stores', {
+        method: 'POST',
+        body: JSON.stringify(makeStorePayload({ code: 'BLR-NOQR-2', qrIdentifier: '   ' })),
+      })
+    );
+    expect(emptyRes.status).toBe(400);
+    expect(state.stores).toHaveLength(0);
+  });
 });

@@ -1,117 +1,70 @@
 # Database Integration Guide — Shared PostgreSQL Schema
 
-The ZetaAssist Admin Panel shares the live **PostgreSQL** database with the existing ZetaAssist customer backend (`../backend/`).
+The ZetaAssist Admin Panel shares the **PostgreSQL** database with the Customer API (`../backend/`).
 
 ---
 
-## 1. Golden Rules for Shared Database Safety
+## 1. Ownership & Golden Rules
 
-1. **The customer backend (`../backend/`) owns migrations for all existing `public.*` customer tables.**
-2. **Never run destructive Prisma commands** (`prisma migrate reset`, `prisma db push --force-reset`) or `ALTER`/`DROP` statements on customer tables from this repository.
-3. **All queries must be parameterized** (`$1, $2, ...`) via `pg.Pool` (or Prisma Client).
-4. **All new records inserted into `public.*` customer tables must use RFC 4122 UUIDs** (`crypto.randomUUID()`).
-
----
-
-## 2. Existing Customer Tables (`public.*`) Mapped by Admin Panel
-
-`prisma/schema.prisma` and `lib/db/postgres.ts` map directly to the live customer tables below:
-
-| Customer Table | Primary Key | Admin Panel Usage |
-| --- | --- | --- |
-| `public.customers` | `uuid` | Read customer directory & profiles. Activation/deactivation updates `deleted_at` (`NULL` = `ACTIVE`, timestamp = `INACTIVE`) without altering `google_subject_id`. |
-| `public.customer_addresses` | `uuid` | Read saved addresses shown on Customer Detail screen. |
-| `public.product_categories` | `uuid` | Full create/edit/reorder/activate/deactivate. |
-| `public.products` | `uuid` | Full create/edit/activate/deactivate; updates `is_available` when tracked stock reaches `0`. |
-| `public.product_images` | composite | Links product display image to `public.file_assets`. |
-| `public.service_categories` | `uuid` | Full create/edit/reorder/activate/deactivate. |
-| `public.services` | `uuid` | Full create/edit/activate/deactivate. |
-| `public.service_images` | composite | Links service display image to `public.file_assets`. |
-| `public.bookings` | `uuid` | Reads bookings; writes status transitions (`BookingStatus`), rescheduled `preferred_date` & `preferred_time`. |
-| `public.booking_cancellation_requests` | `uuid` | Reads pending cancellation requests; updates `status` & `reviewed_at` on approval/rejection. |
-| `public.purchases` | `uuid` | Reads purchases; writes fulfilment status (`PurchaseStatus`) & `delivery_slot`. |
-| `public.purchase_cancellation_requests` | `uuid` | Reads & reviews pending purchase cancellation requests. |
-| `public.recurring_orders` | `uuid` | Reads schedules; writes `status` (`ACTIVE`, `PAUSED`, `CANCELLED`, `COMPLETED`). |
-| `public.recurring_order_cancellation_requests` | `uuid` | Reads & reviews pending recurring order cancellation requests. |
-| `public.custom_requests` | `uuid` | Reads customer requests; writes `status` (`CustomRequestStatus`). |
-| `public.custom_request_cancellation_requests` | `uuid` | Present in customer DB; preserved without modification. |
-| `public.promotional_banners` | `uuid` | Full create/edit/publish/unpublish/delete (`image_asset_id` is `NOT NULL` and auto-resolved against `file_assets`). |
-| `public.offers` | `uuid` | Full create/edit/activate/deactivate/delete with `start_date`/`end_date` timestamps. |
-| `public.offer_products`, `public.offer_services` | composite | Junction mappings maintained when editing offers. |
-| `public.notifications` | `uuid` | Admin notification sends insert real per-customer rows (`type = 'GENERAL_ANNOUNCEMENT'`, `related_record_type = 'GENERAL'`). |
-| `public.faqs` | `uuid` | Full create/edit/publish/unpublish/delete. |
-| `public.support_configurations` | `uuid` | Reads and updates `phone_number` and `support_hours`. |
-| `public.file_assets` | `uuid` | Reads existing assets; inserts new rows on admin media upload. |
-
-Tables owned exclusively by customer auth/infrastructure (`customer_sessions`, `notification_settings`, `reference_sequences`, `_prisma_migrations`, `offer_product_categories`, `offer_service_categories`) are never modified by the Admin Panel.
+1. **The Customer API (`../backend/`) is the sole owner of the database migration history** (`backend/prisma/migrations/`).
+2. **Never run Prisma migrations or `db push` from the Admin Panel repository** (`prisma migrate dev`, `prisma migrate deploy`, `prisma migrate reset`, `prisma db push`).
+3. **Canonical schema synchronization:** `admin/prisma/schema.prisma` must mirror `backend/prisma/schema.prisma`, differing only in the `generator client` block:
+   - Customer API: `provider = "prisma-client"`, `output = "../src/generated/prisma"`
+   - Admin Panel: `provider = "prisma-client-js"`, `output = "../lib/generated/prisma"`
+4. **Aligned Prisma versions:** Both applications pin Prisma CLI, `@prisma/client`, and `@prisma/adapter-pg` to **`7.10.1`**. Do not upgrade to Prisma 8 RC.
+5. **All queries must be parameterized** via Prisma Client or `pg.Pool`.
+6. **ID conventions:**
+   - Customer-owned tables (`public.customers`, `stores`, `products`, `services`, `bookings`, `purchases`, etc.) use UUID primary keys.
+   - Admin-owned actor/identity columns (`admin_users.id`, `actor_admin_id`, `recorded_by_admin_id`, etc.) use `TEXT` to support legacy IDs (e.g., `adm_super`) and system actors (e.g., `SYSTEM_MIGRATION`).
+   - `admin_store_terms_acceptances.store_id` uses `UUID` with a `RESTRICT` foreign key referencing `stores(id)`.
+   - Monetary paise columns in Admin-owned tables use `BIGINT`.
 
 ---
 
-## 3. Enum Translation Reference
+## 2. Database Initialization Sequence (Fresh Database)
 
-Because the Admin Panel UI uses operational terminology while the existing PostgreSQL schema defines fixed customer enums, `lib/db/postgres.ts` performs deterministic bidirectional mapping:
+All initialization runs from **`../backend/`**:
 
-### BookingStatus
-| Admin UI (`types/index.ts`) | PostgreSQL `BookingStatus` |
-| --- | --- |
-| `PENDING` | `PENDING_CONFIRMATION` |
-| `CONFIRMED` | `CONFIRMED` |
-| `IN_PROGRESS` | `IN_PROGRESS` |
-| `COMPLETED` | `COMPLETED` |
-| `REJECTED` | `DECLINED` |
-| `CANCELLED` | `CANCELLED` |
+```bash
+cd ../backend
+pnpm prisma validate
+pnpm prisma migrate deploy
+pnpm prisma db seed
+```
 
-### PurchaseStatus / FulfilmentStatus
-| Admin UI (`FulfilmentStatus`) | PostgreSQL `PurchaseStatus` | Notes |
-| --- | --- | --- |
-| `PENDING` | `PENDING_CONFIRMATION` (also reads `SUBMITTED`) | Initial state |
-| `PACKED` | `CONFIRMED` | Exact `PACKED` stage stored in `admin_entity_meta` |
-| `OUT_FOR_DELIVERY` | `OUT_FOR_DELIVERY` | Dispatched |
-| `DELIVERED` | `DELIVERED` | Fulfilled |
-| `FAILED` | `OUT_FOR_DELIVERY` | Exact `FAILED` stage + `failedReason` stored in `admin_entity_meta` |
-| `CANCELLED` | `CANCELLED` (also reads `DECLINED`) | Cancelled |
+Then regenerate clients whenever the canonical schema changes:
 
-### CustomRequestStatus
-| Admin UI | PostgreSQL `CustomRequestStatus` | Notes |
-| --- | --- | --- |
-| `SUBMITTED` | `PENDING_CONFIRMATION` | Initial state |
-| `UNDER_REVIEW` | `IN_PROGRESS` | Exact sub-stage preserved in `admin_entity_meta` |
-| `QUOTED` | `IN_PROGRESS` | `proposedPrice` preserved in `admin_entity_meta` |
-| `APPROVED` | `CONFIRMED` | Accepted |
-| `COMPLETED` | `COMPLETED` | Closed |
-| `REJECTED` | `DECLINED` (also reads `CANCELLED`) | Declined |
+```bash
+# In ../backend
+pnpm prisma generate
 
-### CancellationRequestStatus
-| Admin UI | PostgreSQL `CancellationRequestStatus` |
-| --- | --- |
-| `NONE` | *(no row)* |
-| `REQUESTED` | `PENDING` |
-| `APPROVED` | `APPROVED` |
-| `REJECTED` | `DECLINED` |
-
-### Product Quantity Model
-| Admin UI (`ProductUnitType`) | PostgreSQL `QuantityModel` |
-| --- | --- |
-| `FIXED_UNIT` | `FIXED` |
-| `QUANTITY_BASED` | `UNIT` (preserves `WEIGHT_VOLUME` when updating existing products) |
-
-### Delivery Slots
-PostgreSQL `DeliverySlot` accepts hourly values `'06:00'` through `'20:00'`. `normalizeDeliverySlotForPg()` extracts the leading `HH:00` slot cleanly before updating `purchases.delivery_slot`.
+# In ../admin
+npx prisma validate
+npx prisma generate
+```
 
 ---
 
-## 4. Additive Admin-Only Tables (`public.admin_*`)
+## 3. Canonical Migration History (`backend/prisma/migrations/`)
 
-Created idempotently via `CREATE TABLE IF NOT EXISTS` inside `ensureAdminTables()` (`lib/db/postgres.ts`):
-
-| Table | Purpose |
+| Migration | Purpose |
 | --- | --- |
-| `public.admin_users` | Separate administrative accounts (`SUPER_ADMIN` / `OPERATIONS_MANAGER`), salted password hashes, status, and last login timestamp. |
-| `public.admin_sessions` | HMAC-SHA256 hashed administrative session tokens, expiry timestamps, and revocation timestamps. |
-| `public.admin_audit_logs` | Immutable append-only operational audit trail with automatic sensitive-field redaction. |
-| `public.admin_stores` | Physical/operational stores and their mapped `product_ids` / `service_ids` availability arrays. |
-| `public.admin_entity_meta` | Keyed JSONB sidecar (`entity_type`, `entity_id`) storing admin-only operational attributes (offline payment status/method/reference/refunds, tracked inventory counts & thresholds, service confirmation modes, internal notes, reschedule history, custom request quotes & communications) without altering existing customer tables. |
-| `public.admin_stock_adjustments` | Immutable stock movement history (`ADDITION`, `REDUCTION`, `PURCHASE_DEDUCTION`, `CANCELLATION_RESTORATION`). |
-| `public.admin_notification_campaigns` | Admin broadcast campaign history (audience type, recipient count, actor). |
-| `public.admin_media_blobs` | SHA-256 deduplicated image preview storage for admin-uploaded assets linked 1:1 to `public.file_assets`. |
-| `public.admin_settings` | Singleton (`singleton_key = 'default'`) storing delivery window rules, perishable cutoff, low-stock threshold, security limits, and support contact extras. |
+| `20261209000000_init` | Core customer tables, enums, indexes, and foreign keys. |
+| `20261218000000_store_ecosystem` | Store Ecosystem enums, tables, indexes, partial unique indexes, and CHECK constraints. (Repaired to remove unintended `DROP TABLE` / `DROP CONSTRAINT` statements targeting `admin_*` tables.) |
+| `20261226000000_file_assets_bytea` | Adds BYTEA binary storage, SHA-256 checksum, and migration metadata to `file_assets`. |
+| `20261228000000_canonical_admin_tables` | Idempotently creates the 14 active Admin-owned tables (`admin_users`, `admin_sessions`, `admin_audit_logs`, `admin_entity_meta`, `admin_stock_adjustments`, `admin_notification_campaigns`, `admin_settings`, `admin_product_catalog_ext`, `admin_service_catalog_ext`, `admin_offering_audit_history`, `admin_store_terms_versions`, `admin_store_terms_acceptances`, `admin_purchase_item_sources`, `admin_purchase_payment_reconciliation`). |
+
+### Notes on Existing Databases & Checksums
+
+- `prisma migrate deploy` tracks applied migrations by `migration_name` and skips already-applied entries.
+- Because `20261218000000_store_ecosystem` was repaired on disk after being applied in existing environments (recorded checksum `af4f00f3cd3b10ae4ac42639001b907def1951da1d13a1de5645bf120915b66d`), **do not** manually alter `_prisma_migrations` or reset existing databases.
+- `20261228000000_canonical_admin_tables` is written with `CREATE TABLE IF NOT EXISTS` and guarded `DO $$ ... $$` blocks so it is safe to run on both fresh databases and existing databases that already have `admin_*` tables.
+
+---
+
+## 4. Deprecated & Sidecar Design Decisions
+
+- **`admin_entity_meta`:** Retained as the Admin operational sidecar for extended store/offering/order metadata so customer-owned tables remain uncluttered.
+- **`stores.qr_identifier`:** Remains `NOT NULL UNIQUE`. Each store has a single immutable current QR identifier.
+- **`admin_media_blobs`:** Deprecated and omitted from fresh canonical initialization (replaced by `file_assets.data BYTEA`). Never dropped from existing databases by this repair.
+- **`admin_product_catalog_ext.mrp_paise`:** Deprecated and omitted from fresh canonical initialization (`products.mrp` is the canonical MRP field). Never dropped from existing databases by this repair.
