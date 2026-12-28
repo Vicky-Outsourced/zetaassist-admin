@@ -26,7 +26,6 @@ import {
   QrCode,
   Repeat,
   Settings,
-  ShieldCheck,
   ShoppingBag,
   Store,
   Tag,
@@ -39,6 +38,7 @@ import {
 } from 'lucide-react';
 import { useAuth } from '@/components/providers/AuthProvider';
 import { useToast } from '@/components/ui/ToastProvider';
+import { BrandLogo } from '@/components/branding/BrandLogo';
 
 interface NavItem {
   label: string;
@@ -136,7 +136,8 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
 
   if (loading || !user) {
     return (
-      <div className="min-h-screen bg-[#F8FAFC] flex items-center justify-center">
+      <div className="min-h-screen bg-[#F8FAFC] flex flex-col items-center justify-center gap-4">
+        <BrandLogo variant="full" size="md" />
         <div className="text-sm text-slate-600">Verifying administrative session...</div>
       </div>
     );
@@ -198,11 +199,10 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
     <div className="min-h-screen flex bg-[#F8FAFC] text-[#0F172A]">
       {/* Desktop Sidebar */}
       <aside className="hidden lg:flex lg:flex-col w-[252px] shrink-0 bg-[#0F172A] text-slate-100 border-r border-slate-800 fixed inset-y-0 left-0 z-30">
-        <div className="h-14 px-5 flex items-center gap-2.5 border-b border-slate-800 shrink-0">
-          <ShieldCheck className="w-5 h-5 text-blue-400 shrink-0" />
-          <span className="font-display text-base font-bold tracking-tight text-white whitespace-nowrap">
-            ZetaAssist Admin
-          </span>
+        <div className="h-14 px-4 flex items-center border-b border-slate-800 shrink-0">
+          <Link href="/" className="inline-flex items-center min-w-0 rounded-md focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-orange)]">
+            <BrandLogo variant="compact" size="sm" tone="dark" suffix="Admin" />
+          </Link>
         </div>
         {renderNav()}
         <div className="px-4 py-3 border-t border-slate-800 text-xs text-slate-400">
@@ -219,13 +219,14 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
             className="fixed inset-0 bg-slate-950/60"
           />
           <aside className="relative z-10 w-[264px] bg-[#0F172A] text-slate-100 flex flex-col h-full">
-            <div className="h-14 px-5 flex items-center justify-between border-b border-slate-800">
-              <div className="flex items-center gap-2">
-                <ShieldCheck className="w-5 h-5 text-blue-400" />
-                <span className="font-display text-base font-bold text-white">
-                  ZetaAssist Admin
-                </span>
-              </div>
+            <div className="h-14 px-4 flex items-center justify-between border-b border-slate-800 gap-2">
+              <Link
+                href="/"
+                onClick={() => setMobileMenuOpen(false)}
+                className="inline-flex items-center min-w-0 rounded-md focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-orange)]"
+              >
+                <BrandLogo variant="compact" size="sm" tone="dark" suffix="Admin" />
+              </Link>
               <button
                 type="button"
                 onClick={() => setMobileMenuOpen(false)}

@@ -27,6 +27,13 @@ export const metadata: Metadata = {
   title: 'ZetaAssist Admin Panel',
   description:
     'Operational administration panel for managing ZetaAssist customers, bookings, purchases, recurring orders, stores, catalogues, inventory, content, reports, and audit logs.',
+  icons: {
+    icon: [
+      { url: '/branding/zetaassist-za-symbol-192.png', sizes: '192x192', type: 'image/png' },
+      { url: '/branding/zetaassist-za-symbol-512.png', sizes: '512x512', type: 'image/png' },
+    ],
+    apple: [{ url: '/apple-icon.png', sizes: '180x180', type: 'image/png' }],
+  },
   openGraph: {
     title: 'ZetaAssist Admin Panel',
     description:

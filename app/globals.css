@@ -5,4 +5,15 @@
   --font-sans: var(--font-sans), ui-sans-serif, system-ui, sans-serif;
   --font-display: var(--font-display), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-mono), ui-monospace, SFMono-Regular, monospace;
+  --font-brand: "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+  --color-brand-navy: #1B1A4C;
+  --color-brand-orange: #F07412;
+  --color-brand-white: #FFFFFF;
+}
+
+:root {
+  --brand-navy: #1B1A4C;
+  --brand-orange: #F07412;
+  --brand-white: #FFFFFF;
+  --brand-font: "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
 }

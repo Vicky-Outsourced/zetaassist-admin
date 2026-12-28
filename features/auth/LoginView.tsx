@@ -2,10 +2,11 @@
 
 import React, { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { Lock, ShieldCheck } from 'lucide-react';
+import { Lock } from 'lucide-react';
 import { AuthProvider, useAuth } from '@/components/providers/AuthProvider';
 import { ToastProvider, useToast } from '@/components/ui/ToastProvider';
 import { ErrorBanner, FormField, INPUT_CLASS, PrimaryButton } from '@/components/ui/Primitives';
+import { BrandLogo } from '@/components/branding/BrandLogo';
 
 function LoginFormView() {
   const { user, loading, bootstrapRequired, login, bootstrapSuperAdmin } = useAuth();
@@ -67,8 +68,9 @@ function LoginFormView() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-[#F8FAFC] flex items-center justify-center text-sm text-slate-600">
-        Loading authentication state...
+      <div className="min-h-screen bg-[#F8FAFC] flex flex-col items-center justify-center gap-4 text-sm text-slate-600">
+        <BrandLogo variant="full" size="md" />
+        <span>Loading authentication state...</span>
       </div>
     );
   }
@@ -76,16 +78,11 @@ function LoginFormView() {
   return (
     <div className="min-h-screen bg-[#F8FAFC] flex flex-col justify-center items-center px-4 py-12">
       <div className="w-full max-w-md bg-white border border-slate-200 rounded-lg p-8">
-        <div className="flex items-center gap-2.5 mb-6">
-          <div className="w-9 h-9 rounded-md bg-[#0F172A] flex items-center justify-center">
-            <ShieldCheck className="w-5 h-5 text-blue-400" />
-          </div>
-          <div>
-            <h1 className="font-display text-lg font-bold text-slate-900 leading-tight">
-              ZetaAssist Admin Panel
-            </h1>
-            <p className="text-xs text-slate-500">Internal Operations Console</p>
-          </div>
+        <div className="mb-6 flex flex-col gap-1.5">
+          <h1 className="leading-none">
+            <BrandLogo variant="full" size="md" />
+          </h1>
+          <p className="text-xs text-slate-500 pl-[44px]">Internal Operations Console</p>
         </div>
 
         {error && (
